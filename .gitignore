@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*~
+*.swp
+
+# local environment / secrets
+.env
+.env.*
+!.env.example

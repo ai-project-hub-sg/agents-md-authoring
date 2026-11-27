@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "project": "agents-md-authoring",
+  "facts": [
+    {
+      "id": "project-status",
+      "description": "当前阶段、验证快照、批准快照、未决事项",
+      "authority": "docs/PROJECT_STATUS.md",
+      "forbiddenElsewhere": [
+        "| 当前阶段 | 初始实现中 |",
+        "| 本地验证状态 | 待运行 |"
+      ],
+      "allowedIn": [
+        "docs/PROJECT_STATUS.md"
+      ]
+    },
+    {
+      "id": "git-governance",
+      "description": "作者身份、AI 署名、push/merge 权限、远端配置核对",
+      "authority": "docs/GIT_GOVERNANCE.md",
+      "forbiddenElsewhere": [
+        "当前约定：`每次单独询问`"
+      ],
+      "allowedIn": [
+        "docs/GIT_GOVERNANCE.md",
+        "AGENTS.md",
+        "docs/INFORMATION_AUTHORITY.md"
+      ]
+    },
+    {
+      "id": "commit-policy",
+      "description": "commit message 结构、语言、正文与验证要求",
+      "authority": "docs/COMMIT_MESSAGES.md",
+      "forbiddenElsewhere": [
+        "禁止低信息量摘要：`更新文档`、`修复问题`、`优化结构`、`misc`、`wip`"
+      ],
+      "allowedIn": [
+        "docs/COMMIT_MESSAGES.md",
+        "skill/agents-md-authoring/references/commit-messages.md",
+        "skill/agents-md-authoring/assets/COMMIT_MESSAGES.template.md"
+      ]
+    }
+  ],
+  "scan": {
+    "include": [
+      "*.md",
+      "docs/**/*.md"
+    ],
+    "exclude": [
+      "docs/changes/**",
+      "skill/**"
+    ]
+  }
+}

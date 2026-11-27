@@ -1,0 +1,24 @@
+# 信息权威来源
+
+本文件定义本仓库关键事实的唯一权威位置。其他文档可以引用，不复制维护。
+
+| 事实/事项 | 权威来源 | 其他地方允许内容 |
+|---|---|---|
+| 当前阶段、验证快照、未决事项 | `docs/PROJECT_STATUS.md` | 简短链接或引用 |
+| 用户批准、项目决策、替代方案 | `docs/DECISIONS.md` | 摘要引用，不复制完整证据 |
+| 作者身份、AI 署名、push/merge 权限 | `docs/GIT_GOVERNANCE.md` | AGENTS 顶部即时摘要 |
+| commit message 规则 | `docs/COMMIT_MESSAGES.md` | AGENTS 简短原则 |
+| skill 使用流程 | `skill/agents-md-authoring/SKILL.md` | README/PRD 概述 |
+| 编写原则 | `skill/agents-md-authoring/references/principles.md` | 其他文档引用 |
+| 必备文件清单 | `skill/agents-md-authoring/references/required-files.md` | 其他文档引用 |
+| 共性问题 | `skill/agents-md-authoring/references/common-pitfalls.md` | PROJECT_DISCOVERY 可记录证据来源 |
+| commit 规范细节 | `skill/agents-md-authoring/references/commit-messages.md` | 本仓库自身规则以 docs/COMMIT_MESSAGES 为准 |
+| 仓库结构 | `docs/ARCHITECTURE.md` | README 简短说明 |
+| 验证命令和环境 | `docs/DEVELOPMENT.md` | PROJECT_STATUS 只记录执行结果 |
+
+## 维护规则
+
+1. 新增事实类型时先指定权威来源。
+2. 同一事实已在多处复制时，保留权威来源，其余改链接或删除。
+3. 对机器解析字段使用固定枚举，不用近义词替代。
+4. 本文件变化时同步检查 `docs/authority-registry.json`。

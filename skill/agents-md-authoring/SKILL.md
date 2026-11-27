@@ -1,0 +1,178 @@
+---
+name: agents-md-authoring
+description: 当需要为新项目编写、为既有项目审计/重构/维护根目录 AGENTS.md 时使用。目标是把 AGENTS.md 写成稳定、可续接、可验证的项目操作入口：稳定规则与易变状态分离、事实单一权威来源、文档地图明确读写归属、Git/commit/CI/CD/分支/秘密信息/审批/变更控制有固定归属，并用脚本或 CI 尽量机器强制，避免每个项目反复遗漏同类治理问题。
+---
+
+# AGENTS.md Authoring
+
+目的：帮助 agent 为项目编写或重构一份**长期可用**的根目录 `AGENTS.md`，而不是复制一份看似完整但很快过期的模板。
+
+核心判断：
+
+> `AGENTS.md` 是项目入口和稳定工作约束，不是项目日记、状态板、完整开发手册、PRD 副本或所有规则的垃圾桶。
+
+## 何时使用
+
+使用本 skill 的场景：
+
+- 新项目初始化，需要创建 `AGENTS.md` 与基础文档骨架。
+- 既有项目的 `AGENTS.md` 过厚、过期、缺入口、互相矛盾，需审计或重构。
+- 用户要求沉淀“以后每个项目都不要反复遗漏”的治理约束。
+- 需要设计 commit message、Git 署名/作者身份、分支保护、CI/CD、版本控制、文档归属等规则。
+
+不适用：只修一个小 bug 且不涉及工作规则；或用户只要方案讨论而明确不要修改文件。
+
+## 必读参考
+
+按任务需要读取本 skill 目录下资料，不要凭记忆套模板：
+
+- `references/principles.md`：核心原则与事实分类方法。
+- `references/required-files.md`：必备/条件必备文件清单。
+- `references/common-pitfalls.md`：从多个项目复盘出的共性问题。
+- `references/commit-messages.md`：中文 commit message 规范。
+- `assets/AGENTS.template.md`：根文件骨架。
+- `assets/` 其他模板：状态、决策、Git 治理、commit 规范、authority registry。
+- `scripts/`：可复制的通用检查脚本。
+
+## 不可违反的原则
+
+1. **先读项目事实，再写规则。** 必须读取现有 `AGENTS.md`、README、docs、Git 历史、构建/测试配置和目录结构；不能凭空编造技术栈、批准状态或命令。
+2. **保留已有有效规则。** 审计/重构不是整文件覆盖；用户已有硬约束、署名/身份政策和项目特有禁令必须保留或迁移到正确归属。
+3. **稳定规则与易变状态分离。** 当前阶段、批准、验证结果、未决事项、worktree、远端状态写入 `docs/PROJECT_STATUS.md` 或项目既有状态文档，不写死在 `AGENTS.md`。
+4. **一条事实只有一个权威来源。** `AGENTS.md` 放文档地图和必要原则；细节放专门文档，其他地方引用而非复制。
+5. **机器能检查的就不要只靠自觉。** 文档地图完整性、commit 结构、秘密扫描、状态禁词、分支 ownership、版本一致性等，应尽量提供脚本/CI 检查。
+6. **不虚构。** 文件存在、自评通过、沉默、超时、模板写着、磁盘上存在角色/CI/命令，都不等于已批准、已配置或已验证。
+7. **适配项目规模。** 不强制所有项目使用重型治理；但必须明确哪些文件/阶段不适用及理由，不能静默缺失。
+8. **commit 是项目记忆。** 默认中文摘要和正文，type 前缀英文机器可读；正文必须写清为什么、改了什么、边界/影响、验证。
+
+## 标准工作流程
+
+### 1. 判定任务类型
+
+先判断本任务是哪类：
+
+- **初始化**：新项目或尚无有效 `AGENTS.md`。
+- **审计**：只诊断问题，不立即重写。
+- **重构**：保留有效规则，迁移状态/细节，重写入口结构。
+- **维护**：项目规则已有基线，只更新有证据变化的部分。
+
+用户只问建议时，先给方案，不修改文件。
+
+### 2. 收集事实
+
+至少检查：
+
+- 现有 `AGENTS.md`、`AGENTS.override.md`、README、CONTRIBUTING、SECURITY。
+- `docs/` 中的 PRD、架构、开发、测试、状态、决策、部署文档。
+- `git status`、最近提交、分支、远程、`.gitignore`、`.gitattributes`、CI 配置。
+- 包管理文件、锁文件、入口、测试、构建、部署文件。
+- 是否有 UI、数据库、秘密材料、多分支并行、远端协作、发布需求。
+
+输出或内部记录要区分：**事实 / 推断 / 建议 / 待确认**。不读取或复制 `.env`、token、私钥等秘密值。
+
+### 3. 给事实分类并指定权威来源
+
+把每条信息归入以下类型：
+
+| 类型 | 例子 | 权威位置 |
+|---|---|---|
+| 稳定项目事实 | 目标、用户、非目标、技术边界 | PRD / PROJECT_DISCOVERY / ARCHITECTURE |
+| 稳定工作约束 | 安全红线、Git 原则、变更控制、审批原则 | AGENTS.md + 专门治理文档 |
+| 易变状态 | 当前阶段、批准、验证结果、未决事项 | `docs/PROJECT_STATUS.md` |
+| 决策证据 | 批准内容、替代方案、决策理由 | `docs/DECISIONS.md` |
+| 操作细节 | 环境、命令、开发流程 | `docs/DEVELOPMENT.md` |
+| 政策 | commit、CI/CD、分支、版本、gitignore、秘密边界 | 对应专门文档 |
+| 可执行配置 | workflow、`.gitignore`、registry、脚本 | 对应实际文件 |
+| 运行结果 | 本地验证快照、CI 结果、远端状态 | PROJECT_STATUS；不要把 CI 成功写回仓库 |
+
+如果发现同一事实有多份副本，指定一个权威来源，其余改成链接或删除。
+
+### 4. 选择文件骨架
+
+按 `references/required-files.md` 选择：
+
+- **核心必备**：`AGENTS.md`、`README.md`、`docs/PRD.md`、`docs/ARCHITECTURE.md`、`docs/DEVELOPMENT.md`、`docs/TEST_PLAN.md`、`docs/PROJECT_DISCOVERY.md`、`docs/PROJECT_STATUS.md`、`docs/DECISIONS.md`。
+- **Git 协作必备**：`docs/GIT_GOVERNANCE.md`、`docs/COMMIT_MESSAGES.md`。
+- **多文档/长期项目推荐**：`docs/INFORMATION_AUTHORITY.md`、`docs/authority-registry.json`。
+- **条件必备**：CI/CD、版本、分支 ownership、威胁模型、部署、UI 线框/高保真/Demo 基线、CR 目录等。
+
+小项目可以裁剪，但必须在 `AGENTS.md` 或状态文档说明：哪些不适用、为什么、何时需要补。
+
+### 5. 编写或重构 AGENTS.md
+
+使用 `assets/AGENTS.template.md` 作为骨架，但必须替换为项目事实；不要直接复制模板当成果。
+
+根文件至少包含：
+
+1. **顶部即时硬约束**：AI 署名、贡献者身份、主分支保护、秘密信息等必须第一时间看到的政策摘要。详细内容链接到专门文档。
+2. **最低阅读顺序**：先读状态文档，再按任务读专门文档。
+3. **项目事实摘要**：目标、类型、技术形态、关键目录、非目标。
+4. **文档地图**：什么内容去哪里读，改了什么写到哪里。
+5. **核心不变量**：安全、真实性、权限边界、禁止事项。
+6. **Git 与 commit 原则**：分支、提交语言/结构、push/merge 授权边界。
+7. **验证原则**：真实命令在 DEVELOPMENT，验证结果在 STATUS；AGENTS 不维护易过期结果。
+8. **变更控制**：已批准基线的实质变化走 CR。
+9. **Definition of Done / Review Packet**。
+
+根文件不应包含：
+
+- 当前阶段表、最近验证结果、开放事项清单。
+- 大段逐字命令清单、完整 PRD、完整威胁模型、完整 CI/CD 规范。
+- “当前运行时有什么角色”这类易变事实；如必须记录，应放 PROJECT_STATUS。
+- 未核实的技术栈、CI 状态、批准状态。
+
+### 6. 补齐 Git 与 commit 治理
+
+即使项目很小，也要明确：
+
+- 本地允许作者身份，发现其他作者怎么办。
+- AI 署名是允许、剥离还是每次询问。
+- 是否禁止直接 push `main`；若禁止，PR/CI 门禁是什么。
+- commit type、语言、正文信息密度、验证记录要求。
+- merge commit、PR squash、GitHub 自动 merge 身份是否例外。
+
+默认采用 `references/commit-messages.md` 的中文规范，除非项目已有明确且一致的约定。不要把 commit 规范只写“Conventional Commits 英文”就结束；那不足以支持后续回看。
+
+### 7. 机器化验证
+
+按项目规模选择检查：
+
+- Markdown 本地链接检查。
+- 文档地图完整性：每个 `.md` 是否登记，登记项是否存在。
+- stale phrase 扫描：状态词句是否出现在非权威文档。
+- secret scan。
+- commit message 结构检查。
+- branch ownership / integration queue 检查。
+- version/tag 一致性检查。
+
+复制 `scripts/` 中的通用脚本时必须项目化：路径、分支名、文档名、豁免规则都要按实际调整；不要保留不适用的硬编码。
+
+### 8. 交付审核包
+
+结束时输出一页以内 Review Packet：
+
+1. 完成内容和产物入口。
+2. 已验证结果和置信度；未运行的检查明确说明。
+3. 至多三项必须人工决定的问题。
+4. 风险和未完成事项。
+5. 当前停在哪个审核门，通过后允许做什么。
+
+如果任务是审计，不要顺手重写；如果任务是重构，不要擅自开始产品实现、push、发布或远端配置。
+
+## 常见失败模式
+
+遇到以下情况必须纠正，不要照搬：
+
+- `AGENTS.md` 里写“当前阶段/验证通过/未决事项”，导致每轮都要改根文件。
+- 多处复制同一事实，后来只改一处造成文档失步。
+- 写了 CI/CD policy，却暗示 CI 已配置或已通过。
+- 只写 `Conventional Commits 英文`，没有正文信息密度和验证记录要求。
+- 只在 push 时才第一次考虑 AI 署名和作者身份。
+- 主分支保护、CI 触发范围、合并后分支清理没有规则。
+- 长期 feature 分支互相冲突，main 成为影子分支。
+- 把 `.gitignore` 具体规则或 CI 细节写死在 AGENTS，而不是放入专门政策/配置文件。
+- 把秘密扫描、威胁模型、真实凭据边界遗漏，直到 secrets 已进入测试或文档。
+- 机器解析字段使用自然语言近义词，导致 hook/脚本无法识别。
+- 小项目因为“简单”完全没有状态、决策、Git 治理和 commit 规范。
+
+详细案例见 `references/common-pitfalls.md`。

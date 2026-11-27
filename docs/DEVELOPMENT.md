@@ -1,0 +1,42 @@
+# DEVELOPMENT
+
+## 环境
+
+- Windows 本机开发；shell 示例使用 bash 风格路径，Windows Python 可正常运行脚本。
+- Python：使用系统 `python`；脚本仅依赖标准库。
+- 无前端、后端、数据库或包依赖。
+
+## 常用命令
+
+在仓库根目录执行：
+
+```bash
+python -m py_compile skill/agents-md-authoring/scripts/*.py
+python skill/agents-md-authoring/scripts/check_markdown_links.py . --exclude 'skill/agents-md-authoring/assets/**'
+python skill/agents-md-authoring/scripts/check_secrets.py .
+python skill/agents-md-authoring/scripts/check_doc_authority.py --root . --registry docs/authority-registry.json
+python skill/agents-md-authoring/scripts/validate_templates.py
+```
+
+检查单条 commit message：
+
+```bash
+git log --format=%B -n 1 | python skill/agents-md-authoring/scripts/check_commit_messages.py --stdin
+```
+
+## 编辑约定
+
+- Markdown 使用 UTF-8，中文正文。
+- 模板中的尖括号占位符是待替换内容，不代表最终文档可以保留占位符。
+- 检查脚本保持零第三方依赖，除非有明确需求先建 CR。
+- 修改 skill 行为时同步更新 `SKILL.md`、相关 reference 和测试/验证说明。
+
+## 本仓库验证边界
+
+- `check_doc_authority.py` 是通用参考实现；本仓库 registry 主要覆盖状态/政策归属，不排除 skill 文档中的教学示例时需按实际扫描结果调整。
+- secrets 扫描只做高置信度模式，不能替代专业扫描器。
+- 链接检查只验证本地文件存在，不校验 anchor 是否真实存在。
+
+## 安装/使用 skill
+
+当前未提供自动安装器。可将 `skill/agents-md-authoring/` 复制或链接到 agent 的技能目录。若未来提供 install 脚本，必须先补充 Windows PowerShell 与 Unix shell 的测试计划。
