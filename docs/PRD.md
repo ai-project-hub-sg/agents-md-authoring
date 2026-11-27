@@ -40,6 +40,8 @@
 4. 至少提供可运行的通用检查脚本，并在本仓库验证。
 5. 本仓库自身遵守其倡导的结构，作为示范。
 6. 本地 git 初始化和提交作者身份符合用户指定的 github-ai/notebook 身份要求。
+7. 多分支并行场景必须覆盖 ownership、feature freshness、open-main-PR gate 和 merged branch cleanup，并提供参考实现。
+8. 公开/分发项目的 license 决策、UI/POC 可理解审核材料有明确归属。
 
 ## 非目标
 

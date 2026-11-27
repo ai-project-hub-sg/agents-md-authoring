@@ -32,6 +32,7 @@
 - 合并方式：`<squash/merge commit/rebase；按项目实际>`
 - 合并后是否删除本地/远端分支：`<策略>`
 - 多分支并行时是否需要 ownership/integration queue：`<是/否；链接>`
+- 多分支并行时必须明确 feature freshness 与 open-main-PR gate；细节应链接 `docs/BRANCHING.md`，不要复制到本文件。
 
 ## push / merge / 发布授权边界
 

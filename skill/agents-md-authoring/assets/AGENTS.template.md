@@ -21,6 +21,7 @@
 - 用户/使用场景：<主要用户与场景>
 - 非目标：<明确不做什么>
 - 类型：<产品 UI / CLI / library / skill / service / documentation>
+- 许可证/分发形态：<LICENSE 或暂不公开；未知写待确认>
 - 技术形态：<语言、框架、数据库、部署形态；未知写待确认>
 - 关键目录：<目录与职责>
 
@@ -38,6 +39,8 @@
 | AI 署名、作者身份、push/merge 权限 | [GIT_GOVERNANCE](docs/GIT_GOVERNANCE.md) | 政策和证据变化时更新 |
 | commit message 规范 | [COMMIT_MESSAGES](docs/COMMIT_MESSAGES.md) | 规范变化时更新 |
 | <可选：CI/CD> | [CI_CD](docs/CI_CD.md) | CI 政策变化时更新；实际配置证据写 STATUS/DECISIONS |
+| <可选：多分支并行> | [BRANCHING](docs/BRANCHING.md)、`docs/branch-ownership.json` | ownership、integration queue、freshness、open-main-PR gate 变化时更新 |
+| <可选：版本/发布> | [VERSIONING](docs/VERSIONING.md)、`VERSION` | 版本策略变化时更新；当前验证/发布状态写 PROJECT_STATUS |
 | <可选：安全> | [THREAT_MODEL](docs/THREAT_MODEL.md) | 资产/边界/敏感数据处理变化时更新 |
 
 ## 核心不变量
@@ -47,7 +50,8 @@
 3. 不虚构批准、验证结果、运行时角色、CI 状态或命令。
 4. 不提交 token、密钥、凭据、真实私有配置或本机隐私路径。
 5. 不擅自 push、merge、发布、改写历史或清理分支；这些操作按当次明确授权执行。
-6. <项目特有硬约束，例如数据迁移、UI 审核门、安全红线>
+6. 多分支并行时必须遵守 BRANCHING 中的 ownership、feature freshness、open-main-PR gate 和 merged branch cleanup。
+7. <项目特有硬约束，例如数据迁移、UI 审核门、安全红线>
 
 ## Git 与提交约束
 

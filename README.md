@@ -40,7 +40,7 @@ skill/agents-md-authoring/SKILL.md
 3. `skill/agents-md-authoring/references/common-pitfalls.md`
 4. `skill/agents-md-authoring/references/commit-messages.md`
 
-模板在 `skill/agents-md-authoring/assets/`，通用检查脚本在 `skill/agents-md-authoring/scripts/`。
+模板在 `skill/agents-md-authoring/assets/`，通用检查脚本在 `skill/agents-md-authoring/scripts/`；其中包括 commit、文档权威、分支 ownership/freshness 与 open-main-PR gate 等参考实现。
 
 ## 本仓库的自我约束
 

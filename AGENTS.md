@@ -42,7 +42,7 @@
 | commit message 规范 | [COMMIT_MESSAGES](docs/COMMIT_MESSAGES.md) | 规范变化时更新 |
 | 信息权威来源与防止多点失步 | [INFORMATION_AUTHORITY](docs/INFORMATION_AUTHORITY.md)、`docs/authority-registry.json` | 新增事实类型或权威位置变化时同步更新 |
 | skill 使用说明与行为约束 | `skill/agents-md-authoring/SKILL.md` | skill 行为变化时更新 |
-| 编写原则、必备文件、常见问题、commit 规范细节 | `skill/agents-md-authoring/references/` | 原则或经验变化时更新 |
+| 编写原则、必备文件、常见问题、commit 与分支门禁规范细节 | `skill/agents-md-authoring/references/` | 原则或经验变化时更新 |
 | 可复制模板 | `skill/agents-md-authoring/assets/` | 模板结构变化时更新 |
 | 通用检查脚本 | `skill/agents-md-authoring/scripts/` | 检查逻辑变化时同步测试和文档 |
 

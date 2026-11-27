@@ -137,3 +137,44 @@ GitHub 分支保护、secrets、token、远端仓库是否存在等状态不在 
 症状：用户只要审查，agent 顺手重构；或用户只要文档治理，agent 开始实现产品功能。
 
 处理：先判定任务类型。审计只诊断；重构只治理入口和文档；实现是另一个授权范围。
+
+## 18. 悬空 main PR 击穿 feature 分支基线
+
+症状：
+
+- 一个目标是 `main` 的 PR 尚未合并，feature 分支仍继续开发。
+- 该 PR 合并后改变需求、治理规则、CI 或共享文件，feature 分支已经在旧基线上写了大量内容。
+- agent 试图靠“判断 PR 是否重要/是否治理性”决定是否暂停，结果分类遗漏。
+
+处理：对 `feat/**` 建立 open-main-PR gate。任何其他 base 为 `main` 的 open PR 都默认阻塞 feature 新工作；当前 feature 自己的 integration PR 例外，base 不是 main 的 PR 忽略。再配合 `origin/main` ancestor freshness 检查。详细规则见 `branching-and-pr-gates.md`。
+
+## 19. 许可证缺失或多处声明不一致
+
+症状：
+
+- 仓库准备公开或分发，但没有 `LICENSE`。
+- README 写一种许可证，package metadata 写另一种，源码头又是第三种。
+- `only` / `or-later` 等关键差异没有经过用户明确决策。
+
+处理：公开、分发或第三方复用项目必须把许可证列为条件必备。许可证选择写入 DECISIONS，`LICENSE`、README、package metadata 保持一致；私有/不分发项目可显式标记不适用。
+
+## 20. 审核材料只有产物，没有可理解性说明
+
+症状：
+
+- agent 给出低保真/高保真/后端 POC，但用户不理解每个元素、术语、边界情况和批准后果。
+- 用户被要求批准，却无法判断接受或拒绝的实际差异。
+- 审核变成“看图感觉可以”或依赖对 agent 的信任。
+
+处理：人工审核材料必须支持非专业用户决策。复杂 UI 或技术 POC 应提供 walkthrough/REVIEW_GUIDE/场景示例，逐项解释配置什么、为什么这样设计、边界情况差异、接受/部分接受/拒绝后果，以及哪些是已验证事实、哪些是未验证声明。
+
+## 21. 版本号、tag 与发布状态混在一起
+
+症状：
+
+- 项目接近发版才发现没有 `VERSION`、tag 规则或 release 流程。
+- 文档写了一个版本号，二进制输出另一个，tag 又是第三个。
+- `-dev` 或 prerelease 被误当作正式发布。
+- 写了 VERSIONING 政策就误以为自动 release/CD 已配置。
+
+处理：需要发布的项目建立 `VERSION`、VERSIONING 和 `check_version.py`。日常开发版本、release tag、构建注入版本和发布状态必须分清；自动发布/签名/SBOM/CD 需要单独批准，不能由版本文件隐含授权。

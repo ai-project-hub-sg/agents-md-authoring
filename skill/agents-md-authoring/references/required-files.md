@@ -44,9 +44,10 @@
 | `docs/WIREFRAMES.md` 或等价粗图基线 | 低保真结构与页面范围 |
 | `docs/DESIGN_SPEC.md` 或高保真基线 | 视觉、组件、响应式、状态 |
 | `docs/PRODUCT_BASELINE.md` | Demo/产品基线，页面/需求/测试映射 |
+| `docs/REVIEW_GUIDE.md` 或 `design/**/walkthrough.html` | 面向人工审核的逐项讲解、术语解释、边界情况和接受/拒绝后果 |
 | `docs/changes/CR-*.md` | 已批准基线实质变化的变更控制 |
 
-如果采用三阶段人工审核（粗图→高保真→Demo），AGENTS 只写原则和入口；当前批准状态写 PROJECT_STATUS/DECISIONS。
+如果采用三阶段人工审核（粗图→高保真→Demo），AGENTS 只写原则和入口；当前批准状态写 PROJECT_STATUS/DECISIONS。审核材料不能只给图和术语；必须让非专业用户理解自己正在批准什么，必要时应提供 walkthrough、场景示例和接受/拒绝后果。
 
 ### CI/CD、发布、部署
 
@@ -66,7 +67,18 @@
 | `docs/BRANCHING.md` | 分支生命周期、合并策略、清理规则、集成窗口 |
 | `docs/branch-ownership.json` | 文件/目录所有权登记，防止多个分支冲突 |
 | `docs/INTEGRATION_QUEUE.md` 或纳入 PROJECT_STATUS | 集成顺序、冲突风险、合并后清理 |
-| `scripts/check_branch_ownership.py` | 机器检查 ownership 和冲突 |
+| `scripts/check_branch_ownership.py` | 机器检查 ownership、冲突和 `origin/main` freshness |
+| `scripts/check_main_pr_gate.py` | 查询 open PR；存在其他 base 为 main 的 open PR 时阻止 feature 继续推进 |
+
+### 许可证与分发合规
+
+| 文件 | 作用 |
+|---|---|
+| `LICENSE` / `COPYING` | 公开、分发或第三方复用时明确许可证 |
+| `docs/DECISIONS.md` 中的许可证决策 | 记录 why、only/or-later 等关键选择和用户批准证据 |
+| README / package metadata 许可证字段 | 与 LICENSE 保持一致，避免多处声明冲突 |
+
+纯私有、一次性或不分发项目可以标记不适用；一旦准备公开、发布或给他人复用，就不能继续缺失。
 
 ### 安全敏感或有凭据/外部服务
 

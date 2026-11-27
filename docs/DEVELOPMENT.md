@@ -16,13 +16,17 @@ python skill/agents-md-authoring/scripts/check_markdown_links.py . --exclude 'sk
 python skill/agents-md-authoring/scripts/check_secrets.py .
 python skill/agents-md-authoring/scripts/check_doc_authority.py --root . --registry docs/authority-registry.json
 python skill/agents-md-authoring/scripts/validate_templates.py
+python tests/test_reference_scripts.py
 ```
 
-检查单条 commit message：
+检查单条或全部 commit message：
 
 ```bash
 git log --format=%B -n 1 | python skill/agents-md-authoring/scripts/check_commit_messages.py --stdin
+python skill/agents-md-authoring/scripts/check_commit_messages.py --git-range HEAD --repo .
 ```
+
+`check_branch_ownership.py` 与 `check_main_pr_gate.py` 是给多分支项目复制的参考实现；本仓库当前未启用多分支并行开发，因此不把它们作为仓库常规门禁。它们的行为验证方式见 [TEST_PLAN](TEST_PLAN.md)。
 
 ## 编辑约定
 

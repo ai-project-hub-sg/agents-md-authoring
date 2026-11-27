@@ -19,6 +19,7 @@ agents-md-authoring/
 │   ├── INFORMATION_AUTHORITY.md
 │   ├── authority-registry.json
 │   └── changes/                      # 未来 CR
+├── tests/                            # reference scripts 行为测试
 └── skill/agents-md-authoring/
     ├── SKILL.md                      # agent 可调用的技能正文
     ├── references/                   # 深入原则、清单、复盘、commit 规范

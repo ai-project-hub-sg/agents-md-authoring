@@ -113,6 +113,19 @@
 3. 小工具仓库的非空正文比例明显不足。
 4. 即使正文非空，也可能只是简短英文流水账；因此规范必须要求“为什么、改了什么、边界/影响、验证”。
 
+## 2026-11-27 下午补充证据：gh-token-broker 分支门禁与审核材料
+
+在本项目首版完成后，用户要求重新阅读 gh-token-broker 当天下午对话。该对话进一步暴露并验证了以下问题：
+
+1. **license 是项目治理事实，不只是法律附件。** 用户需要明确 `LGPL-2.1-only` 与 `LGPL-2.1-or-later` 的差异、批准许可证选择并允许 commit。通用 skill 不应替项目选择许可证，但应要求公开/分发前有 `LICENSE`、README/metadata 一致声明和 DECISIONS 批准证据。
+2. **人工审核材料必须可理解。** 用户明确表示无法理解低保真逐项含义、后端 POC 接受/拒绝差异和专业术语，无法有效决策。随后产生的 walkthrough/讲解 Demo 证明：审核材料应解释每个元素配置什么、为什么这样设计、边界情况差异、接受/部分接受/拒绝后果，并区分已验证事实与未验证声明。
+3. **branch ownership/integration queue 不足以覆盖悬空 PR。** 用户发现一个目标是 `main` 的 PR 尚未处理，agent 却已经在改 feature 分支。仅靠 `origin/main` freshness 无法发现该状态，因为 main 尚未前进。
+4. **不能按 PR 内容穷举治理性。** 用户进一步指出，穷举类型无法保证不遗漏；更可靠的通用不变量是：任何其他 base 为 `main` 的 open PR 都阻塞 feature 新工作，当前 feature 自己的 integration PR 除外，base 不是 main 的 PR 忽略。
+5. **该规则可以机器化。** gh-token-broker 随后形成 D-0019，并落地 `check_main_pr_gate.py` 与 feature freshness 检查：CI 查询 open PR 时 fail closed，本地网络不可用时只警告但最终以 CI 为准。
+
+这些证据直接促成 CR-0001：新增 `references/branching-and-pr-gates.md`、分支模板、ownership/open-main-PR 检查脚本、license 条件必备项和 REVIEW_GUIDE 模板。
+
+
 ## 共性原则提炼
 
 1. 稳定规则与可变状态分离。
@@ -125,8 +138,12 @@
 8. 按项目规模显式裁剪，而不是静默缺失。
 9. commit message 是项目记忆，默认中文正文、英文 type、必填验证。
 10. 远端配置不可入库，必须单独核验并记录证据。
+11. 多分支并行必须同时治理 ownership、integration queue、feature freshness、open-main-PR gate 和 merged branch cleanup。
+12. 公开/分发项目的许可证选择需要显式决策，并保证 LICENSE、README、package metadata 一致。
+13. 人工审核材料必须让审核者理解批准对象、边界和后果，不能只交付术语和产物截图。
+
 
 ## 待确认/限制
 
-- 历史对话提取基于本机 Devin 会话数据库和摘要，不是全部原始逐字上下文；结论以仓库文件与 Git 历史交叉验证为准。
+- 首版调研主要基于本机 Devin 会话数据库摘要与仓库证据；CR-0001 的下午补充复盘已读取 gh-token-broker 关键 user/agent 原文和当前文档，但仍不是对全部工具调用逐字审计。结论以仓库文件、Git 历史和可读会话证据交叉验证为准。
 - 本项目尚未获得用户对仓库名称、远端创建、push 策略的逐项批准；当前只按用户已明确要求的“在 E:\github 起 git 仓库，使用 github-ai 身份”执行本地初始化。

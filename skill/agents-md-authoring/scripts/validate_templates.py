@@ -20,6 +20,9 @@ TEMPLATE_MAP = {
     "DECISIONS.template.md": "docs/DECISIONS.md",
     "GIT_GOVERNANCE.template.md": "docs/GIT_GOVERNANCE.md",
     "COMMIT_MESSAGES.template.md": "docs/COMMIT_MESSAGES.md",
+    "BRANCHING.template.md": "docs/BRANCHING.md",
+    "REVIEW_GUIDE.template.md": "docs/REVIEW_GUIDE.md",
+    "VERSIONING.template.md": "docs/VERSIONING.md",
 }
 
 

@@ -30,8 +30,9 @@ description: 当需要为新项目编写、为既有项目审计/重构/维护�
 - `references/required-files.md`：必备/条件必备文件清单。
 - `references/common-pitfalls.md`：从多个项目复盘出的共性问题。
 - `references/commit-messages.md`：中文 commit message 规范。
+- `references/branching-and-pr-gates.md`：多分支并行、feature freshness 与 open-main-PR 门禁。
 - `assets/AGENTS.template.md`：根文件骨架。
-- `assets/` 其他模板：状态、决策、Git 治理、commit 规范、authority registry。
+- `assets/` 其他模板：状态、决策、Git 治理、commit 规范、分支治理、审核讲解、authority registry。
 - `scripts/`：可复制的通用检查脚本。
 
 ## 不可违反的原则
@@ -64,7 +65,8 @@ description: 当需要为新项目编写、为既有项目审计/重构/维护�
 
 - 现有 `AGENTS.md`、`AGENTS.override.md`、README、CONTRIBUTING、SECURITY。
 - `docs/` 中的 PRD、架构、开发、测试、状态、决策、部署文档。
-- `git status`、最近提交、分支、远程、`.gitignore`、`.gitattributes`、CI 配置。
+- `git status`、最近提交、分支、远程、open PR 状态、`.gitignore`、`.gitattributes`、CI 配置。
+- `LICENSE`、README 许可证声明、包管理 metadata 中的许可证字段是否一致。
 - 包管理文件、锁文件、入口、测试、构建、部署文件。
 - 是否有 UI、数据库、秘密材料、多分支并行、远端协作、发布需求。
 
@@ -94,7 +96,7 @@ description: 当需要为新项目编写、为既有项目审计/重构/维护�
 - **核心必备**：`AGENTS.md`、`README.md`、`docs/PRD.md`、`docs/ARCHITECTURE.md`、`docs/DEVELOPMENT.md`、`docs/TEST_PLAN.md`、`docs/PROJECT_DISCOVERY.md`、`docs/PROJECT_STATUS.md`、`docs/DECISIONS.md`。
 - **Git 协作必备**：`docs/GIT_GOVERNANCE.md`、`docs/COMMIT_MESSAGES.md`。
 - **多文档/长期项目推荐**：`docs/INFORMATION_AUTHORITY.md`、`docs/authority-registry.json`。
-- **条件必备**：CI/CD、版本、分支 ownership、威胁模型、部署、UI 线框/高保真/Demo 基线、CR 目录等。
+- **条件必备**：CI/CD、版本、分支 ownership/open-main-PR gate、威胁模型、部署、许可证、UI 线框/高保真/Demo 基线、CR 目录等。
 
 小项目可以裁剪，但必须在 `AGENTS.md` 或状态文档说明：哪些不适用、为什么、何时需要补。
 
@@ -130,6 +132,7 @@ description: 当需要为新项目编写、为既有项目审计/重构/维护�
 - 是否禁止直接 push `main`；若禁止，PR/CI 门禁是什么。
 - commit type、语言、正文信息密度、验证记录要求。
 - merge commit、PR squash、GitHub 自动 merge 身份是否例外。
+- 多分支并行时，`origin/main` freshness、文件 ownership、integration queue、open-main-PR gate 和 merged branch cleanup 如何执行。
 
 默认采用 `references/commit-messages.md` 的中文规范，除非项目已有明确且一致的约定。不要把 commit 规范只写“Conventional Commits 英文”就结束；那不足以支持后续回看。
 
@@ -142,7 +145,8 @@ description: 当需要为新项目编写、为既有项目审计/重构/维护�
 - stale phrase 扫描：状态词句是否出现在非权威文档。
 - secret scan。
 - commit message 结构检查。
-- branch ownership / integration queue 检查。
+- branch ownership、feature freshness、integration queue 检查。
+- open-main-PR gate：存在其他 base 为 main 的 open PR 时阻止 feature 继续推进。
 - version/tag 一致性检查。
 
 复制 `scripts/` 中的通用脚本时必须项目化：路径、分支名、文档名、豁免规则都要按实际调整；不要保留不适用的硬编码。
@@ -170,6 +174,7 @@ description: 当需要为新项目编写、为既有项目审计/重构/维护�
 - 只在 push 时才第一次考虑 AI 署名和作者身份。
 - 主分支保护、CI 触发范围、合并后分支清理没有规则。
 - 长期 feature 分支互相冲突，main 成为影子分支。
+- 存在目标是 main 的未合并 PR 时仍继续 feature 开发，导致规则/需求变化在半空击穿分支基线。
 - 把 `.gitignore` 具体规则或 CI 细节写死在 AGENTS，而不是放入专门政策/配置文件。
 - 把秘密扫描、威胁模型、真实凭据边界遗漏，直到 secrets 已进入测试或文档。
 - 机器解析字段使用自然语言近义词，导致 hook/脚本无法识别。

@@ -9,6 +9,7 @@
 3. commit message 检查器能识别合格/不合格样例。
 4. secrets 扫描不明显误报本仓库教学示例。
 5. authority registry 能作为示例运行。
+6. 分支 ownership/freshness 与 open-main-PR gate 参考脚本具备基本行为证据。
 
 ## 测试矩阵
 
@@ -23,6 +24,10 @@
 | T-007 | 缺验证行 commit 样例 | stdin 输入正文但无 `验证：` | 检查失败并提示缺验证 |
 | T-008 | AI 署名样例 | stdin 输入 Co-Authored-By AI | 默认失败；显式 allow 后通过署名项 |
 | T-009 | git range 检查 | `python skill/agents-md-authoring/scripts/check_commit_messages.py --git-range HEAD --repo .` | 能枚举提交并逐条检查，不把 format 参数误当 revision |
+| T-010 | branch ownership 合成仓库 | `python tests/test_reference_scripts.py` 在临时 git 仓库中构造已登记路径、未登记路径、main 前进三种场景 | 登记路径通过；越权路径失败；main freshness 失败 |
+| T-011 | main PR gate 纯函数 | `python tests/test_reference_scripts.py` import 后测试 repo slug 解析和 blocking PR 过滤 | 支持 github.com 与 SSH host alias；排除自己的 integration PR 和非 main base PR |
+| T-012 | 分支模板实例化 | `validate_templates.py` 覆盖 BRANCHING 模板链接 | 模板实例化后的本地链接检查通过 |
+| T-013 | version checker 样例 | `python tests/test_reference_scripts.py` 在临时目录分别测试合法 `0.1.0-dev`、非法版本、匹配/不匹配 release tag | 合法通过；非法和 tag 不一致失败 |
 
 ## 验收边界
 
