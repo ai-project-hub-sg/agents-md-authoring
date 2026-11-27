@@ -22,6 +22,7 @@
 | T-006 | 空正文 commit 样例 | stdin 输入仅首行 | 检查失败并提示正文为空 |
 | T-007 | 缺验证行 commit 样例 | stdin 输入正文但无 `验证：` | 检查失败并提示缺验证 |
 | T-008 | AI 署名样例 | stdin 输入 Co-Authored-By AI | 默认失败；显式 allow 后通过署名项 |
+| T-009 | git range 检查 | `python skill/agents-md-authoring/scripts/check_commit_messages.py --git-range HEAD --repo .` | 能枚举提交并逐条检查，不把 format 参数误当 revision |
 
 ## 验收边界
 

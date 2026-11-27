@@ -77,7 +77,7 @@ def check_message(text: str, allow_ai: bool = False, min_body_chars: int = 30) -
 def git_messages(revision_range: str, cwd: str) -> list[tuple[str, str]]:
     fmt = "%H%x1f%B%x1e"
     proc = subprocess.run(
-        ["git", "log", "--format", fmt, revision_range],
+        ["git", "log", f"--format={fmt}", revision_range],
         cwd=cwd,
         text=True,
         encoding="utf-8",
