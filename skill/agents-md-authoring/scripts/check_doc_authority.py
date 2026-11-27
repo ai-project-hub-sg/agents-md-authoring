@@ -22,8 +22,14 @@ def is_excluded(path: Path, patterns: list[str]) -> bool:
 def iter_markdown(root: Path, registry: dict) -> list[Path]:
     scan = registry.get("scan", {})
     excludes = scan.get("exclude", [])
+    includes = scan.get("include") or ["**/*.md"]
+    candidates = set()
+    for pattern in includes:
+        candidates.update(path for path in root.glob(pattern) if path.is_file())
     result = []
-    for path in root.rglob("*.md"):
+    for path in candidates:
+        if path.suffix.lower() != ".md":
+            continue
         rel = path.relative_to(root)
         if any(part in DEFAULT_EXCLUDES for part in rel.parts):
             continue
