@@ -14,6 +14,7 @@
 | 必备文件清单 | `skill/agents-md-authoring/references/required-files.md` | 其他文档引用 |
 | 共性问题 | `skill/agents-md-authoring/references/common-pitfalls.md` | PROJECT_DISCOVERY 可记录证据来源 |
 | 分支并行与 open-main-PR 门禁原则 | `skill/agents-md-authoring/references/branching-and-pr-gates.md` | BRANCHING 模板和其他文档引用 |
+| AGENTS 约束区 mutation 授权、分层与沉淀上升原则 | `skill/agents-md-authoring/references/agents-mutation-guard.md` | 模板和其他文档引用 |
 | commit 规范细节 | `skill/agents-md-authoring/references/commit-messages.md` | 本仓库自身规则以 docs/COMMIT_MESSAGES 为准 |
 | 仓库结构 | `docs/ARCHITECTURE.md` | README 简短说明 |
 | 验证命令和环境 | `docs/DEVELOPMENT.md` | PROJECT_STATUS 只记录执行结果 |

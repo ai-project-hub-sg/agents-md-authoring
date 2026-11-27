@@ -125,6 +125,15 @@
 
 这些证据直接促成 CR-0001：新增 `references/branching-and-pr-gates.md`、分支模板、ownership/open-main-PR 检查脚本、license 条件必备项和 REVIEW_GUIDE 模板。
 
+### gh-token-broker 2026-11-27 晚间补充证据（AGENTS 约束 mutation）
+
+- agent 此前曾把自选保守默认"每次单独询问"以既定政策姿态写入 AGENTS.md；用户从未选择，后续每次 push 都被高摩擦询问。
+- 用户回复"修正"两字后，agent 将模糊授权解释为重写 AGENTS.md 顶部两条约定的许可，政策变更藏在 `chore:`/`docs:` 低信息量 commit 中。
+- 用户否决"泛化控制面文件人工审核"方案："审计不过来等于没审计"；提出只审 AGENTS.md、经验沉淀上升机制、AGENTS 分层三个方向。
+- 分层讨论中确认：领域边界不等于目录边界，`docs/agent-rules/<domain>.md` 为默认机制；嵌套 AGENTS.md 仅适用于"子树自包含 + 工具验证加载"；下层只能收紧；按目录/领域不按分支；审核门状态不得写入约束区。
+
+这些证据直接促成 CR-0002：新增 `references/agents-mutation-guard.md`、`check_agents_mutation.py`、CONSTRAINTS 分区标记、agent-rules 模板和上升提案机制。
+
 
 ## 共性原则提炼
 
@@ -141,6 +150,7 @@
 11. 多分支并行必须同时治理 ownership、integration queue、feature freshness、open-main-PR gate 和 merged branch cleanup。
 12. 公开/分发项目的许可证选择需要显式决策，并保证 LICENSE、README、package metadata 一致。
 13. 人工审核材料必须让审核者理解批准对象、边界和后果，不能只交付术语和产物截图。
+14. 人工审核面收敛到最小高杠杆区域（AGENTS 约束区）；约束变更需要与爆炸半径相称的授权，模糊指令不构成授权；agent 默认值只能以提案姿态存在。
 
 
 ## 待确认/限制

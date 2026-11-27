@@ -28,6 +28,7 @@
 | T-011 | main PR gate 纯函数 | `python tests/test_reference_scripts.py` import 后测试 repo slug 解析和 blocking PR 过滤 | 支持 github.com 与 SSH host alias；排除自己的 integration PR 和非 main base PR |
 | T-012 | 分支模板实例化 | `validate_templates.py` 覆盖 BRANCHING 模板链接 | 模板实例化后的本地链接检查通过 |
 | T-013 | version checker 样例 | `python tests/test_reference_scripts.py` 在临时目录分别测试合法 `0.1.0-dev`、非法版本、匹配/不匹配 release tag | 合法通过；非法和 tag 不一致失败 |
+| T-014 | AGENTS mutation guard 合成仓库 | `python tests/test_reference_scripts.py` 构造分区/无分区 AGENTS 与 DECISIONS 证据场景 | 信息区新增放行；约束区 mutation 无证据失败、有证据通过；无标记文件保守失败；guard 自身修改失败 |
 
 ## 验收边界
 
