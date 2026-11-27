@@ -12,6 +12,14 @@
 
 说明：用户指定使用 “github-ai” 身份。结合既有项目，本仓库将其解释为：GitHub 侧账号/组织 `ai-project-hub-sg`，SSH host 别名 `git@github-ai`，本地提交作者 `notebook <ai-project-hub@outlook.com>`。
 
+本仓库不假设全局 git 身份正确。agent 执行提交时应显式使用：
+
+```bash
+git -c user.name=notebook -c user.email=ai-project-hub@outlook.com commit ...
+```
+
+如用户另行明确授权，也可以在仓库本地配置该身份；不得修改全局 git 配置。
+
 ## AI 署名政策
 
 合法枚举必须原样使用，供 hook/脚本解析：
