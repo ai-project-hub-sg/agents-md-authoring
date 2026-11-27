@@ -1,5 +1,6 @@
 # agents-md-authoring 项目操作规则
 
+<!-- CONSTRAINTS:BEGIN -->
 > ⚠️ **AI 署名约定**（AI Signature Policy）
 > 记录于 2026-11-27。
 > 约定：每次单独询问
@@ -9,6 +10,7 @@
 > 记录于 2026-11-27。
 > 约定：本地提交使用 `notebook <ai-project-hub@outlook.com>`；发现其他作者身份时暂停并询问。
 > 修改约定请直接编辑本行；详细记录、检查流程和变更日志见 [GIT_GOVERNANCE](docs/GIT_GOVERNANCE.md)。
+<!-- CONSTRAINTS:END -->
 
 本文件只保存稳定约束、必读入口和文档地图。当前阶段、验证结果、批准状态、未决事项和临时工作范围不写在本文，统一读写 [PROJECT_STATUS](docs/PROJECT_STATUS.md)。
 
@@ -46,6 +48,7 @@
 | 可复制模板 | `skill/agents-md-authoring/assets/` | 模板结构变化时更新 |
 | 通用检查脚本 | `skill/agents-md-authoring/scripts/` | 检查逻辑变化时同步测试和文档 |
 
+<!-- CONSTRAINTS:BEGIN -->
 ## 核心不变量
 
 1. `AGENTS.md` 是入口和稳定规则，不是项目日记、状态板、完整开发手册或长篇模板堆砌。
@@ -55,6 +58,7 @@
 5. 默认使用中文 commit 摘要和正文；type 前缀保持英文机器可读。详细规范见 [COMMIT_MESSAGES](docs/COMMIT_MESSAGES.md)。
 6. 不提交 token、密钥、凭据、真实私有配置或本机隐私路径。
 7. 不擅自 push、merge、发布、改写历史或清理分支；这些操作按当次明确授权执行。
+8. `AGENTS*.md` 约束区内任何变更（含新增）都必须被用户明确点名、已批准提案或对应 D/CR 记录覆盖；“修正”“按规范处理”“继续”等模糊指令不构成约束变更授权，必须先展示原约束到新约束的最小 diff 并获确认；guard 脚本自身修改视同约束变更。
 
 ## Git 与提交约束
 
@@ -63,6 +67,8 @@
 - 分支流程、commit/push/merge 权限和身份检查见 [GIT_GOVERNANCE](docs/GIT_GOVERNANCE.md)。
 - 提交信息必须符合 [COMMIT_MESSAGES](docs/COMMIT_MESSAGES.md)；不得写 `update`、`fix`、`misc` 等无信息量摘要。
 - 提交前检查工作区、diff、staged diff、作者身份、AI 署名和敏感信息。
+- 约束区变更必须在 commit 摘要中显式声明，不得藏在无信息量摘要里。
+<!-- CONSTRAINTS:END -->
 
 ## 编码与验证
 

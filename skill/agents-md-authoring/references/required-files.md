@@ -60,6 +60,15 @@
 
 注意：政策文件存在不代表远端 CI/分支保护已经配置；必须用 STATUS/DECISIONS 区分。
 
+### AGENTS 约束治理与分层
+
+| 文件 | 作用 |
+|---|---|
+| `docs/agent-rules/<domain>.md` | 逻辑领域规则文件；只能收紧根约束；多领域/多模块项目推荐（默认领域机制） |
+| `scripts/check_agents_mutation.py` | AGENTS*.md 约束区变更必须附 DECISIONS D-xxxx 证据；guard 自身修改视同 mutation |
+
+约束区标记（`<!-- CONSTRAINTS:BEGIN/END -->`）写入 `AGENTS.md` 模板；无标记的既有文件按全文件约束面保守处理。细节见 `references/agents-mutation-guard.md`。
+
 ### 多分支并行开发
 
 | 文件 | 作用 |

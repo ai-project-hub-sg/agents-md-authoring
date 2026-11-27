@@ -1,10 +1,12 @@
 # <项目名称> 项目操作规则
 
+<!-- CONSTRAINTS:BEGIN -->
 > ⚠️ **AI 署名约定**（AI Signature Policy）：<允许保留署名推送 | push 前必须剥离署名 | 每次单独询问 | 待确认>。
 > 详细记录、检查流程和变更日志见 [GIT_GOVERNANCE](docs/GIT_GOVERNANCE.md)。
 >
 > ⚠️ **贡献者身份约定**（Author Identity Policy）：允许的本地作者为 `<name> <<email>>`；发现其他作者身份时<暂停并询问/按文档处理>。
 > 详细记录、检查流程和变更日志见 [GIT_GOVERNANCE](docs/GIT_GOVERNANCE.md)。
+<!-- CONSTRAINTS:END -->
 
 本文件只保存稳定约束、必读入口和文档地图。当前阶段、验证结果、批准状态、未决事项和临时工作范围不写在本文，统一读写 [PROJECT_STATUS](docs/PROJECT_STATUS.md)。
 
@@ -38,11 +40,13 @@
 | 决策、批准证据、替代方案 | [DECISIONS](docs/DECISIONS.md) | 新决策或批准立即更新 |
 | AI 署名、作者身份、push/merge 权限 | [GIT_GOVERNANCE](docs/GIT_GOVERNANCE.md) | 政策和证据变化时更新 |
 | commit message 规范 | [COMMIT_MESSAGES](docs/COMMIT_MESSAGES.md) | 规范变化时更新 |
+| <可选：领域规则> | `docs/agent-rules/<domain>.md` | 领域约束/经验沉淀变化时更新；上升为全局约束需用户批准 |
 | <可选：CI/CD> | [CI_CD](docs/CI_CD.md) | CI 政策变化时更新；实际配置证据写 STATUS/DECISIONS |
 | <可选：多分支并行> | [BRANCHING](docs/BRANCHING.md)、`docs/branch-ownership.json` | ownership、integration queue、freshness、open-main-PR gate 变化时更新 |
 | <可选：版本/发布> | [VERSIONING](docs/VERSIONING.md)、`VERSION` | 版本策略变化时更新；当前验证/发布状态写 PROJECT_STATUS |
 | <可选：安全> | [THREAT_MODEL](docs/THREAT_MODEL.md) | 资产/边界/敏感数据处理变化时更新 |
 
+<!-- CONSTRAINTS:BEGIN -->
 ## 核心不变量
 
 1. `AGENTS.md` 是入口和稳定规则，不是项目日记、状态板或完整开发手册。
@@ -51,15 +55,18 @@
 4. 不提交 token、密钥、凭据、真实私有配置或本机隐私路径。
 5. 不擅自 push、merge、发布、改写历史或清理分支；这些操作按当次明确授权执行。
 6. 多分支并行时必须遵守 BRANCHING 中的 ownership、feature freshness、open-main-PR gate 和 merged branch cleanup。
-7. <项目特有硬约束，例如数据迁移、UI 审核门、安全红线>
+7. `AGENTS*.md` 约束区内的任何变更都必须被用户明确点名、已批准提案或对应 D/CR 记录覆盖；“修正”“按规范处理”“继续”等模糊指令不构成约束变更授权——必须先展示原约束到新约束的最小 diff 并获确认。
+8. 领域规则（`docs/agent-rules/` 或嵌套 `AGENTS.md`）只能收紧，不得豁免、覆盖或弱化本文件约束；新全局约束必须经用户批准的上升提案写入。
+9. <项目特有硬约束，例如数据迁移、UI 审核门、安全红线>
 
 ## Git 与提交约束
 
 - 默认分支：<main/实际默认分支>
 - 分支策略：<GitHub Flow/项目实际策略；见 BRANCHING 如有>
 - 提交语言：摘要和正文默认中文，type 前缀英文机器可读。
-- commit message 必须符合 [COMMIT_MESSAGES](docs/COMMIT_MESSAGES.md)；不得写 `update`、`fix`、`misc` 等无信息量摘要。
+- commit message 必须符合 [COMMIT_MESSAGES](docs/COMMIT_MESSAGES.md)；不得写 `update`、`fix`、`misc` 等无信息量摘要；约束区变更必须在摘要中显式声明。
 - 提交前检查工作区、diff、staged diff、作者身份、AI 署名和敏感信息。
+<!-- CONSTRAINTS:END -->
 
 ## 编码与验证
 

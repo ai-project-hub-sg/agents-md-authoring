@@ -47,6 +47,17 @@
 - 影响：新增 reference、模板、检查脚本和本仓库治理记录；skill 行为范围扩大但仍是条件适用。
 - 回滚/变更条件：如发现 open-main-PR gate 对某类项目过度保守，可为用户显式批准的例外建立分类，但默认不按 PR 内容自行豁免。
 
+### D-0005：采用窄范围 AGENTS 约束 mutation guard 替代泛化 control-plane 审核
+
+- 日期：2026-11-27
+- 状态：approved
+- 决定：人工审核面收敛为 `AGENTS*.md` 约束区；约束区任何变更（含新增）需明确点名/批准提案/最小 diff 确认；新约束只能经用户批准的上升提案写入；领域分层默认采用 `docs/agent-rules/`，嵌套 AGENTS.md 仅作双条件回退；以 `check_agents_mutation.py` 作为 tripwire。
+- 背景/问题：gh-token-broker 发生 agent 误读"修正"静默重写 AGENTS.md 既有约定事件；此前 agent 还曾把自选保守默认固化为用户政策。最初的泛化 control-plane 审核方案被用户否决——审核面超过人的注意力等于没有审核。
+- 替代方案：泛化 control-plane 文件清单 + 全量 DECISIONS 证据要求（被否决）；纯口头规则无 tripwire（无法防止静默修改）。
+- 批准证据：用户提出"只审 AGENTS.md、沉淀上升、领域分层"三方向后回复"确认"；领域分层采用 `docs/agent-rules/` 而非嵌套 AGENTS.md 的合并模型经用户确认。
+- 影响：新增 reference、模板、guard 脚本与测试；本仓库自身 AGENTS.md 同步启用分区标记作为示范。
+- 回滚/变更条件：若 tripwire 误报率过高，可收窄到"仅删除/改写行算 mutation"，但约束区新增的放宽类条款风险需在 DECISIONS 中显式记录。
+
 ## 人工批准记录
 
 | 批准对象 | 批准范围 | 批准人/来源 | 日期 | 证据 | 备注 |
@@ -54,3 +65,4 @@
 | 项目创建方向 | 在 `E:\github` 创建仓库并使用 github-ai 身份 | 用户 | 2026-11-27 | 本轮初始请求 | 未包含远端创建/push 授权 |
 | commit 中文约束 | 后续提交使用中文并添加规范 | 用户 | 2026-11-27 | 本轮追加要求 | 已落实为 D-0002 |
 | CR-0001 缺口补齐 | open-main-PR、license、review guide、分支脚本纳入 skill | 用户 | 2026-11-27 | 用户回复“确认” | 已落实为 D-0004 |
+| CR-0002 窄范围 mutation guard | 约束区 mutation 授权、沉淀上升、agent-rules 分层纳入 skill | 用户 | 2026-11-27 | 用户提出三方向并回复"确认" | 已落实为 D-0005；否决泛化 control-plane 审核 |

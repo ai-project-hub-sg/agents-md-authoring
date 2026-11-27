@@ -115,5 +115,94 @@ class BranchOwnershipTests(unittest.TestCase):
             self.assertIn("不是 HEAD 的 ancestor", stale.stdout)
 
 
+
+
+ZONED_AGENTS = """# 项目操作规则
+
+<!-- CONSTRAINTS:BEGIN -->
+> 约定：AI 署名每次单独询问。
+<!-- CONSTRAINTS:END -->
+
+## 文档地图
+
+| 目的 | 先读 |
+|---|---|
+| 状态 | PROJECT_STATUS |
+"""
+
+
+class AgentsMutationGuardTests(unittest.TestCase):
+    def git(self, root: Path, *args: str) -> None:
+        subprocess.run(["git", *args], cwd=root, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+    def commit_all(self, root: Path, message: str) -> None:
+        self.git(root, "add", ".")
+        subprocess.run(
+            ["git", "-c", "user.name=test", "-c", "user.email=test@example.com", "commit", "-m", message],
+            cwd=root, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        )
+
+    def make_repo(self, root: Path, agents: str) -> None:
+        self.git(root, "init", "-b", "main")
+        (root / "docs").mkdir(parents=True)
+        (root / "scripts").mkdir(parents=True)
+        (root / "AGENTS.md").write_text(agents, encoding="utf-8")
+        (root / "docs" / "DECISIONS.md").write_text("# 决策\n\n", encoding="utf-8")
+        guard_src = SCRIPTS / "check_agents_mutation.py"
+        (root / "scripts" / "check_agents_mutation.py").write_bytes(guard_src.read_bytes())
+        self.commit_all(root, "init")
+        self.git(root, "checkout", "-b", "feat/x")
+
+    def run_guard(self, root: Path):
+        return run_script("check_agents_mutation.py", "--repo-root", str(root))
+
+    def test_info_zone_addition_passes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_repo(root, ZONED_AGENTS)
+            with open(root / "AGENTS.md", "a", encoding="utf-8") as f:
+                f.write("\n新增一行信息区说明。\n")
+            self.commit_all(root, "docs: 补充文档地图说明")
+            result = self.run_guard(root)
+            self.assertEqual(result.returncode, 0, result.stdout)
+
+    def test_constraint_mutation_requires_evidence(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_repo(root, ZONED_AGENTS)
+            (root / "AGENTS.md").write_text(
+                ZONED_AGENTS.replace("每次单独询问", "按当前任务授权执行"),
+                encoding="utf-8",
+            )
+            self.commit_all(root, "chore: 修正策略")
+            result = self.run_guard(root)
+            self.assertEqual(result.returncode, 1, result.stdout)
+
+            with open(root / "docs" / "DECISIONS.md", "a", encoding="utf-8") as f:
+                f.write("\n### D-0099：调整 AGENTS.md 约束区署名约定\n\n- 批准证据：用户说修正\n")
+            self.commit_all(root, "docs: 记录 AGENTS 约束区变更决策 D-0099")
+            result = self.run_guard(root)
+            self.assertEqual(result.returncode, 0, result.stdout)
+
+    def test_unmarked_file_and_guard_self_change_fail(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_repo(root, "# 项目操作规则\n\n普通说明。\n")
+            with open(root / "AGENTS.md", "a", encoding="utf-8") as f:
+                f.write("\n新增一行。\n")
+            self.commit_all(root, "docs: 更新")
+            result = self.run_guard(root)
+            self.assertEqual(result.returncode, 1, result.stdout)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_repo(root, ZONED_AGENTS)
+            with open(root / "scripts" / "check_agents_mutation.py", "a", encoding="utf-8") as f:
+                f.write("\n# comment\n")
+            self.commit_all(root, "chore: tweak guard")
+            result = self.run_guard(root)
+            self.assertEqual(result.returncode, 1, result.stdout)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -23,6 +23,7 @@ TEMPLATE_MAP = {
     "BRANCHING.template.md": "docs/BRANCHING.md",
     "REVIEW_GUIDE.template.md": "docs/REVIEW_GUIDE.md",
     "VERSIONING.template.md": "docs/VERSIONING.md",
+    "agent-rules.domain.template.md": "docs/agent-rules/domain.md",
 }
 
 

@@ -178,3 +178,32 @@ GitHub 分支保护、secrets、token、远端仓库是否存在等状态不在 
 - 写了 VERSIONING 政策就误以为自动 release/CD 已配置。
 
 处理：需要发布的项目建立 `VERSION`、VERSIONING 和 `check_version.py`。日常开发版本、release tag、构建注入版本和发布状态必须分清；自动发布/签名/SBOM/CD 需要单独批准，不能由版本文件隐含授权。
+
+
+## 22. 模糊授权被解释为修改 AGENTS 约束的许可
+
+症状：
+
+- 用户说“修正”“按规范处理”“防止再发生”，agent 直接重写 AGENTS.md 里的既有约定。
+- 控制面政策变更藏在 `chore:`/`docs:` 低信息量 commit 中。
+- agent 修改的是约束自己行为的规则，用户只批准了方向，没批准具体文本。
+
+处理：AGENTS.md 分区（CONSTRAINTS:BEGIN/END），约束区任何变更需要明确点名/批准提案/最小 diff 确认；部署 `check_agents_mutation.py` tripwire；约束区变更必须在 commit 摘要和 DECISIONS 中显式声明。
+
+## 23. 审计面过宽等于没有审计
+
+症状：
+
+- 把十几个“控制面文件”都圈进人工审核，用户疲劳放弃，实际没人审。
+- 或者反过来：因为审不过来，索性什么都不 gate。
+
+处理：审核面收敛到最小高杠杆区域——`AGENTS*.md` 约束区。其他治理文档是 agent 工作区，走工程检查（CI、ownership、链接、测试），不走人工逐行审。唯一例外：mutation guard 脚本自身的修改视同约束区 mutation。
+
+## 24. agent 默认值静默固化为用户政策
+
+症状：
+
+- agent 在初始化时把保守默认（如“每次单独询问”）写进 AGENTS.md，用户从未做过选择，后续每次都被高摩擦流程折磨。
+- agent 自创的治理规则以既定政策姿态存在，无法区分“用户决定的”和“agent 擅自定的”。
+
+处理：agent 提出的任何约束只能以提案姿态存在（写进 DECISIONS proposed 或上升提案），用户明确批准后才能落入约束区；DECISIONS 中 agent-initiated 决策须标注来源。

@@ -31,8 +31,9 @@ description: 当需要为新项目编写、为既有项目审计/重构/维护�
 - `references/common-pitfalls.md`：从多个项目复盘出的共性问题。
 - `references/commit-messages.md`：中文 commit message 规范。
 - `references/branching-and-pr-gates.md`：多分支并行、feature freshness 与 open-main-PR 门禁。
+- `references/agents-mutation-guard.md`：AGENTS 约束区 mutation 授权标准、沉淀上升机制与分层模型。
 - `assets/AGENTS.template.md`：根文件骨架。
-- `assets/` 其他模板：状态、决策、Git 治理、commit 规范、分支治理、审核讲解、authority registry。
+- `assets/` 其他模板：状态、决策、Git 治理、commit 规范、分支治理、审核讲解、领域规则、authority registry。
 - `scripts/`：可复制的通用检查脚本。
 
 ## 不可违反的原则
@@ -69,6 +70,7 @@ description: 当需要为新项目编写、为既有项目审计/重构/维护�
 - `LICENSE`、README 许可证声明、包管理 metadata 中的许可证字段是否一致。
 - 包管理文件、锁文件、入口、测试、构建、部署文件。
 - 是否有 UI、数据库、秘密材料、多分支并行、远端协作、发布需求。
+- `AGENTS*.md`（含嵌套）是否已有约束区标记；`docs/agent-rules/` 是否存在领域规则。
 
 输出或内部记录要区分：**事实 / 推断 / 建议 / 待确认**。不读取或复制 `.env`、token、私钥等秘密值。
 
@@ -106,7 +108,7 @@ description: 当需要为新项目编写、为既有项目审计/重构/维护�
 
 根文件至少包含：
 
-1. **顶部即时硬约束**：AI 署名、贡献者身份、主分支保护、秘密信息等必须第一时间看到的政策摘要。详细内容链接到专门文档。
+1. **顶部即时硬约束**：AI 署名、贡献者身份、主分支保护、秘密信息等必须第一时间看到的政策摘要。详细内容链接到专门文档。硬约束与核心不变量、授权边界必须放在 `<!-- CONSTRAINTS:BEGIN/END -->` 约束区内；约束区禁止写任何含"当前"的状态。
 2. **最低阅读顺序**：先读状态文档，再按任务读专门文档。
 3. **项目事实摘要**：目标、类型、技术形态、关键目录、非目标。
 4. **文档地图**：什么内容去哪里读，改了什么写到哪里。
@@ -147,6 +149,7 @@ description: 当需要为新项目编写、为既有项目审计/重构/维护�
 - commit message 结构检查。
 - branch ownership、feature freshness、integration queue 检查。
 - open-main-PR gate：存在其他 base 为 main 的 open PR 时阻止 feature 继续推进。
+- AGENTS 约束区 mutation guard：约束区变更必须附 DECISIONS 中的 D-xxxx 用户批准证据。
 - version/tag 一致性检查。
 
 复制 `scripts/` 中的通用脚本时必须项目化：路径、分支名、文档名、豁免规则都要按实际调整；不要保留不适用的硬编码。
@@ -175,6 +178,8 @@ description: 当需要为新项目编写、为既有项目审计/重构/维护�
 - 主分支保护、CI 触发范围、合并后分支清理没有规则。
 - 长期 feature 分支互相冲突，main 成为影子分支。
 - 存在目标是 main 的未合并 PR 时仍继续 feature 开发，导致规则/需求变化在半空击穿分支基线。
+- 把"修正""按规范处理"等模糊指令当成修改 AGENTS 既有约束的授权，静默改写约束自己的规则。
+- agent 自创的治理默认值（如"每次单独询问"）未经用户选择就以既定政策姿态写入 AGENTS.md。
 - 把 `.gitignore` 具体规则或 CI 细节写死在 AGENTS，而不是放入专门政策/配置文件。
 - 把秘密扫描、威胁模型、真实凭据边界遗漏，直到 secrets 已进入测试或文档。
 - 机器解析字段使用自然语言近义词，导致 hook/脚本无法识别。
