@@ -39,6 +39,50 @@ def run_script(name: str, *args: str) -> subprocess.CompletedProcess[str]:
     )
 
 
+def run_script_bytes(name: str, payload: bytes, *args: str) -> subprocess.CompletedProcess[str]:
+    env = os.environ.copy()
+    env.pop("PYTHONIOENCODING", None)
+    proc = subprocess.run(
+        [sys.executable, str(SCRIPTS / name), *args],
+        input=payload,
+        env=env,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+    )
+    return subprocess.CompletedProcess(
+        proc.args,
+        proc.returncode,
+        proc.stdout.decode("utf-8", errors="replace"),
+        "",
+    )
+
+
+class CommitMessageEncodingTests(unittest.TestCase):
+    message = (
+        "fix(commit): 修复中文提交信息编码\n"
+        "\n"
+        "修复 Windows 管道输入 UTF-8 中文时被按本地编码读取的问题，确保验证行可以识别。\n"
+        "\n"
+        "验证：python tests/test_reference_scripts.py 通过。\n"
+    )
+
+    def test_decode_utf8_before_locale_fallback(self) -> None:
+        module = load_module("check_commit_messages")
+        self.assertEqual(module.decode_stdin_bytes(self.message.encode("utf-8"), ["gbk"]), self.message)
+        self.assertEqual(module.decode_stdin_bytes(self.message.encode("utf-8-sig"), ["gbk"]), self.message)
+
+    def test_gbk_fallback_and_stdin_bytes(self) -> None:
+        module = load_module("check_commit_messages")
+        self.assertEqual(module.decode_stdin_bytes(self.message.encode("gbk"), ["gbk"]), self.message)
+        for payload in (self.message.encode("utf-8"), self.message.encode("gbk")):
+            result = run_script_bytes("check_commit_messages.py", payload, "--stdin")
+            self.assertEqual(result.returncode, 0, result.stdout)
+            self.assertIn("[OK]", result.stdout)
+        invalid = run_script_bytes("check_commit_messages.py", "fix: bad\n".encode("utf-8"), "--stdin")
+        self.assertEqual(invalid.returncode, 1)
+        self.assertIn("缺少必填的 `验证：` 行", invalid.stdout)
+
+
 class MainPrGateTests(unittest.TestCase):
     def test_repo_slug_and_blocking_filter(self) -> None:
         module = load_module("check_main_pr_gate")

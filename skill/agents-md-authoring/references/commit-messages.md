@@ -135,5 +135,6 @@ docs: 明确 AGENTS 状态与权威来源边界
 - 包含 `验证：` 行。
 - 不含 AI 署名模式（按项目政策）。
 - 不泄露 token/private key。
+- stdin/管道输入不依赖 Windows 控制台编码：读取原始字节后优先按 UTF-8/UTF-8 BOM 解码，失败时回退到 stdin 声明编码、系统 locale 和 GBK；诊断输出统一按 UTF-8 写入。
 
 可参考 `scripts/check_commit_messages.py`。

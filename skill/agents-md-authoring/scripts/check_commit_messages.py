@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import locale
 import re
 import subprocess
 import sys
@@ -23,6 +24,53 @@ SECRET_PATTERNS = [
     re.compile(r"github_pat_[A-Za-z0-9_]{20,}"),
     re.compile(r"gh[pousr]_[A-Za-z0-9]{20,}"),
 ]
+
+
+def unique_encodings(encodings) -> list[str]:
+    result: list[str] = []
+    seen = set()
+    for encoding in encodings:
+        if not encoding:
+            continue
+        normalized = str(encoding).strip().lower().replace('_', '-')
+        if not normalized or normalized in seen:
+            continue
+        seen.add(normalized)
+        result.append(str(encoding))
+    return result
+
+
+def decode_stdin_bytes(data: bytes, fallback_encodings=None) -> str:
+    candidates = ["utf-8-sig"]
+    candidates.extend(fallback_encodings or [])
+    candidates.append("gbk")
+    for encoding in unique_encodings(candidates):
+        try:
+            return data.decode(encoding)
+        except (LookupError, UnicodeDecodeError):
+            continue
+    return data.decode("utf-8", errors="replace")
+
+
+def read_stdin_text() -> str:
+    buffer = getattr(sys.stdin, "buffer", None)
+    if buffer is None:
+        return sys.stdin.read()
+    return decode_stdin_bytes(
+        buffer.read(),
+        [sys.stdin.encoding, locale.getpreferredencoding(False)],
+    )
+
+
+def configure_stdio_utf8() -> None:
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is None:
+            continue
+        try:
+            reconfigure(encoding="utf-8", errors="replace")
+        except (OSError, ValueError):
+            pass
 
 
 def split_message(text: str) -> tuple[str, str]:
@@ -100,6 +148,7 @@ def git_messages(revision_range: str, cwd: str) -> list[tuple[str, str]]:
 
 
 def main() -> int:
+    configure_stdio_utf8()
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--stdin", action="store_true", help="从 stdin 读取一条提交信息")
@@ -112,7 +161,7 @@ def main() -> int:
 
     items: list[tuple[str, str]] = []
     if args.stdin:
-        items.append(("stdin", sys.stdin.read()))
+        items.append(("stdin", read_stdin_text()))
     elif args.file:
         items.append((str(args.file), args.file.read_text(encoding="utf-8")))
     else:

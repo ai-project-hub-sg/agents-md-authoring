@@ -88,3 +88,5 @@
 | CR-0003 HTTP(S) 例外严格程度 | HTTP(S) Git remote 默认不允许；仅用户明确批准的逐仓库例外可用 | 用户 | 2026-11-28 | 用户回复“1.确认” | D-0006 实施口径确认 |
 | CR-0002 mutation guard 实施审核 | 约束区 mutation、沉淀上升、agent-rules 分层及参考实现 | 用户 | 2026-11-29 | 用户回复“接受，没有需要修改的” | D-0005 落地实施接受 |
 | 本轮变更本地提交 | 当前工作区 CR-0003 及配套治理记录 | 用户 | 2026-11-29 | 用户回复“commit吧” | 仅授权本地 commit；不包含 push、远端创建或其他远端操作 |
+| commit checker 编码修复本地提交 | 当前工作区 stdin/stdout 编码健壮性修复及测试文档 | 用户 | 2026-11-29 | 用户回复“commit” | 仅授权本地 commit，不含 AI 署名 |
+| 远端 SSH 连接与首次 push | 为 `ai-project-hub-sg/agents-md-authoring` 配置 SSH remote 并 push `main` 以核实 CI 信号 | 用户 | 2026-11-29 | 用户说明远端已创建，并要求查询本机 git/SSH 别名、使用 SSH 连接远端、“可以push来验证ci了” | 仅当次授权；不包含强推、删除分支、PR/merge/release 或修改仓库设置 |

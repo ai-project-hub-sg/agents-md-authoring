@@ -6,12 +6,12 @@
 
 | 字段 | 当前值 | 证据/链接 | 更新时间 |
 |---|---|---|---|
-| 当前阶段 | CR-0002 与 CR-0003 已获用户接受，本轮变更已授权本地提交 | [CR-0002](changes/CR-0002.md)、[CR-0003](changes/CR-0003.md) | 2026-11-29 |
-| 当前目标 | 提交 CR-0003：本地仓库显式身份、SSH-first 远端传输、SSH alias 检查与 HTTPS API/PR 边界 | [CR-0003](changes/CR-0003.md) | 2026-11-29 |
-| 最近明确批准 | 用户接受 CR-0002 实施（“接受，没有需要修改的”）并授权本轮本地 commit；不包含 push/远端授权 | [DECISIONS](DECISIONS.md) 人工批准记录 | 2026-11-29 |
-| 本地验证状态 | CR-0003 新增脚本编译、reference tests 11 项、链接、模板实例化、secrets、authority、git policy、既有 commit message 与 diff whitespace 检查通过 | 本文件验证快照 | 2026-11-29 |
-| CI/远端状态 | 未配置远端；未授权 push | 本文件 | 2026-11-29 |
-| 下一审核门 | 本地 commit 完成后暂停；创建远端、push、PR、release 仍需另行明确授权 | 本文件 | 2026-11-29 |
+| 当前阶段 | commit checker 编码修复已获本地提交授权；远端 SSH 连接与首次 push 已获当次授权但尚未执行 | [DECISIONS](DECISIONS.md) 人工批准记录 | 2026-11-29 |
+| 当前目标 | 提交编码修复；检查 SSH alias，使用 `git@github-ai:ai-project-hub-sg/agents-md-authoring.git` 配置 remote 并 push `main`，核实是否存在 CI 信号 | [GIT_GOVERNANCE](GIT_GOVERNANCE.md) | 2026-11-29 |
+| 最近明确批准 | 用户授权编码修复 commit，并明确远端已创建，要求用 SSH 连接且可以 push 验证 CI | [DECISIONS](DECISIONS.md) 人工批准记录 | 2026-11-29 |
+| 本地验证状态 | 编码修复后完整验证通过：compile、links、templates、secrets、authority、git policy、reference tests 13 项、commit messages、手工 UTF-8 stdin 样例与 diff whitespace | 本文件验证快照 | 2026-11-29 |
+| CI/远端状态 | 用户已创建 GitHub 远端；本地尚未配置 remote/push；本地当前无 `.github/workflows` | 本文件 | 2026-11-29 |
+| 下一审核门 | 执行已授权的本地 commit、remote 配置和首次 push；push 后核实远端/CI 状态。强推、PR、merge、release、仓库设置仍无授权 | 本文件 | 2026-11-29 |
 
 ## 未决问题
 
@@ -55,6 +55,9 @@
 | 2026-11-29 | `python tests/test_reference_scripts.py` | pass | 11 项通过；含 git policy 5 项合成测试 |
 | 2026-11-29 | `python skill/agents-md-authoring/scripts/check_commit_messages.py --git-range HEAD --repo .` | pass | 既有 7 个提交均通过；本轮新 commit 在提交时检查 |
 | 2026-11-29 | `git diff --check` | pass | 提交前复验，无 whitespace error |
+| 2026-11-29 | commit checker 编码修复后 `python tests/test_reference_scripts.py` | pass | 13 项通过；新增 UTF-8/UTF-8 BOM/GBK stdin bytes 与 UTF-8 诊断输出回归测试 |
+| 2026-11-29 | 手工复现 `check_commit_messages.py --stdin` UTF-8 管道输入 | pass | Windows stdin encoding=gbk 时中文 `验证：` 行可识别，合格样例通过 |
+| 2026-11-29 | 编码修复后完整验证：compile、links、templates、secrets、authority、git policy、reference tests、commit messages、手工 UTF-8 stdin 样例、`git diff --check` | pass | reference tests 13 项通过；8 个既有/commit 提交信息通过；无 remote，git policy 仅证明无 remote 场景 |
 
 ## 裁剪/不适用项
 
