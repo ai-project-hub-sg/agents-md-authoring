@@ -6,12 +6,12 @@
 
 | 字段 | 当前值 | 证据/链接 | 更新时间 |
 |---|---|---|---|
-| 当前阶段 | CR-0004 本地实现已完成，等待用户审核 commit/push | [CR-0004](changes/CR-0004.md) | 2026-11-29 |
-| 当前目标 | 执行已授权的 CR-0004 本地 commit 与 SSH push，并检查真实 Actions 结果 | 本文件未决问题 | 2026-11-29 |
-| 最近明确批准 | 用户批准 CR-0004 实施范围后，又对本轮明确列出的 commit 与 SSH push 两项问题回复“同意” | [DECISIONS](DECISIONS.md) 人工批准记录 | 2026-11-29 |
-| 本地验证状态 | CR-0004 完整本地验证通过：compile、links、templates、secrets、authority、git policy、reference tests 13 项、commit messages、workflow YAML parse 与 diff whitespace | 本文件验证快照 | 2026-11-29 |
-| CI/远端状态 | `origin` 为 SSH URL；首次 push `main` 成功，远端 `main=074c5b4afc189a3fe5b11f3259c09d46b995e68b`；CR-0004 workflow 仅在本地未提交/未推送，GitHub Actions 尚无对应运行结果 | [GIT_GOVERNANCE](GIT_GOVERNANCE.md)、[CI_CD](CI_CD.md) | 2026-11-29 |
-| 下一审核门 | CR-0004 commit/push 已获当次授权；若 CI 失败需修复后再 push，或需强推、PR、merge、release、仓库设置，仍需另行授权 | 本文件 | 2026-11-29 |
+| 当前阶段 | CR-0004 已提交并推送；首次 Actions 运行失败；CI 环境隔离修复已获 commit/push 授权 | [CR-0004](changes/CR-0004.md) | 2026-11-29 |
+| 当前目标 | 执行已授权的 CI 环境隔离修复 commit 与 SSH push，并检查第二次真实 Actions 结果 | 本文件未决问题 | 2026-11-29 |
+| 最近明确批准 | 用户在 CI 修复授权问题中选择“commit 并 push” | [DECISIONS](DECISIONS.md) 人工批准记录 | 2026-11-29 |
+| 本地验证状态 | CI 环境隔离修复后，reference tests 13 项在普通环境和模拟 GitHub Actions 环境下均通过；完整复验见本文件验证快照 | 本文件验证快照 | 2026-11-29 |
+| CI/远端状态 | `origin` 为 SSH URL；CR-0004 已推送，远端 `main=81cecaf5f62ac752261cae968d8718e0715329a8`；Actions run `46239978190` 触发但失败于 `Run reference tests`；修复尚未推送 | [GIT_GOVERNANCE](GIT_GOVERNANCE.md)、[CI_CD](CI_CD.md) | 2026-11-29 |
+| 下一审核门 | CI 修复 commit/push 已获当次授权；若第二次 CI 仍失败或需额外修复/再次 push，需用户另行授权。强推、PR、merge、release、仓库设置仍无授权 | 本文件 | 2026-11-29 |
 
 ## 未决问题
 
@@ -23,6 +23,7 @@
 | Q-0004 | 本仓库最终选择什么许可证 | 公开发布/第三方复用 | 用户决定是否公开及许可证偏好；当前不擅自选择 | open |
 | Q-0005 | 是否补建最小 GitHub Actions CI workflow | CI 验证、mutation guard 远端接入 | 用户已批准建立；实现范围见 CR-0004 | resolved |
 | Q-0006 | 是否授权 CR-0004 本地 commit；commit 后是否授权 SSH push | CR-0004 同步远端、真实 Actions 验证 | 用户对本轮两项明确授权问题回复“同意” | resolved |
+| Q-0007 | 是否授权 CI 环境隔离修复的本地 commit；commit 后是否授权 SSH push | 让 quality CI 达到可验证通过状态 | 用户选择“commit 并 push” | resolved |
 
 ## 验证快照
 
@@ -68,6 +69,10 @@
 | 2026-11-29 | Devin/Codex 本机 skill 同步方式核查 | pass | 两个用户技能目录均为 Junction，指向本仓库 `skill/agents-md-authoring`；不是复制目录；不记录用户目录绝对路径 |
 | 2026-11-29 | CR-0004 完整本地验证：compile、links、templates、secrets、authority、git policy、reference tests 13 项、commit messages、workflow YAML parse、`git diff --check` | pass | workflow YAML 使用 PyYAML 解析并兼容 YAML 1.1 将未加引号 `on` 解析为 `True` 的行为；GitHub Actions 尚未真实运行 |
 | 2026-11-29 | CR-0004 mutation guard 端到端合成验证 | pass | 在临时复制仓库中用拟定 commit message 提交当前 diff；commit checker 与 `check_agents_mutation.py --base-ref origin/main` 均通过，证据识别到 D-0007/D-0008；未改动真实仓库历史 |
+| 2026-11-29 | GitHub Actions run `46239978190` | fail | push `81cecaf` 后 workflow 真实触发；失败步骤为 `Run reference tests`，总时长约 8s；公开页面只显示失败步骤，详细日志需登录 |
+| 2026-11-29 | 本地复现：`GITHUB_REF_NAME=main GITHUB_HEAD_REF= GITHUB_BASE_REF= python tests/test_reference_scripts.py` | reproduced | 修复前 `test_ownership_and_freshness` 失败；原因是 synthetic repo 继承 GitHub Actions `GITHUB_*` 环境变量，分支判断被污染 |
+| 2026-11-29 | CI 环境隔离修复后 `python tests/test_reference_scripts.py` 普通环境与模拟 GitHub 环境 | pass | 13 项均通过；`run_script`/`run_script_bytes` 会清除 `GITHUB_*`，branch ownership 测试显式模拟 GitHub env |
+| 2026-11-29 | CI 修复后完整本地验证：compile、links、templates、secrets、authority、git policy、reference tests 13 项、commit messages、workflow YAML parse、`git diff --check` | pass | 普通环境与模拟 GitHub Actions 环境下 reference tests 均通过；修复尚未 push，CI 尚无第二次运行 |
 
 ## 裁剪/不适用项
 

@@ -118,3 +118,4 @@
 | 远端 SSH 连接与首次 push | 为 `ai-project-hub-sg/agents-md-authoring` 配置 SSH remote 并 push `main` 以核实 CI 信号 | 用户 | 2026-11-29 | 用户说明远端已创建，并要求查询本机 git/SSH 别名、使用 SSH 连接远端、“可以push来验证ci了” | 仅当次授权；不包含强推、删除分支、PR/merge/release 或修改仓库设置 |
 | CR-0004 AGENTS 约束修正与 CI 建立 | 约束区远端状态句修正、quality workflow、CI-only checkout HTTP(S) 例外 | 用户 | 2026-11-29 | 用户回复“1.批准修改 2.建立ci”，并选择“批准 CI-only 例外” | 不包含 branch protection、secrets、PR/merge/release、仓库设置或后续 push 授权 |
 | CR-0004 commit 与 SSH push | 当前工作区 CR-0004 本地提交、push `main` 并检查 Actions 实际结果 | 用户 | 2026-11-29 | 用户对本轮两项明确授权问题回复“同意” | 仅当次授权；若 CI 失败需修复后再 push、或需仓库设置/PR/release，仍需另行授权 |
+| CI 环境隔离修复 commit 与 SSH push | `tests/test_reference_scripts.py`、TEST_PLAN、PROJECT_STATUS 的修复提交、push `main` 并检查第二次 Actions 结果 | 用户 | 2026-11-29 | 用户在 CI 修复授权问题中选择“commit 并 push” | 仅当次授权；不包含额外修复、强推、PR/release 或仓库设置 |

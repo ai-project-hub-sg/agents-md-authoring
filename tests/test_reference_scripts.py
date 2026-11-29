@@ -10,6 +10,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "skill" / "agents-md-authoring" / "scripts"
@@ -25,8 +26,16 @@ def load_module(name: str):
     return module
 
 
-def run_script(name: str, *args: str) -> subprocess.CompletedProcess[str]:
+def script_env() -> dict[str, str]:
     env = os.environ.copy()
+    for key in list(env):
+        if key.startswith("GITHUB_"):
+            env.pop(key)
+    return env
+
+
+def run_script(name: str, *args: str) -> subprocess.CompletedProcess[str]:
+    env = script_env()
     env["PYTHONIOENCODING"] = "utf-8"
     return subprocess.run(
         [sys.executable, str(SCRIPTS / name), *args],
@@ -40,7 +49,7 @@ def run_script(name: str, *args: str) -> subprocess.CompletedProcess[str]:
 
 
 def run_script_bytes(name: str, payload: bytes, *args: str) -> subprocess.CompletedProcess[str]:
-    env = os.environ.copy()
+    env = script_env()
     env.pop("PYTHONIOENCODING", None)
     proc = subprocess.run(
         [sys.executable, str(SCRIPTS / name), *args],
@@ -131,6 +140,7 @@ class BranchOwnershipTests(unittest.TestCase):
             stderr=subprocess.DEVNULL,
         )
 
+    @mock.patch.dict(os.environ, {"GITHUB_REF_NAME": "main", "GITHUB_HEAD_REF": "", "GITHUB_BASE_REF": ""})
     def test_ownership_and_freshness(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
