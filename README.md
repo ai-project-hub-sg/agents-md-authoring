@@ -52,6 +52,7 @@ skill/agents-md-authoring/SKILL.md
 - 决策与批准证据在 `docs/DECISIONS.md`。
 - commit message 规范在 `docs/COMMIT_MESSAGES.md`。
 - Git 署名、作者身份和远端传输政策在 `docs/GIT_GOVERNANCE.md`。
+- CI 触发、质量检查和 checkout 例外在 `docs/CI_CD.md`。
 
 ## 许可证
 

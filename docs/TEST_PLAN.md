@@ -31,11 +31,12 @@
 | T-014 | AGENTS mutation guard 合成仓库 | `python tests/test_reference_scripts.py` 构造分区/无分区 AGENTS 与 DECISIONS 证据场景 | 信息区新增放行；约束区 mutation 无证据失败、有证据通过；无标记文件保守失败；guard 自身修改失败 |
 | T-015 | git policy 合成仓库 | `python tests/test_reference_scripts.py` 构造无远端、标准 SSH、SSH alias 存在/缺失、HTTPS 例外、token-in-URL、URL rewrite、repo-local identity 场景 | 无远端/合法 SSH 通过；缺失 alias、未批准 HTTPS、token-in-URL、SSH→HTTP(S) rewrite、缺本地身份失败；显式例外和完整身份通过 |
 | T-016 | commit checker stdin 编码 | `python tests/test_reference_scripts.py` 以原始 bytes 输入 UTF-8/UTF-8 BOM/GBK 中文 commit message | UTF-8 在 GBK locale 下不误判；GBK 可回退解码；诊断输出可按 UTF-8 读取 |
+| T-017 | GitHub Actions quality workflow | push 后查看 Actions 实际运行；本地仅解析 workflow YAML | workflow 能触发；各步骤通过或失败必须如实记录；未运行前不得宣称 CI 通过 |
 
 ## 验收边界
 
 - 不要求在当前阶段测试所有目标项目；通用脚本只是参考实现。
-- 不验证远端 GitHub 状态，因为当前未授权创建或配置远端。
+- GitHub Actions 实际运行结果以 GitHub Actions 为准；本地验证不声称 CI 已通过。
 - Markdown anchor 不在当前链接检查范围内，后续可增强。
 - `check_git_policy.py` 的 SSH config 解析覆盖常见 `Host`/`HostName`/相对 `Include`，不声称完整实现 OpenSSH `Match`/tokens 语义；SSH 网络连通性不在本地测试中验证。
 

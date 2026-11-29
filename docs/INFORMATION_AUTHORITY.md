@@ -19,6 +19,7 @@
 | commit 规范细节 | `skill/agents-md-authoring/references/commit-messages.md` | 本仓库自身规则以 docs/COMMIT_MESSAGES 为准 |
 | 仓库结构 | `docs/ARCHITECTURE.md` | README 简短说明 |
 | 验证命令和环境 | `docs/DEVELOPMENT.md` | PROJECT_STATUS 只记录执行结果 |
+| CI 触发、质量检查、checkout 例外与 CI/CD 边界 | `docs/CI_CD.md` | workflow 只放可执行配置；PROJECT_STATUS 不长期复制 CI 结果 |
 
 ## 维护规则
 

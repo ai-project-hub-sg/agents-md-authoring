@@ -76,6 +76,32 @@
 - 影响：skill 行为、GIT_GOVERNANCE 模板、共性问题和参考脚本需要纳入该规则；本仓库自身 GIT_GOVERNANCE 同步更新。
 - 回滚/变更条件：如用户网络环境或远端平台策略变化，可通过新 CR 调整 SSH-first 默认值；任何 HTTPS 例外必须按仓库明确记录。
 
+### D-0007：将远端当前状态移出 AGENTS 约束区
+
+- 日期：2026-11-29
+- 状态：approved
+- 决定：把 `AGENTS.md` 约束区中的“当前为本地初始仓库阶段，尚未配置远端；是否创建/推送远端需用户另行授权”替换为“push 远端需当次明确授权；远端当前状态见 GIT_GOVERNANCE 和 PROJECT_STATUS”。
+- 背景/问题：首次 SSH push 后原句已成为错误状态；且“约束区禁止写当前状态”的规则要求把远端事实归还 `GIT_GOVERNANCE` / `PROJECT_STATUS`。
+- 替代方案：继续在 AGENTS.md 中更新远端当前状态；这会让每次远端变化都变成约束区 mutation，违背稳定/易变分离原则。或直接删除整句；保留稳定 push 授权约束更清晰。
+- 批准证据：用户看到最小 diff 后回复“1.批准修改”。
+- 影响：`AGENTS.md` 只保留稳定授权边界；远端实际状态由 `GIT_GOVERNANCE` 和 `PROJECT_STATUS` 维护。
+- 回滚/变更条件：如需恢复任何包含“当前”状态的写法，必须另经约束区 mutation 授权；不建议恢复。
+
+### D-0008：建立 GitHub Actions quality CI，并批准 CI-only checkout HTTP(S) 例外
+
+- 日期：2026-11-29
+- 状态：approved
+- 决定：
+  1. 新增 `.github/workflows/quality.yml`，在 push 到 `main`、PR 和手动触发时执行基础质量检查。
+  2. CI 覆盖 Python 编译、Markdown links、模板实例化、secrets、authority registry、git policy、reference tests、commit messages、diff whitespace；可解析 diff base 时运行 AGENTS mutation guard。
+  3. GitHub Actions `actions/checkout` 使用平台 token + HTTPS 做 runner 内只读 Git fetch；这是本仓库显式批准的 CI-only 例外。它不改变本地/agent Git clone/fetch/pull/push 的 SSH-first 默认，不授权 HTTP(S) push/pull，也不要求把 SSH 私钥放入 CI。
+  4. CI 中运行 `check_git_policy.py` 时显式使用 `--allow-https-remote origin` 表示该限定例外；token/userinfo-in-URL 仍禁止。
+- 背景/问题：远端已创建并完成首次 push，但仓库没有 workflow，无法验证 CI。标准 `actions/checkout` 不使用 SSH；配置 deploy key/secret 会引入额外远端 secrets 设置和密钥管理成本。
+- 替代方案：配置 deploy key/SSH secret 后让 CI checkout 也走 SSH；更一致但需要额外密钥与远端设置授权。或不建 CI；不符合用户要求。
+- 批准证据：用户回复“2.建立ci”；对 checkout 传输方式明确选择“批准 CI-only 例外”。
+- 影响：仓库获得首个真实 CI workflow；push 后需要以 GitHub Actions 实际运行结果验证，不得在运行前宣称 CI 通过。
+- 回滚/变更条件：如未来配置 deploy key，可移除 CI-only HTTP(S) 例外；如用户撤回例外，应停用或重写 checkout 方式。
+
 ## 人工批准记录
 
 | 批准对象 | 批准范围 | 批准人/来源 | 日期 | 证据 | 备注 |
@@ -90,3 +116,5 @@
 | 本轮变更本地提交 | 当前工作区 CR-0003 及配套治理记录 | 用户 | 2026-11-29 | 用户回复“commit吧” | 仅授权本地 commit；不包含 push、远端创建或其他远端操作 |
 | commit checker 编码修复本地提交 | 当前工作区 stdin/stdout 编码健壮性修复及测试文档 | 用户 | 2026-11-29 | 用户回复“commit” | 仅授权本地 commit，不含 AI 署名 |
 | 远端 SSH 连接与首次 push | 为 `ai-project-hub-sg/agents-md-authoring` 配置 SSH remote 并 push `main` 以核实 CI 信号 | 用户 | 2026-11-29 | 用户说明远端已创建，并要求查询本机 git/SSH 别名、使用 SSH 连接远端、“可以push来验证ci了” | 仅当次授权；不包含强推、删除分支、PR/merge/release 或修改仓库设置 |
+| CR-0004 AGENTS 约束修正与 CI 建立 | 约束区远端状态句修正、quality workflow、CI-only checkout HTTP(S) 例外 | 用户 | 2026-11-29 | 用户回复“1.批准修改 2.建立ci”，并选择“批准 CI-only 例外” | 不包含 branch protection、secrets、PR/merge/release、仓库设置或后续 push 授权 |
+| CR-0004 commit 与 SSH push | 当前工作区 CR-0004 本地提交、push `main` 并检查 Actions 实际结果 | 用户 | 2026-11-29 | 用户对本轮两项明确授权问题回复“同意” | 仅当次授权；若 CI 失败需修复后再 push、或需仓库设置/PR/release，仍需另行授权 |

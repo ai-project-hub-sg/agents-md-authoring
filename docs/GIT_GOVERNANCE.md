@@ -41,8 +41,8 @@ git -c user.name=notebook -c user.email=ai-project-hub@outlook.com commit ...
 ## 分支与合并
 
 - 默认分支：`main`。
-- 当前阶段：本地初始仓库，尚未配置远端。
-- 在未建远端和未获另行授权前，不执行 push、PR、merge 或 release。
+- 当前状态：`origin` 已配置为 SSH remote；首次 push 已于 2026-11-29 完成。后续 push 仍需当次明确授权。
+- push、PR、merge 或 release 均需当次明确授权；2026-11-29 首次 push 已按当次授权执行。
 - 未来协作建议：禁止直接 push `main`；短期分支 `feat/<short-kebab>`、`fix/<short-kebab>`、`chore/<short-kebab>`；独立 PR squash 合并；合并后清理本地/远端分支。
 
 ## push / merge / 发布授权边界
@@ -62,9 +62,10 @@ git -c user.name=notebook -c user.email=ai-project-hub@outlook.com commit ...
 |---|---|---|---|
 | Git clone/fetch/pull/push | SSH | SSH key/agent | 优先使用 `git@github-ai:ai-project-hub-sg/agents-md-authoring.git`；如改用其他 alias 或标准 `github.com`，需先核验并记录 |
 | HTTP(S) Git remote | 无默认允许 | credential helper/平台凭据 | SSH 不可用时必须暂停询问；只有用户明确批准后才能作为本仓库例外，并记录范围/原因 |
+| GitHub Actions checkout fetch | CI-only HTTP(S) 例外 | GitHub 平台 token | D-0008 已批准；仅限 GitHub-hosted runner 内只读 checkout，不改变本地/agent SSH-first，不授权 HTTP(S) push/pull |
 | GitHub PR/API/release 等操作 | HTTPS API | token | 非 Git transport；如操作本身已获授权，可使用 token + HTTPS，并使用最小权限 token，不输出到日志 |
 
-设置 remote 前必须检查 OpenSSH config（含 `Include`）里的 `Host` alias。2026-11-28 本地只读核验结果：`~/.ssh/config` 存在，且 `Host github-ai` 的 `HostName` 为 `github.com`；未复制或记录任何 `IdentityFile` 路径，未读取私钥内容，未执行 `ssh -T` 网络验证。
+设置 remote 前必须检查 OpenSSH config（含 `Include`）里的 `Host` alias。2026-11-29 本地只读核验结果：`Host github-ai` 的 `HostName` 为 `github.com`；`ssh -T git@github-ai` 返回 GitHub 已认证为 `ai-project-hub-sg`（GitHub 无 shell，退出码 1 属预期）。未复制或记录任何 `IdentityFile` 路径，未读取私钥内容。
 
 禁止把 token、密码或敏感 userinfo 写入 remote URL，例如 `https://<token>@github.com/...`。如果未来用户使用 HTTP(S) 例外，凭据应由 credential helper、平台 CLI 或环境变量提供。
 
@@ -72,8 +73,8 @@ git -c user.name=notebook -c user.email=ai-project-hub@outlook.com commit ...
 
 | 项目 | 政策 | 当前状态/证据 | 更新时间 |
 |---|---|---|---|
-| 远端仓库 | 建议 `git@github-ai:ai-project-hub-sg/agents-md-authoring.git` | 未创建/未授权；`Host github-ai -> github.com` 已在本地 SSH config 中核验存在，网络连通性未验证 | 2026-11-28 |
-| HTTP(S) Git remote 例外 | 无默认允许；例外需用户明确批准并记录 | 无 remote；无例外 | 2026-11-28 |
+| 远端仓库 | `git@github-ai:ai-project-hub-sg/agents-md-authoring.git` | 用户已创建 GitHub 仓库；本地 `origin` 已配置为该 SSH URL；首次 push `main` 成功，远端 `main` 为 `074c5b4afc189a3fe5b11f3259c09d46b995e68b` | 2026-11-29 |
+| HTTP(S) Git remote 例外 | 无默认允许；例外需用户明确批准并记录 | 本地/项目无 HTTP(S) Git remote；D-0008 批准 GitHub-hosted CI checkout 只读 fetch 例外 | 2026-11-29 |
 | 默认分支保护 | 未来建议禁止直接 push main，要求 PR 与检查 | 未配置/未核验 | 2026-11-27 |
 | required checks | 未来至少包含脚本编译、链接、secrets、commit 检查 | 未配置/未核验 | 2026-11-27 |
 
@@ -83,3 +84,5 @@ git -c user.name=notebook -c user.email=ai-project-hub@outlook.com commit ...
 |---|---|---|
 | 2026-11-27 | 初始记录 | 用户要求使用 github-ai 身份；未授权 push |
 | 2026-11-28 | 增加显式身份确认与 SSH-first 远端传输政策 | 用户要求创建仓库必须显式指定 username/email，远端优先 SSH 并检查 SSH alias；PR/API 如获授权可用 token + HTTPS（D-0006/CR-0003） |
+| 2026-11-29 | 配置 SSH origin 并完成首次 push | 用户确认远端已创建，要求查询 alias、使用 SSH 连接并允许 push 验证 CI；仅当次授权 |
+| 2026-11-29 | 批准 GitHub-hosted CI checkout HTTP(S) 例外 | 用户选择“批准 CI-only 例外”；仅限 runner 内只读 fetch（D-0008/CR-0004） |

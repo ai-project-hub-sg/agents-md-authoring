@@ -217,5 +217,6 @@ GitHub 分支保护、secrets、token、远端仓库是否存在等状态不在 
 - 配置 remote 时直接使用 `https://github.com/...`，或 SSH 未配置时静默 fallback 到 HTTP(S)。
 - 为了让 HTTPS push 工作，把 token 拼进 remote URL，导致 `.git/config`、日志、截图或 shell 历史泄露凭据。
 - 把“PR/API 可以用 token + HTTPS”误读成“Git push/pull 也应该用 HTTPS + token”。
+- 把 CI checkout 的 token + HTTPS 当作天然例外，没有意识到 `actions/checkout` 也是 Git fetch。
 
-处理：初始化仓库时在首次提交前明确询问具体 `user.name`/`user.email`；设置 remote 前检查 OpenSSH config 中的 `Host` alias，Git clone/fetch/pull/push 默认 SSH-first；没有可用 SSH 时暂停询问，HTTP(S) Git remote 只能是显式记录的例外。PR/API/release 等非 Git transport 操作在操作本身已获授权时可以继续使用 token + HTTPS，但 token 不得写入 remote URL。细节见 `git-identity-and-remote-transport.md`。
+处理：初始化仓库时在首次提交前明确询问具体 `user.name`/`user.email`；设置 remote 前检查 OpenSSH config 中的 `Host` alias，Git clone/fetch/pull/push 默认 SSH-first；没有可用 SSH 时暂停询问，HTTP(S) Git remote 只能是显式记录的例外。PR/API/release 等非 Git transport 操作在操作本身已获授权时可以继续使用 token + HTTPS，但 token 不得写入 remote URL。CI 使用 `actions/checkout` 时也必须显式记录 CI-only HTTP(S) 例外或改用 SSH/deploy key。细节见 `git-identity-and-remote-transport.md`。

@@ -100,6 +100,8 @@ https://<username>:<token>@github.com/<owner>/<repo>.git
 
 如果用户批准 HTTP(S) 例外，凭据应由 credential helper、平台 CLI 或环境变量提供，不得写进 remote URL。
 
+注意：GitHub Actions `actions/checkout` 本质上也是 Git fetch，不是 GitHub API。若 CI 使用它且采用平台 token + HTTPS，必须显式记录“仅限 CI runner 内只读 checkout”的例外，或改用 deploy key/SSH；不能因为它发生在 CI 中就静默豁免。
+
 允许且常与 SSH Git transport 并存的形式：
 
 - `gh` CLI 使用 HTTPS API 创建/审查/合并 PR。

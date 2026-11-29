@@ -39,6 +39,17 @@
         "skill/agents-md-authoring/references/commit-messages.md",
         "skill/agents-md-authoring/assets/COMMIT_MESSAGES.template.md"
       ]
+    },
+    {
+      "id": "ci-cd-policy",
+      "description": "CI 触发、质量检查、checkout 例外与 CI/CD 边界",
+      "authority": "docs/CI_CD.md",
+      "forbiddenElsewhere": [],
+      "allowedIn": [
+        "docs/CI_CD.md",
+        "docs/PROJECT_STATUS.md",
+        "docs/DEVELOPMENT.md"
+      ]
     }
   ],
   "scan": {

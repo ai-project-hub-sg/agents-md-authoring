@@ -47,6 +47,7 @@
 | 决策、批准证据、替代方案 | [DECISIONS](docs/DECISIONS.md) | 新决策或批准立即更新 |
 | AI 署名、作者身份、push 前检查、远端传输与凭据边界 | [GIT_GOVERNANCE](docs/GIT_GOVERNANCE.md) | 政策和证据变化时更新 |
 | commit message 规范 | [COMMIT_MESSAGES](docs/COMMIT_MESSAGES.md) | 规范变化时更新 |
+| CI 触发、质量检查、checkout 例外与 CI/CD 边界 | [CI_CD](docs/CI_CD.md) | workflow 或政策变化时更新；实际运行结果不写回仓库 |
 | 信息权威来源与防止多点失步 | [INFORMATION_AUTHORITY](docs/INFORMATION_AUTHORITY.md)、`docs/authority-registry.json` | 新增事实类型或权威位置变化时同步更新 |
 | skill 使用说明与行为约束 | `skill/agents-md-authoring/SKILL.md` | skill 行为变化时更新 |
 | 编写原则、必备文件、常见问题、commit 与分支门禁规范细节 | `skill/agents-md-authoring/references/` | 原则或经验变化时更新 |
@@ -68,7 +69,7 @@
 ## Git 与提交约束
 
 - 默认分支：`main`。
-- 当前为本地初始仓库阶段，尚未配置远端；是否创建/推送远端需用户另行授权。
+- push 远端需当次明确授权；远端当前状态见 GIT_GOVERNANCE 和 PROJECT_STATUS。
 - 分支流程、commit/push/merge 权限和身份检查见 [GIT_GOVERNANCE](docs/GIT_GOVERNANCE.md)。
 - 提交信息必须符合 [COMMIT_MESSAGES](docs/COMMIT_MESSAGES.md)；不得写 `update`、`fix`、`misc` 等无信息量摘要。
 - 提交前检查工作区、diff、staged diff、作者身份、AI 署名和敏感信息。

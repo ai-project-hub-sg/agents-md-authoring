@@ -6,6 +6,7 @@
 agents-md-authoring/
 ├── AGENTS.md                         # 本仓库自身入口与稳定约束
 ├── README.md                         # 面向人的简介与使用入口
+├── .github/workflows/quality.yml     # GitHub Actions quality CI
 ├── docs/                             # 本仓库治理与项目文档
 │   ├── PROJECT_DISCOVERY.md          # 调研证据和共性问题提炼
 │   ├── PRD.md
@@ -16,6 +17,7 @@ agents-md-authoring/
 │   ├── DECISIONS.md
 │   ├── GIT_GOVERNANCE.md
 │   ├── COMMIT_MESSAGES.md
+│   ├── CI_CD.md
 │   ├── INFORMATION_AUTHORITY.md
 │   ├── authority-registry.json
 │   └── changes/                      # 未来 CR

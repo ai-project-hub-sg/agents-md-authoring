@@ -64,6 +64,7 @@ git config user.email '<email>'
 |---|---|---|---|
 | Git clone/fetch/pull/push | SSH | SSH key/agent | 优先使用 `git@<host-alias>:<owner>/<repo>.git` 或 `git@github.com:<owner>/<repo>.git` |
 | HTTP(S) Git remote | 仅显式例外 | credential helper/平台凭据 | SSH 不可用时必须暂停询问并记录例外范围/原因；不得静默 fallback |
+| GitHub Actions checkout fetch | 无默认允许 | 平台 token | 若使用 `actions/checkout` 的 token + HTTPS，必须逐仓库记录 CI-only 例外；或配置 deploy key/SSH |
 | GitHub PR/API/release 等操作 | HTTPS API | token | 非 Git transport；如操作本身已获授权，可使用 token + HTTPS，并使用最小权限 token，不输出到日志 |
 
 设置 remote 前必须检查 OpenSSH config（含 `Include`）里的 `Host` alias。存在用户确认的 alias 时优先使用；没有可用 SSH 配置时，先询问用户配置 SSH 或明确批准 HTTP(S) 例外。
