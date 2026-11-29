@@ -42,6 +42,7 @@
 6. 本地 git 初始化和提交作者身份符合用户指定的 github-ai/notebook 身份要求。
 7. 多分支并行场景必须覆盖 ownership、feature freshness、open-main-PR gate 和 merged branch cleanup，并提供参考实现。
 8. 公开/分发项目的 license 决策、UI/POC 可理解审核材料有明确归属。
+9. 本地仓库初始化必须要求显式 `user.name`/`user.email`；远端 Git transport 默认 SSH-first，HTTP(S) 例外与 token + HTTPS API 边界有规则和机器检查。
 
 ## 非目标
 

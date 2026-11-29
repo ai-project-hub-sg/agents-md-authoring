@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import importlib.util
+import os
 import subprocess
 import sys
 import tempfile
@@ -19,16 +20,20 @@ def load_module(name: str):
     if spec is None or spec.loader is None:
         raise RuntimeError(f"cannot load {name}")
     module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
     spec.loader.exec_module(module)
     return module
 
 
 def run_script(name: str, *args: str) -> subprocess.CompletedProcess[str]:
+    env = os.environ.copy()
+    env["PYTHONIOENCODING"] = "utf-8"
     return subprocess.run(
         [sys.executable, str(SCRIPTS / name), *args],
         text=True,
         encoding="utf-8",
         errors="replace",
+        env=env,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
     )
@@ -115,6 +120,119 @@ class BranchOwnershipTests(unittest.TestCase):
             self.assertIn("不是 HEAD 的 ancestor", stale.stdout)
 
 
+class GitPolicyTests(unittest.TestCase):
+    def git(self, root: Path, *args: str) -> None:
+        subprocess.run(["git", *args], cwd=root, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+    def make_repo(self, root: Path) -> None:
+        root.mkdir(parents=True, exist_ok=True)
+        self.git(root, "init", "-b", "main")
+
+    def run_policy(self, root: Path, *args: str) -> subprocess.CompletedProcess[str]:
+        return run_script("check_git_policy.py", "--repo-root", str(root), *args)
+
+    def test_parse_remote_url(self) -> None:
+        module = load_module("check_git_policy")
+        self.assertEqual(module.parse_remote_url("git@github-ai:owner/repo.git").scheme, "ssh")
+        self.assertEqual(module.parse_remote_url("git@github-ai:owner/repo.git").host, "github-ai")
+        self.assertEqual(module.parse_remote_url("ssh://git@github.com/owner/repo.git").host, "github.com")
+        https = module.parse_remote_url("https://github.com/owner/repo.git")
+        self.assertEqual(https.scheme, "https")
+        self.assertIsNone(https.username)
+        token = module.parse_remote_url("https://token@github.com/owner/repo.git")
+        self.assertEqual(token.username, "token")
+
+    def test_ssh_remote_and_alias_resolution(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            root = base / "repo"
+            self.make_repo(root)
+
+            no_remote = self.run_policy(root)
+            self.assertEqual(no_remote.returncode, 0, no_remote.stdout)
+
+            self.git(root, "remote", "add", "origin", "git@github.com:owner/repo.git")
+            standard = self.run_policy(root)
+            self.assertEqual(standard.returncode, 0, standard.stdout)
+
+            ssh_config = base / "ssh_config"
+            ssh_config.write_text("Host github-ai\n  HostName github.com\n", encoding="utf-8")
+            self.git(root, "remote", "set-url", "origin", "git@github-ai:owner/repo.git")
+            aliased = self.run_policy(root, "--ssh-config", str(ssh_config))
+            self.assertEqual(aliased.returncode, 0, aliased.stdout)
+
+            empty_config = base / "empty_config"
+            empty_config.write_text("", encoding="utf-8")
+            missing = self.run_policy(root, "--ssh-config", str(empty_config))
+            self.assertEqual(missing.returncode, 1)
+            self.assertIn("github-ai", missing.stdout)
+
+    def test_ssh_config_include_and_alias_listing(self) -> None:
+        module = load_module("check_git_policy")
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            (base / "included_config").write_text("Host github-inc\n  HostName github.com\n", encoding="utf-8")
+            main_config = base / "ssh_config"
+            main_config.write_text("Include included_config\nHost github-ai # comment\n  HostName github.com\n", encoding="utf-8")
+            blocks = module.parse_ssh_config_file(main_config)
+            self.assertEqual(module.hostname_for_alias(blocks, "github-inc"), "github.com")
+            self.assertEqual(module.hostname_for_alias(blocks, "github-ai"), "github.com")
+            self.assertIn("github-ai", module.exact_aliases(blocks))
+            listed = run_script("check_git_policy.py", "--list-ssh-aliases", "--ssh-config", str(main_config))
+            self.assertEqual(listed.returncode, 0, listed.stdout)
+            self.assertIn("github-inc -> github.com", listed.stdout)
+
+    def test_https_exception_and_token_in_url(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "repo"
+            self.make_repo(root)
+            self.git(root, "remote", "add", "origin", "https://github.com/owner/repo.git")
+
+            denied = self.run_policy(root)
+            self.assertEqual(denied.returncode, 1)
+
+            allowed = self.run_policy(root, "--allow-https-remote", "origin")
+            self.assertEqual(allowed.returncode, 0, allowed.stdout)
+
+            allowed_url = self.run_policy(root, "--allow-https-url", "https://github.com/owner/repo.git")
+            self.assertEqual(allowed_url.returncode, 0, allowed_url.stdout)
+
+            self.git(root, "remote", "set-url", "origin", "git@github.com:owner/repo.git")
+            self.git(root, "remote", "set-url", "--push", "origin", "https://github.com/owner/repo.git")
+            push_denied = self.run_policy(root)
+            self.assertEqual(push_denied.returncode, 1)
+
+            self.git(root, "remote", "set-url", "--push", "origin", "git@github.com:owner/repo.git")
+            self.git(root, "remote", "set-url", "origin", "https://token@github.com/owner/repo.git")
+            token = self.run_policy(root, "--allow-https-remote", "origin")
+            self.assertEqual(token.returncode, 1)
+            self.assertIn("userinfo", token.stdout)
+            self.assertNotIn("token@github.com", token.stdout)
+
+    def test_url_rewrite_and_required_local_identity(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "repo"
+            self.make_repo(root)
+            self.git(root, "config", "url.https://github.com/.insteadOf", "git@github.com:")
+            rewritten = self.run_policy(root)
+            self.assertEqual(rewritten.returncode, 1)
+            self.assertIn("insteadOf", rewritten.stdout)
+
+            self.git(root, "config", "--unset-all", "url.https://github.com/.insteadof")
+            self.git(root, "config", "url.https://github.com/.pushInsteadOf", "git@github.com:")
+            push_rewritten = self.run_policy(root)
+            self.assertEqual(push_rewritten.returncode, 1)
+            self.assertIn("pushInsteadOf", push_rewritten.stdout)
+            self.git(root, "config", "--unset-all", "url.https://github.com/.pushinsteadof")
+
+            missing_identity = self.run_policy(root, "--require-local-identity")
+            self.assertEqual(missing_identity.returncode, 1)
+            self.assertIn("user.name", missing_identity.stdout)
+
+            self.git(root, "config", "user.name", "test")
+            self.git(root, "config", "user.email", "test@example.com")
+            identified = self.run_policy(root, "--require-local-identity")
+            self.assertEqual(identified.returncode, 0, identified.stdout)
 
 
 ZONED_AGENTS = """# 项目操作规则

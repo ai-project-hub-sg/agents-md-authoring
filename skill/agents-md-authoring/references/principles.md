@@ -130,3 +130,7 @@
 唯一需要人工直接审核的，是 `AGENTS*.md` 的**约束区**——agent 用来约束自身的规则文本。约束区内的任何变更（增/删/改）都需要与爆炸半径相称的授权：用户明确点名、已批准提案，或对“原约束 → 新约束”最小 diff 的确认；“修正”“按规范处理”“继续”这类模糊指令不构成授权。约束区之外的一切都是 agent 工作区。
 
 细节见 `agents-mutation-guard.md`：分区标记、授权标准、沉淀上升机制、分层边界和 guard 自保护。
+
+## 13. 初始化身份和远端传输不得隐式化
+
+agent 创建本地仓库时，提交作者身份必须由用户显式指定；配置远端时，Git transport 必须显式选择。默认 SSH-first，HTTP(S) 只能是记录过的例外。尤其要避免两类隐式行为：静默继承全局 `user.name`/`user.email`；SSH 不可用时静默 fallback 到 HTTPS remote。PR/API 等 HTTPS + token 操作与 Git push/pull transport 分开判断。

@@ -1,6 +1,6 @@
 # Git 治理
 
-本文件是作者身份、AI 署名、push/merge 权限和远端操作边界的权威文档。
+本文件是作者身份、AI 署名、push/merge 权限、远端传输和远端操作边界的权威文档。
 
 ## 作者身份政策
 
@@ -18,7 +18,13 @@
 git -c user.name=notebook -c user.email=ai-project-hub@outlook.com commit ...
 ```
 
-如用户另行明确授权，也可以在仓库本地配置该身份；不得修改全局 git 配置。
+如未来运行环境允许且用户另行明确授权，可以评估写入仓库本地 config；不得修改全局 git config。当前运行环境禁止修改 git config 时，只能使用逐提交显式传入。
+
+## 本地仓库初始化身份确认
+
+如果 agent 应用户要求创建本地 git 仓库，首次提交前必须让用户显式指定具体 `user.name` 和 `user.email`。“使用 github-ai”这类 alias 不是完整答案，必须落实为具体名称和邮箱。全局 git config 只能作为候选，不得静默继承。
+
+本仓库的用户确认身份是 `notebook <ai-project-hub@outlook.com>`。当前不写入仓库本地 config，而是按上文要求在每次提交命令中显式传入；这是允许形态，也符合当前运行环境“不修改 git config”的更严格约束。任何其他身份或改写历史都必须先询问用户。
 
 ## AI 署名政策
 
@@ -50,11 +56,24 @@ git -c user.name=notebook -c user.email=ai-project-hub@outlook.com commit ...
 - 创建 release/tag
 - 修改远端仓库设置、分支保护、secrets
 
+## 远端传输与凭据边界
+
+| 操作类型 | 默认方式 | 凭据边界 | 说明 |
+|---|---|---|---|
+| Git clone/fetch/pull/push | SSH | SSH key/agent | 优先使用 `git@github-ai:ai-project-hub-sg/agents-md-authoring.git`；如改用其他 alias 或标准 `github.com`，需先核验并记录 |
+| HTTP(S) Git remote | 无默认允许 | credential helper/平台凭据 | SSH 不可用时必须暂停询问；只有用户明确批准后才能作为本仓库例外，并记录范围/原因 |
+| GitHub PR/API/release 等操作 | HTTPS API | token | 非 Git transport；如操作本身已获授权，可使用 token + HTTPS，并使用最小权限 token，不输出到日志 |
+
+设置 remote 前必须检查 OpenSSH config（含 `Include`）里的 `Host` alias。2026-11-28 本地只读核验结果：`~/.ssh/config` 存在，且 `Host github-ai` 的 `HostName` 为 `github.com`；未复制或记录任何 `IdentityFile` 路径，未读取私钥内容，未执行 `ssh -T` 网络验证。
+
+禁止把 token、密码或敏感 userinfo 写入 remote URL，例如 `https://<token>@github.com/...`。如果未来用户使用 HTTP(S) 例外，凭据应由 credential helper、平台 CLI 或环境变量提供。
+
 ## 远端配置核对
 
 | 项目 | 政策 | 当前状态/证据 | 更新时间 |
 |---|---|---|---|
-| 远端仓库 | 建议 `git@github-ai:ai-project-hub-sg/agents-md-authoring.git` | 未创建/未核验 | 2026-11-27 |
+| 远端仓库 | 建议 `git@github-ai:ai-project-hub-sg/agents-md-authoring.git` | 未创建/未授权；`Host github-ai -> github.com` 已在本地 SSH config 中核验存在，网络连通性未验证 | 2026-11-28 |
+| HTTP(S) Git remote 例外 | 无默认允许；例外需用户明确批准并记录 | 无 remote；无例外 | 2026-11-28 |
 | 默认分支保护 | 未来建议禁止直接 push main，要求 PR 与检查 | 未配置/未核验 | 2026-11-27 |
 | required checks | 未来至少包含脚本编译、链接、secrets、commit 检查 | 未配置/未核验 | 2026-11-27 |
 
@@ -63,3 +82,4 @@ git -c user.name=notebook -c user.email=ai-project-hub@outlook.com commit ...
 | 日期 | 变化 | 原因/证据 |
 |---|---|---|
 | 2026-11-27 | 初始记录 | 用户要求使用 github-ai 身份；未授权 push |
+| 2026-11-28 | 增加显式身份确认与 SSH-first 远端传输政策 | 用户要求创建仓库必须显式指定 username/email，远端优先 SSH 并检查 SSH alias；PR/API 如获授权可用 token + HTTPS（D-0006/CR-0003） |

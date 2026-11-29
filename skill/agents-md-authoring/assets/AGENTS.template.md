@@ -6,6 +6,9 @@
 >
 > ⚠️ **贡献者身份约定**（Author Identity Policy）：允许的本地作者为 `<name> <<email>>`；发现其他作者身份时<暂停并询问/按文档处理>。
 > 详细记录、检查流程和变更日志见 [GIT_GOVERNANCE](docs/GIT_GOVERNANCE.md)。
+>
+> ⚠️ **远端传输约定**（Remote Transport Policy）：Git clone/fetch/pull/push 默认优先 SSH；HTTP(S) Git remote 仅允许显式记录的例外；PR/API 等非 Git transport 操作如获授权，可使用 token + HTTPS。
+> 详细记录、检查流程和变更日志见 [GIT_GOVERNANCE](docs/GIT_GOVERNANCE.md)。
 <!-- CONSTRAINTS:END -->
 
 本文件只保存稳定约束、必读入口和文档地图。当前阶段、验证结果、批准状态、未决事项和临时工作范围不写在本文，统一读写 [PROJECT_STATUS](docs/PROJECT_STATUS.md)。
@@ -38,7 +41,7 @@
 | 开发命令、环境、维护流程 | [DEVELOPMENT](docs/DEVELOPMENT.md) | 命令或流程变化时更新，验证快照写 PROJECT_STATUS |
 | 测试策略与验收设计 | [TEST_PLAN](docs/TEST_PLAN.md) | 测试策略变化时更新，实际结果写 PROJECT_STATUS |
 | 决策、批准证据、替代方案 | [DECISIONS](docs/DECISIONS.md) | 新决策或批准立即更新 |
-| AI 署名、作者身份、push/merge 权限 | [GIT_GOVERNANCE](docs/GIT_GOVERNANCE.md) | 政策和证据变化时更新 |
+| AI 署名、作者身份、push/merge 权限、远端传输与凭据边界 | [GIT_GOVERNANCE](docs/GIT_GOVERNANCE.md) | 政策和证据变化时更新 |
 | commit message 规范 | [COMMIT_MESSAGES](docs/COMMIT_MESSAGES.md) | 规范变化时更新 |
 | <可选：领域规则> | `docs/agent-rules/<domain>.md` | 领域约束/经验沉淀变化时更新；上升为全局约束需用户批准 |
 | <可选：CI/CD> | [CI_CD](docs/CI_CD.md) | CI 政策变化时更新；实际配置证据写 STATUS/DECISIONS |
@@ -66,6 +69,8 @@
 - 提交语言：摘要和正文默认中文，type 前缀英文机器可读。
 - commit message 必须符合 [COMMIT_MESSAGES](docs/COMMIT_MESSAGES.md)；不得写 `update`、`fix`、`misc` 等无信息量摘要；约束区变更必须在摘要中显式声明。
 - 提交前检查工作区、diff、staged diff、作者身份、AI 署名和敏感信息。
+- agent 创建本地仓库时，首次提交前必须让用户显式指定具体 `user.name`/`user.email`；不得静默继承全局身份。
+- 设置远端前检查 OpenSSH `Host` alias；无可用 SSH 配置时不得静默 fallback 到 HTTP(S) Git remote。
 <!-- CONSTRAINTS:END -->
 
 ## 编码与验证

@@ -58,6 +58,24 @@
 - 影响：新增 reference、模板、guard 脚本与测试；本仓库自身 AGENTS.md 同步启用分区标记作为示范。
 - 回滚/变更条件：若 tripwire 误报率过高，可收窄到"仅删除/改写行算 mutation"，但约束区新增的放宽类条款风险需在 DECISIONS 中显式记录。
 
+### D-0006：本地仓库显式身份与 SSH-first 远端传输
+
+- 日期：2026-11-28
+- 状态：approved
+- 决定：
+  1. 用户让 agent 创建本地 git 仓库时，agent 必须在首次提交前要求用户显式给出本仓库使用的具体 `user.name` 和 `user.email`；不得只凭“使用某账号”这类别名推断，也不得静默继承全局/系统 git 身份。
+  2. 身份可以在运行环境允许且用户同意时写入仓库本地 config（`git config user.name/user.email`），或在每次提交命令中显式传入；不得修改全局 git config。若运行环境禁止修改 git config，必须采用逐提交显式传入。
+  3. 设置远端时，Git clone/fetch/pull/push 默认优先使用 SSH。配置前必须检查 OpenSSH config 及 `Include` 文件中的可用 `Host` alias；存在用户指定或确认的合适 alias 时使用 `git@<alias>:owner/repo.git`，否则使用标准 `git@github.com:owner/repo.git` 的前提是用户确认 SSH key/agent 可用。
+  4. 找不到可用 SSH 配置时，不得静默 fallback 到 HTTPS Git remote；必须暂停询问用户先配置 SSH，或明确批准该仓库的 HTTPS 例外并记录范围/原因。
+  5. HTTP(S) remote URL 不得嵌入 token、密码或敏感 userinfo；凭据应使用 credential helper、环境变量或平台工具。
+  6. GitHub PR、API、release 等非 Git transport 操作在操作本身已获授权时可以使用 token + HTTPS；这与 push/pull/fetch/clone 的 SSH-first 规则分开，不构成执行 PR/API/远端操作的授权。
+  7. 检查 SSH config 时不得读取、复制或提交私钥内容；最多记录 alias 名称、是否存在和高层用途，不记录本机密钥路径等隐私细节。
+- 背景/问题：用户指出国内访问 GitHub 时 HTTP(S) Git push/pull 容易出问题，因此远端应优先 SSH；同时 agent 创建仓库时不能只依赖全局 git identity。PR 类操作通过 token + HTTPS API 没有同样问题。
+- 替代方案：继续使用 HTTPS Git remote 作为默认；或把 HTTPS 绝对禁止。前者不符合用户网络和稳定性要求，后者忽略了用户明确批准的例外空间。
+- 批准证据：用户本轮明确要求“如果用户让agents创建的本地git仓库时，应该让用户显示指明使用那个username和email……设置远端时……优先使用ssh……查config……不建议使用http push和pull。但是pr之类的操作可以用token加https去操作”。
+- 影响：skill 行为、GIT_GOVERNANCE 模板、共性问题和参考脚本需要纳入该规则；本仓库自身 GIT_GOVERNANCE 同步更新。
+- 回滚/变更条件：如用户网络环境或远端平台策略变化，可通过新 CR 调整 SSH-first 默认值；任何 HTTPS 例外必须按仓库明确记录。
+
 ## 人工批准记录
 
 | 批准对象 | 批准范围 | 批准人/来源 | 日期 | 证据 | 备注 |
@@ -66,3 +84,7 @@
 | commit 中文约束 | 后续提交使用中文并添加规范 | 用户 | 2026-11-27 | 本轮追加要求 | 已落实为 D-0002 |
 | CR-0001 缺口补齐 | open-main-PR、license、review guide、分支脚本纳入 skill | 用户 | 2026-11-27 | 用户回复“确认” | 已落实为 D-0004 |
 | CR-0002 窄范围 mutation guard | 约束区 mutation 授权、沉淀上升、agent-rules 分层纳入 skill | 用户 | 2026-11-27 | 用户提出三方向并回复"确认" | 已落实为 D-0005；否决泛化 control-plane 审核 |
+| CR-0003 显式身份与 SSH-first 远端传输 | 本地仓库初始化身份、SSH-first Git 传输、SSH alias 检查、HTTPS API/PR 边界纳入 skill | 用户 | 2026-11-28 | 本轮明确需求描述 | 已落实为 D-0006 |
+| CR-0003 HTTP(S) 例外严格程度 | HTTP(S) Git remote 默认不允许；仅用户明确批准的逐仓库例外可用 | 用户 | 2026-11-28 | 用户回复“1.确认” | D-0006 实施口径确认 |
+| CR-0002 mutation guard 实施审核 | 约束区 mutation、沉淀上升、agent-rules 分层及参考实现 | 用户 | 2026-11-29 | 用户回复“接受，没有需要修改的” | D-0005 落地实施接受 |
+| 本轮变更本地提交 | 当前工作区 CR-0003 及配套治理记录 | 用户 | 2026-11-29 | 用户回复“commit吧” | 仅授权本地 commit；不包含 push、远端创建或其他远端操作 |

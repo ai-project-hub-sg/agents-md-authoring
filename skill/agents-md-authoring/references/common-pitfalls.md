@@ -207,3 +207,15 @@ GitHub 分支保护、secrets、token、远端仓库是否存在等状态不在 
 - agent 自创的治理规则以既定政策姿态存在，无法区分“用户决定的”和“agent 擅自定的”。
 
 处理：agent 提出的任何约束只能以提案姿态存在（写进 DECISIONS proposed 或上升提案），用户明确批准后才能落入约束区；DECISIONS 中 agent-initiated 决策须标注来源。
+
+## 25. 隐式 git 身份与 HTTPS 远端静默 fallback
+
+症状：
+
+- agent `git init` 后直接 commit，默认继承全局 `user.name`/`user.email`，用户从未确认本仓库作者身份。
+- 用户只说“使用 github-ai/某账号”，agent 没有追问具体 `user.name` 和 `user.email` 就写入历史。
+- 配置 remote 时直接使用 `https://github.com/...`，或 SSH 未配置时静默 fallback 到 HTTP(S)。
+- 为了让 HTTPS push 工作，把 token 拼进 remote URL，导致 `.git/config`、日志、截图或 shell 历史泄露凭据。
+- 把“PR/API 可以用 token + HTTPS”误读成“Git push/pull 也应该用 HTTPS + token”。
+
+处理：初始化仓库时在首次提交前明确询问具体 `user.name`/`user.email`；设置 remote 前检查 OpenSSH config 中的 `Host` alias，Git clone/fetch/pull/push 默认 SSH-first；没有可用 SSH 时暂停询问，HTTP(S) Git remote 只能是显式记录的例外。PR/API/release 等非 Git transport 操作在操作本身已获授权时可以继续使用 token + HTTPS，但 token 不得写入 remote URL。细节见 `git-identity-and-remote-transport.md`。

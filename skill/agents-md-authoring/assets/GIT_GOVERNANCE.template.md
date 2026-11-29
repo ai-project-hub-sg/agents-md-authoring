@@ -12,6 +12,19 @@
 
 发现历史或待推送提交身份不符时，不得静默改写历史；先说明影响并等待用户决定。
 
+## 本地仓库初始化身份确认
+
+如果仓库由 agent 应用户要求创建，首次提交前必须让用户显式指定本仓库的具体 `user.name` 和 `user.email`。“使用某账号/某 alias”不是完整答案；全局 git config 只能作为候选，不得静默继承。
+
+在运行环境允许且用户同意持久化时，可以写入仓库本地 config：
+
+```bash
+git config user.name '<name>'
+git config user.email '<email>'
+```
+
+如用户不希望写入本地 config，或运行环境禁止修改 git config，则必须在每次提交命令中显式传入 `git -c user.name=... -c user.email=...`。不得修改全局 git config；运行环境禁止修改任何 git config 时，以该更严格规则为准。
+
 ## AI 署名政策
 
 合法枚举必须原样使用，供 hook/脚本解析：
@@ -45,12 +58,26 @@
 - 创建 release/tag
 - 修改远端仓库设置、分支保护、secrets
 
+## 远端传输与凭据边界
+
+| 操作类型 | 默认方式 | 凭据边界 | 说明 |
+|---|---|---|---|
+| Git clone/fetch/pull/push | SSH | SSH key/agent | 优先使用 `git@<host-alias>:<owner>/<repo>.git` 或 `git@github.com:<owner>/<repo>.git` |
+| HTTP(S) Git remote | 仅显式例外 | credential helper/平台凭据 | SSH 不可用时必须暂停询问并记录例外范围/原因；不得静默 fallback |
+| GitHub PR/API/release 等操作 | HTTPS API | token | 非 Git transport；如操作本身已获授权，可使用 token + HTTPS，并使用最小权限 token，不输出到日志 |
+
+设置 remote 前必须检查 OpenSSH config（含 `Include`）里的 `Host` alias。存在用户确认的 alias 时优先使用；没有可用 SSH 配置时，先询问用户配置 SSH 或明确批准 HTTP(S) 例外。
+
+禁止把 token、密码或敏感 userinfo 写入 remote URL，例如 `https://<token>@github.com/<owner>/<repo>.git`。检查 SSH config 时不得读取、复制或提交私钥内容；只记录 alias 名称、是否存在和高层用途，不记录本机密钥路径。
+
 ## 远端配置核对
 
 远端配置不是仓库内容，必须在需要时单独核验：
 
 | 项目 | 政策 | 当前状态/证据 | 更新时间 |
 |---|---|---|---|
+| Git transport / SSH alias | SSH-first；<首选 alias 或 github.com> | <未核验/证据> | <日期> |
+| HTTP(S) Git remote 例外 | 无默认允许；例外需逐仓库记录 | <无/证据> | <日期> |
 | 默认分支保护 | <政策> | <未核验/证据> | <日期> |
 | required checks | <政策> | <未核验/证据> | <日期> |
 | secrets/deploy keys | <政策> | <未核验/证据> | <日期> |

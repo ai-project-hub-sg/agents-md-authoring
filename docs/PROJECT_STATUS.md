@@ -6,19 +6,19 @@
 
 | 字段 | 当前值 | 证据/链接 | 更新时间 |
 |---|---|---|---|
-| 当前阶段 | CR-0002 约束 mutation guard 与分层模型完成，待用户审核 | [CR-0002](changes/CR-0002.md) | 2026-11-27 |
-| 当前目标 | 落实窄范围 AGENTS 约束 mutation guard、沉淀上升机制与 agent-rules 分层模型 | [CR-0002](changes/CR-0002.md) | 2026-11-27 |
-| 最近明确批准 | 用户提出并确认窄范围审核面、沉淀上升、领域分层三方向（否决泛化 control-plane 审核） | [DECISIONS](DECISIONS.md) D-0005 | 2026-11-27 |
-| 本地验证状态 | CR-0002 新增脚本编译、reference tests（含 mutation guard 3 项）、链接、模板实例化、secrets、authority 检查通过 | 本文件验证快照 | 2026-11-27 |
-| CI/远端状态 | 未配置远端；未授权 push | 本文件 | 2026-11-27 |
-| 下一审核门 | CR-0002 验证完成后由用户审核 mutation guard、沉淀上升与分层模型 | 本文件 | 2026-11-27 |
+| 当前阶段 | CR-0002 与 CR-0003 已获用户接受，本轮变更已授权本地提交 | [CR-0002](changes/CR-0002.md)、[CR-0003](changes/CR-0003.md) | 2026-11-29 |
+| 当前目标 | 提交 CR-0003：本地仓库显式身份、SSH-first 远端传输、SSH alias 检查与 HTTPS API/PR 边界 | [CR-0003](changes/CR-0003.md) | 2026-11-29 |
+| 最近明确批准 | 用户接受 CR-0002 实施（“接受，没有需要修改的”）并授权本轮本地 commit；不包含 push/远端授权 | [DECISIONS](DECISIONS.md) 人工批准记录 | 2026-11-29 |
+| 本地验证状态 | CR-0003 新增脚本编译、reference tests 11 项、链接、模板实例化、secrets、authority、git policy、既有 commit message 与 diff whitespace 检查通过 | 本文件验证快照 | 2026-11-29 |
+| CI/远端状态 | 未配置远端；未授权 push | 本文件 | 2026-11-29 |
+| 下一审核门 | 本地 commit 完成后暂停；创建远端、push、PR、release 仍需另行明确授权 | 本文件 | 2026-11-29 |
 
 ## 未决问题
 
 | ID | 问题 | 阻塞什么 | 提议处理 | 状态 |
 |---|---|---|---|---|
 | Q-0001 | 仓库最终名称是否接受 `agents-md-authoring` | 远端命名、对外引用 | 用户审核后确认或改名 | open |
-| Q-0002 | 是否创建 GitHub 远端 `ai-project-hub-sg/agents-md-authoring` 并 push | 远端发布 | 另行明确授权后执行 push 前检查 | open |
+| Q-0002 | 是否创建 GitHub 远端 `ai-project-hub-sg/agents-md-authoring` 并 push | 远端发布 | 另行明确授权后按 SSH-first 政策核验并使用 `git@github-ai`，执行 push 前检查 | open |
 | Q-0003 | 是否提供自动 install.ps1/install.sh | skill 安装便利性 | 首版审核后决定 | open |
 | Q-0004 | 本仓库最终选择什么许可证 | 公开发布/第三方复用 | 用户决定是否公开及许可证偏好；当前不擅自选择 | open |
 
@@ -36,6 +36,25 @@
 | 2026-11-27 | CR-0001 后完整验证：compile、links、templates、secrets、authority | pass | 未验证真实 GitHub open PR API；纯函数与参数解析已测 |
 | 2026-11-27 | `python tests/test_reference_scripts.py`（6 项） | pass | 新增 mutation guard：信息区放行、约束区无证据失败/有证据通过、无标记保守失败、guard 自改失败 |
 | 2026-11-27 | CR-0002 后完整验证：compile、links、templates、secrets、authority | pass | tripwire 为痕迹保障非授权真实性证明；未在 CI 中实测 |
+| 2026-11-28 | `python -m py_compile skill/agents-md-authoring/scripts/*.py` | pass | 含新增 `check_git_policy.py`；无第三方依赖 |
+| 2026-11-28 | `python skill/agents-md-authoring/scripts/check_markdown_links.py . --exclude 'skill/agents-md-authoring/assets/**'` | pass | assets 模板需在实例化后验证 |
+| 2026-11-28 | `python skill/agents-md-authoring/scripts/validate_templates.py` | pass | 含新增 remote transport 约束摘要的 AGENTS/GIT_GOVERNANCE 模板 |
+| 2026-11-28 | `python skill/agents-md-authoring/scripts/check_secrets.py .` | pass | 高置信度模式，非专业扫描器替代 |
+| 2026-11-28 | `python skill/agents-md-authoring/scripts/check_doc_authority.py --root . --registry docs/authority-registry.json` | pass | registry 描述已同步远端传输/凭据边界 |
+| 2026-11-28 | `python skill/agents-md-authoring/scripts/check_git_policy.py --repo-root .` | pass | 本仓库未配置 remote；只证明无 remote 时通过，不证明 SSH 连通性 |
+| 2026-11-28 | `python skill/agents-md-authoring/scripts/check_git_policy.py --list-ssh-aliases` | pass | 只读枚举 OpenSSH 精确 Host alias；`github-ai` 存在，未读取私钥/密钥路径 |
+| 2026-11-28 | `python tests/test_reference_scripts.py` | pass | 11 项通过；含 git policy 5 项合成测试 |
+| 2026-11-28 | `python skill/agents-md-authoring/scripts/check_commit_messages.py --git-range HEAD --repo .` | pass | 既有 7 个提交均通过；本轮尚未创建新 commit |
+| 2026-11-28 | `git diff --check` | pass | 无 whitespace error；工作区文本文件按 `.gitattributes` 归一为 LF |
+| 2026-11-29 | `python -m py_compile skill/agents-md-authoring/scripts/*.py` | pass | 提交前复验；含新增 `check_git_policy.py` |
+| 2026-11-29 | `python skill/agents-md-authoring/scripts/check_markdown_links.py . --exclude 'skill/agents-md-authoring/assets/**'` | pass | 提交前复验 |
+| 2026-11-29 | `python skill/agents-md-authoring/scripts/validate_templates.py` | pass | 提交前复验 |
+| 2026-11-29 | `python skill/agents-md-authoring/scripts/check_secrets.py .` | pass | 提交前复验；高置信度模式，非专业扫描器替代 |
+| 2026-11-29 | `python skill/agents-md-authoring/scripts/check_doc_authority.py --root . --registry docs/authority-registry.json` | pass | 提交前复验 |
+| 2026-11-29 | `python skill/agents-md-authoring/scripts/check_git_policy.py --repo-root .` | pass | 本仓库未配置 remote；只证明无 remote 时通过，不证明 SSH 连通性 |
+| 2026-11-29 | `python tests/test_reference_scripts.py` | pass | 11 项通过；含 git policy 5 项合成测试 |
+| 2026-11-29 | `python skill/agents-md-authoring/scripts/check_commit_messages.py --git-range HEAD --repo .` | pass | 既有 7 个提交均通过；本轮新 commit 在提交时检查 |
+| 2026-11-29 | `git diff --check` | pass | 提交前复验，无 whitespace error |
 
 ## 裁剪/不适用项
 

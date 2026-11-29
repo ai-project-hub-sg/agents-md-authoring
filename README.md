@@ -39,8 +39,9 @@ skill/agents-md-authoring/SKILL.md
 2. `skill/agents-md-authoring/references/required-files.md`
 3. `skill/agents-md-authoring/references/common-pitfalls.md`
 4. `skill/agents-md-authoring/references/commit-messages.md`
+5. `skill/agents-md-authoring/references/git-identity-and-remote-transport.md`
 
-模板在 `skill/agents-md-authoring/assets/`，通用检查脚本在 `skill/agents-md-authoring/scripts/`；其中包括 commit、文档权威、分支 ownership/freshness 与 open-main-PR gate 等参考实现。
+模板在 `skill/agents-md-authoring/assets/`，通用检查脚本在 `skill/agents-md-authoring/scripts/`；其中包括 commit、文档权威、git remote transport/SSH alias、分支 ownership/freshness 与 open-main-PR gate 等参考实现。
 
 ## 本仓库的自我约束
 
@@ -50,7 +51,7 @@ skill/agents-md-authoring/SKILL.md
 - 当前状态和未决事项在 `docs/PROJECT_STATUS.md`。
 - 决策与批准证据在 `docs/DECISIONS.md`。
 - commit message 规范在 `docs/COMMIT_MESSAGES.md`。
-- Git 署名与作者身份政策在 `docs/GIT_GOVERNANCE.md`。
+- Git 署名、作者身份和远端传输政策在 `docs/GIT_GOVERNANCE.md`。
 
 ## 许可证
 

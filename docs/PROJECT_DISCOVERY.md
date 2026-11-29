@@ -134,6 +134,13 @@
 
 这些证据直接促成 CR-0002：新增 `references/agents-mutation-guard.md`、`check_agents_mutation.py`、CONSTRAINTS 分区标记、agent-rules 模板和上升提案机制。
 
+### 用户 2026-11-28 直接反馈（git 身份与远端 transport）
+
+- 用户指出：agent 创建本地 git 仓库时，应让用户显式指明使用哪个 `user.name` 和 `user.email`，不能只依赖隐式全局配置或模糊账号 alias。
+- 用户指出：设置远端时应优先 SSH，并检查 SSH config 中已有 alias；国内使用 GitHub HTTP(S) push/pull 容易遇到问题，不建议把 HTTP(S) 作为 Git transport 默认路径。
+- 用户同时澄清：PR 等操作可以使用 token + HTTPS API；这与 Git push/pull/fetch/clone 的传输方式是两个层面。
+
+这些证据直接促成 CR-0003：新增 `references/git-identity-and-remote-transport.md` 与 `check_git_policy.py`，并把显式身份、SSH-first、HTTPS 例外和 token 边界写入模板及本仓库 GIT_GOVERNANCE。
 
 ## 共性原则提炼
 
@@ -151,9 +158,10 @@
 12. 公开/分发项目的许可证选择需要显式决策，并保证 LICENSE、README、package metadata 一致。
 13. 人工审核材料必须让审核者理解批准对象、边界和后果，不能只交付术语和产物截图。
 14. 人工审核面收敛到最小高杠杆区域（AGENTS 约束区）；约束变更需要与爆炸半径相称的授权，模糊指令不构成授权；agent 默认值只能以提案姿态存在。
+15. 本地仓库提交身份和远端 Git transport 不得隐式化；agent 创建仓库必须确认具体 username/email，远端默认 SSH-first，HTTP(S) 例外和 token + HTTPS API 边界必须分清。
 
 
 ## 待确认/限制
 
 - 首版调研主要基于本机 Devin 会话数据库摘要与仓库证据；CR-0001 的下午补充复盘已读取 gh-token-broker 关键 user/agent 原文和当前文档，但仍不是对全部工具调用逐字审计。结论以仓库文件、Git 历史和可读会话证据交叉验证为准。
-- 本项目尚未获得用户对仓库名称、远端创建、push 策略的逐项批准；当前只按用户已明确要求的“在 E:\github 起 git 仓库，使用 github-ai 身份”执行本地初始化。
+- 本项目尚未获得用户对仓库最终名称、远端创建、push 执行的逐项批准；当前只按用户已明确要求的“在 E:\github 起 git 仓库，使用 github-ai 身份”执行本地初始化。用户已批准 SSH-first 作为未来远端 transport 政策，但这不等同于创建远端或 push 授权。

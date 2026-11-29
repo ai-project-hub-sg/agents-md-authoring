@@ -10,6 +10,11 @@
 > 记录于 2026-11-27。
 > 约定：本地提交使用 `notebook <ai-project-hub@outlook.com>`；发现其他作者身份时暂停并询问。
 > 修改约定请直接编辑本行；详细记录、检查流程和变更日志见 [GIT_GOVERNANCE](docs/GIT_GOVERNANCE.md)。
+>
+> ⚠️ **远端传输约定**（Remote Transport Policy）
+> 记录于 2026-11-28。
+> 约定：Git clone/fetch/pull/push 默认优先 SSH；HTTP(S) Git remote 仅允许显式记录的例外；PR/API 等非 Git transport 操作如获授权，可使用 token + HTTPS。
+> 修改约定请直接编辑本行；详细记录、检查流程和变更日志见 [GIT_GOVERNANCE](docs/GIT_GOVERNANCE.md)。
 <!-- CONSTRAINTS:END -->
 
 本文件只保存稳定约束、必读入口和文档地图。当前阶段、验证结果、批准状态、未决事项和临时工作范围不写在本文，统一读写 [PROJECT_STATUS](docs/PROJECT_STATUS.md)。
@@ -40,7 +45,7 @@
 | 开发命令、验证方式、仓库维护流程 | [DEVELOPMENT](docs/DEVELOPMENT.md) | 命令或流程变化时更新，验证快照写 PROJECT_STATUS |
 | 测试策略与验收测试设计 | [TEST_PLAN](docs/TEST_PLAN.md) | 测试策略变化时更新，实际结果写 PROJECT_STATUS |
 | 决策、批准证据、替代方案 | [DECISIONS](docs/DECISIONS.md) | 新决策或批准立即更新 |
-| AI 署名、作者身份、push 前检查 | [GIT_GOVERNANCE](docs/GIT_GOVERNANCE.md) | 政策和证据变化时更新 |
+| AI 署名、作者身份、push 前检查、远端传输与凭据边界 | [GIT_GOVERNANCE](docs/GIT_GOVERNANCE.md) | 政策和证据变化时更新 |
 | commit message 规范 | [COMMIT_MESSAGES](docs/COMMIT_MESSAGES.md) | 规范变化时更新 |
 | 信息权威来源与防止多点失步 | [INFORMATION_AUTHORITY](docs/INFORMATION_AUTHORITY.md)、`docs/authority-registry.json` | 新增事实类型或权威位置变化时同步更新 |
 | skill 使用说明与行为约束 | `skill/agents-md-authoring/SKILL.md` | skill 行为变化时更新 |
@@ -67,6 +72,8 @@
 - 分支流程、commit/push/merge 权限和身份检查见 [GIT_GOVERNANCE](docs/GIT_GOVERNANCE.md)。
 - 提交信息必须符合 [COMMIT_MESSAGES](docs/COMMIT_MESSAGES.md)；不得写 `update`、`fix`、`misc` 等无信息量摘要。
 - 提交前检查工作区、diff、staged diff、作者身份、AI 署名和敏感信息。
+- agent 创建本地仓库时，首次提交前必须让用户显式指定具体 `user.name`/`user.email`；不得静默继承全局身份。
+- 设置远端前检查 OpenSSH `Host` alias；无可用 SSH 配置时不得静默 fallback 到 HTTP(S) Git remote。
 - 约束区变更必须在 commit 摘要中显式声明，不得藏在无信息量摘要里。
 <!-- CONSTRAINTS:END -->
 

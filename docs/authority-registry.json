@@ -16,7 +16,7 @@
     },
     {
       "id": "git-governance",
-      "description": "作者身份、AI 署名、push/merge 权限、远端配置核对",
+      "description": "作者身份、AI 署名、push/merge 权限、远端传输、凭据边界与远端配置核对",
       "authority": "docs/GIT_GOVERNANCE.md",
       "forbiddenElsewhere": [
         "当前约定：`每次单独询问`"

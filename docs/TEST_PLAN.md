@@ -29,12 +29,14 @@
 | T-012 | 分支模板实例化 | `validate_templates.py` 覆盖 BRANCHING 模板链接 | 模板实例化后的本地链接检查通过 |
 | T-013 | version checker 样例 | `python tests/test_reference_scripts.py` 在临时目录分别测试合法 `0.1.0-dev`、非法版本、匹配/不匹配 release tag | 合法通过；非法和 tag 不一致失败 |
 | T-014 | AGENTS mutation guard 合成仓库 | `python tests/test_reference_scripts.py` 构造分区/无分区 AGENTS 与 DECISIONS 证据场景 | 信息区新增放行；约束区 mutation 无证据失败、有证据通过；无标记文件保守失败；guard 自身修改失败 |
+| T-015 | git policy 合成仓库 | `python tests/test_reference_scripts.py` 构造无远端、标准 SSH、SSH alias 存在/缺失、HTTPS 例外、token-in-URL、URL rewrite、repo-local identity 场景 | 无远端/合法 SSH 通过；缺失 alias、未批准 HTTPS、token-in-URL、SSH→HTTP(S) rewrite、缺本地身份失败；显式例外和完整身份通过 |
 
 ## 验收边界
 
 - 不要求在当前阶段测试所有目标项目；通用脚本只是参考实现。
 - 不验证远端 GitHub 状态，因为当前未授权创建或配置远端。
 - Markdown anchor 不在当前链接检查范围内，后续可增强。
+- `check_git_policy.py` 的 SSH config 解析覆盖常见 `Host`/`HostName`/相对 `Include`，不声称完整实现 OpenSSH `Match`/tokens 语义；SSH 网络连通性不在本地测试中验证。
 
 ## 结果记录
 

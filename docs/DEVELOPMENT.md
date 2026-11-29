@@ -15,6 +15,7 @@ python -m py_compile skill/agents-md-authoring/scripts/*.py
 python skill/agents-md-authoring/scripts/check_markdown_links.py . --exclude 'skill/agents-md-authoring/assets/**'
 python skill/agents-md-authoring/scripts/check_secrets.py .
 python skill/agents-md-authoring/scripts/check_doc_authority.py --root . --registry docs/authority-registry.json
+python skill/agents-md-authoring/scripts/check_git_policy.py --repo-root .
 python skill/agents-md-authoring/scripts/validate_templates.py
 python tests/test_reference_scripts.py
 ```
@@ -26,7 +27,7 @@ git log --format=%B -n 1 | python skill/agents-md-authoring/scripts/check_commit
 python skill/agents-md-authoring/scripts/check_commit_messages.py --git-range HEAD --repo .
 ```
 
-`check_agents_mutation.py` 是 AGENTS 约束区 mutation tripwire 参考实现；本仓库 AGENTS.md 已启用分区标记作为示范。`check_branch_ownership.py` 与 `check_main_pr_gate.py` 是给多分支项目复制的参考实现；本仓库当前未启用多分支并行开发，因此不把它们作为仓库常规门禁。它们的行为验证方式见 [TEST_PLAN](TEST_PLAN.md)。
+`check_agents_mutation.py` 是 AGENTS 约束区 mutation tripwire 参考实现；本仓库 AGENTS.md 已启用分区标记作为示范。`check_git_policy.py` 检查 remote transport、SSH alias、token-in-URL 与 URL rewrite；本仓库当前无 remote，因此它只能证明“未配置远端时检查通过”，不能证明 SSH 连通性或远端存在。`check_branch_ownership.py` 与 `check_main_pr_gate.py` 是给多分支项目复制的参考实现；本仓库当前未启用多分支并行开发，因此不把它们作为仓库常规门禁。它们的行为验证方式见 [TEST_PLAN](TEST_PLAN.md)。
 
 ## 编辑约定
 

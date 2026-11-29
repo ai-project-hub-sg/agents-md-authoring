@@ -30,6 +30,7 @@ description: 当需要为新项目编写、为既有项目审计/重构/维护�
 - `references/required-files.md`：必备/条件必备文件清单。
 - `references/common-pitfalls.md`：从多个项目复盘出的共性问题。
 - `references/commit-messages.md`：中文 commit message 规范。
+- `references/git-identity-and-remote-transport.md`：本地仓库显式身份、SSH-first 远端传输、SSH alias 检查和 HTTPS API/PR 边界。
 - `references/branching-and-pr-gates.md`：多分支并行、feature freshness 与 open-main-PR 门禁。
 - `references/agents-mutation-guard.md`：AGENTS 约束区 mutation 授权标准、沉淀上升机制与分层模型。
 - `assets/AGENTS.template.md`：根文件骨架。
@@ -67,6 +68,7 @@ description: 当需要为新项目编写、为既有项目审计/重构/维护�
 - 现有 `AGENTS.md`、`AGENTS.override.md`、README、CONTRIBUTING、SECURITY。
 - `docs/` 中的 PRD、架构、开发、测试、状态、决策、部署文档。
 - `git status`、最近提交、分支、远程、open PR 状态、`.gitignore`、`.gitattributes`、CI 配置。
+- 本地仓库 `user.name`/`user.email` 是否经用户显式指定；remote URL 使用 SSH 还是 HTTP(S)；OpenSSH config 中可确认的 `Host` alias（只记录高层事实，不复制私钥路径/内容）。
 - `LICENSE`、README 许可证声明、包管理 metadata 中的许可证字段是否一致。
 - 包管理文件、锁文件、入口、测试、构建、部署文件。
 - 是否有 UI、数据库、秘密材料、多分支并行、远端协作、发布需求。
@@ -129,7 +131,9 @@ description: 当需要为新项目编写、为既有项目审计/重构/维护�
 
 即使项目很小，也要明确：
 
-- 本地允许作者身份，发现其他作者怎么办。
+- 本地允许作者身份：agent 创建仓库时必须让用户显式指定具体 `user.name`/`user.email`，发现其他作者怎么办。
+- 远端 Git transport：clone/fetch/pull/push 默认 SSH-first；设置远端前检查 OpenSSH `Host` alias；无可用 SSH 时不得静默 fallback 到 HTTP(S)，HTTP(S) 只能是显式记录的例外。
+- token + HTTPS 的边界：PR/API/release 等非 Git transport 操作如获授权可用；不得把 token、密码或敏感 userinfo 写入 remote URL。
 - AI 署名是允许、剥离还是每次询问。
 - 是否禁止直接 push `main`；若禁止，PR/CI 门禁是什么。
 - commit type、语言、正文信息密度、验证记录要求。
@@ -147,6 +151,7 @@ description: 当需要为新项目编写、为既有项目审计/重构/维护�
 - stale phrase 扫描：状态词句是否出现在非权威文档。
 - secret scan。
 - commit message 结构检查。
+- git policy：remote transport SSH-first、SSH alias、token-in-URL、URL rewrite 与可选 repo-local identity 检查。
 - branch ownership、feature freshness、integration queue 检查。
 - open-main-PR gate：存在其他 base 为 main 的 open PR 时阻止 feature 继续推进。
 - AGENTS 约束区 mutation guard：约束区变更必须附 DECISIONS 中的 D-xxxx 用户批准证据。
@@ -175,6 +180,7 @@ description: 当需要为新项目编写、为既有项目审计/重构/维护�
 - 写了 CI/CD policy，却暗示 CI 已配置或已通过。
 - 只写 `Conventional Commits 英文`，没有正文信息密度和验证记录要求。
 - 只在 push 时才第一次考虑 AI 署名和作者身份。
+- agent 创建仓库后静默继承全局 `user.name`/`user.email`，或未检查 SSH alias 就默认使用 HTTPS remote。
 - 主分支保护、CI 触发范围、合并后分支清理没有规则。
 - 长期 feature 分支互相冲突，main 成为影子分支。
 - 存在目标是 main 的未合并 PR 时仍继续 feature 开发，导致规则/需求变化在半空击穿分支基线。
