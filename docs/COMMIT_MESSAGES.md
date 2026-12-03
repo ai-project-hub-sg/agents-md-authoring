@@ -48,6 +48,25 @@ fix(commit): 阻止空正文提交进入检查通过状态
 git log --format=%B -n 1 | python skill/agents-md-authoring/scripts/check_commit_messages.py --stdin
 ```
 
+## 写入侧编码 invariant（中文必须经安全通道写入 git）
+
+中文 commit message 是本仓库强制要求；以下约束的不是中文本身，而是会损坏中文的传输路径。
+
+2026-12-03 本机实测（CR-0011）：
+
+| 写入路径 | 结果 | 结论 |
+|---|---|---|
+| `git commit -m "中文"`（Git Bash / PowerShell 均测） | 正确 UTF-8 | 安全 |
+| UTF-8 文件 + `git commit -F file` | 正确 UTF-8 | 安全 |
+| Git Bash heredoc/管道 | 正确 UTF-8 | 安全（本仓库常规做法） |
+| PowerShell/cmd `echo 中文 \| git commit -F -` | 中文变 `?` 或 Latin-1 mojibake | **禁止** |
+
+规则：
+
+1. **禁止经 PowerShell/cmd 管道向 git 传递中文 commit message**（`echo`/`Write-Output` 管道）；推荐 `-m`、UTF-8 文件 + `-F` 或 Git Bash heredoc。
+2. 机器检查三层：`--git-range` 模式严格 UTF-8 解码（非法字节直接 FAIL）；摘要和正文必须含 CJK 字符——实测 Git for Windows 会把非法字节按 Latin-1 转码为合法 UTF-8 mojibake（无 CJK），PowerShell 管道损坏产物为 ASCII `?`，两者都靠 CJK 检查兜底，严格 UTF-8 检查覆盖其他平台/工具链的原始字节场景。
+3. 控制台输出的显示层 mojibake 属 cosmetic，不影响 git 中存储的字节，不在检查范围内。
+
 ## merge commit 豁免
 
 `check_commit_messages.py` 在 `--git-range` 模式下默认豁免 merge commit（机器生成的集成点，不适用人工创作的中文/信息密度规范）：透明提示跳过数量，`--include-merges` 可强制检查。豁免后 range 无人工提交时 vacuously 通过。背景：GitHub 自动生成的 `Merge pull request ...` message 是全英文机器文本，曾导致 main 上两个 merge commit CI 失败（CR-0010）。人工 commit 的要求不变。
