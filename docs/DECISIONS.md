@@ -201,6 +201,24 @@
 - 影响：机器生成集成点不再触发误 FAIL；merge 闭环以 main CI 绿为准。
 - 回滚/变更条件：revert checker 改动即可。
 
+### D-0015：CR-0011 协作闭环实施——自我 issue/PR、post-merge 清场、编码写入侧防护与 hook 边界
+
+- 日期：2026-12-03
+- 状态：approved
+- 决定：
+  1. 批准 CR-0011 实施，拆分为多个小 PR：文档一致性清算、编码闭环、文档生命周期检查、协作通道。
+  2. **不启用** GitHub `Automatically delete head branches`：删除分支一律需要用户当次明确授权（用户明确选择手工授权模式）。已授权并执行删除三个已合并滞留远端分支（`feat/governance-contract-and-installer`、`feat/prepush-gate`、`fix/merge-commit-ci-governance`，删除前逐一核验已 merged 进 main）。
+  3. 本机安装 `.git/hooks/pre-push` 作为便利层；hook 不传播、不强制下游——下游继承的是"本地门禁镜像 CI"的模式而非文件，各项目自行决策。
+  4. 跨项目协作默认直接开 issue；反馈摘要不是额外流程层，而是 issue 正文质量要求；同一信任边界内复用 GitHub actor `ai-project-hub-sg` 自我开 issue/PR，自我 PR 不是独立 review。
+  5. 中文编码写入侧三层防护：预防文档指引（禁止 PowerShell/cmd 管道传中文 message）+ 严格 UTF-8 校验 + CJK 字符存在检查；中文 commit message 仍是强制要求。
+  6. 执行状态归属 GitHub issue/PR 等平台系统；仓库文档只保存稳定规则与决策证据。CR-0011 实施本身用 issue #4 跟踪作为该模型的首次实测。
+  7. 不配置 branch protection、不启用 merge queue（未获授权）。
+- 背景/问题：CR-0010 后遗留文档语义失步、post-merge 清场无闭环、跨项目协作无通道、编码写入侧无防护；用户评审中两轮追问澄清了 feedback brief 语义、checklist 归属、hook 下游边界和编码写入侧实测证据。
+- 替代方案：启用 auto-delete（用户明确拒绝）；每项目独立 GitHub 账号（无必要）；merge queue（当前规模过度工程）。
+- 批准证据：用户指示"生成一个cr，来解决遗留的问题"、评审追问后"可以执行cr-0011了"、"执行吧，顺便测一测使用github平台来记录运行状态的实际运转情况"。
+- 影响：建立自我协作通道与 post-merge 清场闭环；commit checker 增加编码损坏检测；新增 check_doc_lifecycle.py；issue/PR 模板落地。
+- 回滚/变更条件：删除新增模板/脚本/文档小节即可；已删除分支不可恢复但内容均在 main 中。
+
 ## 人工批准记录
 
 | 批准对象 | 批准范围 | 批准人/来源 | 日期 | 证据 | 备注 |
@@ -222,3 +240,4 @@
 | CR-0008 开放问题处置 | 仓库名确认、copy/link 安装器、LGPL-2.1 only、runtime 安装决策框架修正 | 用户 | 2026-12-03 | 用户逐项决策并两次纠正语义框架、补充中文路径约束 | 含分别 commit、CI 全绿后 PR 进 main、去除 AI 署名的流程授权；merge 后切换本机 runtime 链接到稳定 main worktree |
 | CR-0009 本地 pre-push 门禁 | check_prepush.py + hook 样板 + 文档流程，根治 commit 不合规 CI 失败复发 | 用户 | 2026-12-03 | 用户指示"cr-0009实施，正好验证之前的变更" | 实施范围授权；commit/push/PR 按当次授权另行确认 |
 | CR-0010 merge commit CI 治理事故修复 | checker 豁免 merge commit、merge 后强制核对流程、branch protection | 用户 | 2026-12-03 | 用户指出事故并指示"开一个分支，修复大问题" | 实施范围授权；branch protection 远端设置单独确认 |
+| CR-0011 协作闭环实施 | 文档一致性清算、编码闭环、文档生命周期检查、协作通道模板；含删除三个已合并滞留远端分支与安装本机 pre-push hook 授权 | 用户 | 2026-12-03 | 用户指示"可以执行cr-0011了"、"执行吧，顺便测一测使用github平台来记录运行状态的实际运转情况" | 用户明确不启用 auto-delete head branches；不含 branch protection、merge queue、runtime 变更 |
