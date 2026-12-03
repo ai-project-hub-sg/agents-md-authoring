@@ -1,0 +1,22 @@
+# CHANGELOG
+
+本文件记录本仓库已批准的用户可见变化。格式借鉴 [Keep a Changelog](https://keepachangelog.com/)，版本号遵循 [VERSIONING](docs/VERSIONING.md) 的 Semantic Versioning 规则。内部文档维护、状态快照更新等不逐条记录。
+
+## [Unreleased] — 0.1.0-dev
+
+### Added
+
+- 初始 skill：`SKILL.md`、编写原则、必备文件清单、共性问题复盘、中文 commit 规范、Git 身份/远端传输规范、分支并行与 open-main-PR 门禁、AGENTS 约束区 mutation guard。
+- 可复制模板：AGENTS、PROJECT_STATUS、DECISIONS、GIT_GOVERNANCE、COMMIT_MESSAGES、BRANCHING、REVIEW_GUIDE、VERSIONING、领域规则、authority registry、branch ownership。
+- 通用检查脚本：Markdown 链接、模板实例化、secrets、文档权威、commit messages、git transport policy、分支 ownership/freshness、open-main-PR gate、AGENTS mutation guard、version/tag 一致性。
+- 机器可读治理契约 `governance-contract.json` 与校验脚本 `validate_governance_contract.py`：companion/consumer skill 可动态枚举治理项，不再硬编码第二份治理清单（CR-0005）。
+- 外部状态检查脚本 `check_project_status.py` 与 `check_external_status.py`：PROJECT_STATUS 当前快照禁止写入 CI/远端实时状态，外部事实改为现场查询（CR-0007）。
+- 本仓库自身版本治理基线：`VERSION`、`docs/VERSIONING.md`、本 CHANGELOG 与 CI version 检查（CR-0006）。
+- GitHub Actions quality CI：编译、链接、模板、secrets、authority、git policy、reference tests、commit messages、diff whitespace、mutation guard（CR-0004）。
+
+### Changed
+
+- `PROJECT_STATUS` 模板与本仓库状态文档重构为三层时间语义：仓库/人工控制状态、外部可变事实索引、历史观察快照；禁止把 CI/远端实时值写入当前快照（CR-0007）。
+- `references/required-files.md` 建立运行时安装方式与来源的显式决策要求：copy/link 为语义平等的一等选择（copy=冻结快照+独立副本互不影响；link=即时生效+共享同源一改全改），治理要求是显式决策并理解语义，不强制特定来源（CR-0005/CR-0006 初建，CR-0008 修正框架）。
+- 新增 `install.ps1`/`install.sh` 安装器：copy 默认、link 显式、中文/Unicode 路径一等支持、非空目标拒绝覆盖、force 先备份、非递归摘除 junction/symlink、dry-run；配套行为测试 `tests/test_installer.py`（CR-0008）。
+- 新增 `LICENSE`：LGPL-2.1 only（CR-0008）。

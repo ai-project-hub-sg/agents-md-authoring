@@ -50,6 +50,31 @@
         "docs/PROJECT_STATUS.md",
         "docs/DEVELOPMENT.md"
       ]
+    },
+    {
+      "id": "versioning-policy",
+      "description": "版本号、tag、release 流程与授权边界；当前开发目标版本在根 VERSION",
+      "authority": "docs/VERSIONING.md",
+      "forbiddenElsewhere": [],
+      "allowedIn": [
+        "docs/VERSIONING.md",
+        "docs/DEVELOPMENT.md",
+        "docs/PROJECT_STATUS.md",
+        "CHANGELOG.md",
+        "README.md"
+      ]
+    },
+    {
+      "id": "governance-contract",
+      "description": "机器可读治理契约与 companion 接口语义；人类解释权威为 required-files.md",
+      "authority": "skill/agents-md-authoring/references/governance-contract.md",
+      "forbiddenElsewhere": [],
+      "allowedIn": [
+        "skill/agents-md-authoring/references/governance-contract.md",
+        "docs/ARCHITECTURE.md",
+        "docs/INFORMATION_AUTHORITY.md",
+        "README.md"
+      ]
     }
   ],
   "scan": {

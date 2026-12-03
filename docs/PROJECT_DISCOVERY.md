@@ -142,6 +142,22 @@
 
 这些证据直接促成 CR-0003：新增 `references/git-identity-and-remote-transport.md` 与 `check_git_policy.py`，并把显式身份、SSH-first、HTTPS 例外和 token 边界写入模板及本仓库 GIT_GOVERNANCE。
 
+## 2026-12-03 补充证据：CI/远端实时状态外部化
+
+用户指出：`PROJECT_STATUS` 如果记录 CI 当前结果，必然落后一个版本；CI 之后才知道 CI 结果，写回仓库又会形成新的提交。此前虽然治理过“为记录 CI 成功而触发循环 CI”的问题，但当前静态状态登记仍不够优雅，需要参考成熟项目方案。
+
+本轮只读调研结论：
+
+| 方案 | 证据 | 提炼 |
+|---|---|---|
+| GitHub status checks / Checks | [GitHub status checks 文档](https://docs.github.com/en/pull-requests/reference/status-checks) | CI 结果是 commit/PR 的外部事实，Checks 可含日志、annotations 和详细链接 |
+| GitHub Actions badge | [GitHub status badge 文档](https://docs.github.com/en/actions/how-tos/monitor-workflows/add-a-status-badge) | badge 是动态引用，不是仓库内静态结果；可作便捷入口但不是 commit 级审计证据 |
+| Kubernetes test-infra | [kubernetes/test-infra README](https://github.com/kubernetes/test-infra) | 成熟大项目用 Prow/Testgrid/Triage/PR Status 等外部 dashboard 承载历史和实时结果 |
+| Chromium LUCI | [Chromium LUCI UI 文档](https://chromium.googlesource.com/chromium/src/+/HEAD/docs/tour_of_luci_ui.md) | 超大型项目把 builder、最近结果和 tree status 放外部 console，而不是源码仓库状态文档 |
+| CI 写回状态文件 | [GitHub skipping workflow runs 文档](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/skip-workflow-runs) | 写回通常需要 `[skip ci]`/paths-ignore/额外权限；skip 还会让 required checks Pending 并阻塞 PR，不适合作为默认治理模式 |
+
+初步结论：仓库应保存政策、查询入口、不可变历史观察和人工决策；CI、远端 SHA、branch protection、open PR、runtime 安装状态等外部可变事实应在需要时现场查询，不应作为“当前值”静态写入 `PROJECT_STATUS`。该结论尚未成为批准决策，已写入 `docs/changes/CR-0007.md` 待审。
+
 ## 共性原则提炼
 
 1. 稳定规则与可变状态分离。

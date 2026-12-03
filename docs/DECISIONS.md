@@ -102,6 +102,75 @@
 - 影响：仓库获得首个真实 CI workflow；push 后需要以 GitHub Actions 实际运行结果验证，不得在运行前宣称 CI 通过。
 - 回滚/变更条件：如未来配置 deploy key，可移除 CI-only HTTP(S) 例外；如用户撤回例外，应停用或重写 checkout 方式。
 
+### D-0009：建立机器可读 governance contract 作为 companion 依赖接口
+
+- 日期：2026-12-03
+- 状态：approved
+- 决定：
+  1. 新增 `skill/agents-md-authoring/governance-contract.json` 作为 companion/consumer skill 可消费的机器可读治理契约；消费者逐项枚举，不得硬编码第二份治理清单。
+  2. contract 拥有机器枚举事实（治理项 ID、必备级别、适用条件、证据类型、资产清单）；`references/required-files.md` 继续拥有人类解释、裁剪原则与失败后果；冲突时标记并走变更控制，不得自行选择。
+  3. 必备级别定义为 `core`（无条件必备、无 applies_when）、`conditional`（applies_when true 时必备）、`recommended`（缺失须显式记录裁剪/暂缓）。
+  4. `applies_when` 使用显式 `any`/`all`/`not` 组合；谓词必须在注册表登记；谓词三态求值，unknown 一律 `blocks_completion`。
+  5. 证据类型分离：`target_path`（机器可检查）、`decision`（批准证据）、`external_query`（必须现场查询的外部事实）、`human_review`（人工核对）。
+  6. contract version 独立 SemVer 演进，与项目版本号不混用；未知谓词/不兼容 MAJOR 版本 fail closed。
+  7. 新增 `validate_governance_contract.py`：结构校验 + 与 required-files.md 双向防漂移；漂移时 CI 失败而不是 agent 自行解释。
+  8. “运行时安装来源稳定性”作为显式新增的条件必备项（`runtime.install-source`）同时写入 contract 与 required-files.md。
+- 背景/问题：`ai-project-discovery` 把本 skill 作为治理层 companion 时被迫手写治理覆盖矩阵，形成第二份会失步的治理清单；版本治理遗漏类问题会以其他形式复发。
+- 替代方案：保持自然语言文档 + 消费者硬编码清单（会失步，已被实际遗漏证明）；把 required-files.md 完整搬进 JSON（变成不可维护的半结构化散文）。
+- 批准证据：用户指示“本项目可以扩展为其他技能的依赖”并回复“批准三个cr”。
+- 影响：本项目从“给人/agent 阅读的治理指导”扩展为“可被其他 skill 依赖的治理契约提供者”；contract 需维护兼容性；其他项目（如 ai-project-discovery）的 consumer 修改由各项目自行实施，不在本仓库范围。
+- 回滚/变更条件：删除 contract、校验脚本和说明即可回滚；schema/级别语义的破坏性问题变更须 MAJOR 升级并通知消费者。
+
+### D-0010：补齐本仓库自身版本与运行时安装源治理基线
+
+- 日期：2026-12-03
+- 状态：approved
+- 决定：
+  1. 新增根 `VERSION`（初始 `0.1.0-dev`）、`docs/VERSIONING.md`、`CHANGELOG.md`；release tag 使用 `vX.Y.Z` 且必须与 VERSION 一致；`-dev` 不得作为 release tag。
+  2. quality CI 启用 `check_version.py`；tag、release、CD、签名、SBOM、artifact 上传均需当次明确授权。
+  3. 本仓库明确属于 `installed_runtime_asset`；runtime 安装内容默认应来自稳定来源（release/tag、冻结 commit 副本或稳定 worktree），live 开发 junction 只是显式记录的开发例外。
+  4. 安装源政策写入 `docs/DEVELOPMENT.md`；任何改变本机 runtime 链接目标的操作需当次单独确认。
+  5. 项目版本与 contract version 相互独立，不混用。
+- 背景/问题：本项目已提供 VERSIONING 模板和 check_version.py，但自身缺少 VERSION/VERSIONING/CHANGELOG 和 version CI 检查；本机 skill 安装依赖指向开发工作区的 junction，未合并改动实时改变 runtime 可见内容。
+- 替代方案：不建版本治理（削弱作为治理依赖的可信度）；立即重连 junction 到稳定来源（尚无 release 可指向，且重连需用户逐次确认）。
+- 批准证据：用户要求“完善本身治理治理缺口”并回复“批准三个cr”。
+- 影响：本仓库自身成为可审计的 versioning 示例；继续把 runtime 指向开发工作区必须作为已知例外（Q-0011）记录。
+- 回滚/变更条件：删除 VERSION/VERSIONING/CHANGELOG/CI 步骤即可回滚；许可证与自动安装器仍按 Q-0004/Q-0003 单独决策。
+
+### D-0011：外部化 CI/远端运行状态并重构 PROJECT_STATUS 时间语义
+
+- 日期：2026-12-03
+- 状态：approved
+- 决定：
+  1. `PROJECT_STATUS`（模板与本仓库实例）重构为三层：仓库/人工控制状态（可写当前值）、外部可变事实索引（只写权威来源/查询方式/核对时机）、历史观察/验证快照（带时间戳的历史事实）。
+  2. 禁止在当前快照写：当前 HEAD SHA、远端当前 SHA、CI 当前 pass/fail、分支保护当前配置、open PR 当前数量、runtime 当前安装状态。
+  3. 会话开始或涉及 push/merge/release/安装时，agent 必须现场派生或查询外部状态；查询结果用于当次判断，不写回仓库充当实时状态。
+  4. CI 失败影响后续工作时，以未决问题/incident 形式记录处置状态并附 run 链接，而非复制 CI 实时状态。
+  5. 新增 `check_project_status.py`（当前快照禁用实时表述 + 可选三层结构要求）与 `check_external_status.py`（只读现场查询；token 只从环境读取且绝不打印）；两者纳入测试与 quality CI。
+  6. README 增加动态 Actions badge 作为便捷入口；它不是审计证据。
+  7. 不让 CI 自动写回状态文件，不使用 `[skip ci]`/paths-ignore 解决循环。
+- 背景/问题：CI 只有在 push/merge 后才知道结果；一个提交不可能记录该提交自身的 CI 结果，仓库内静态文本描述外部可变状态必然永久滞后。成熟项目（GitHub Checks、Kubernetes Prow/Testgrid、Chromium LUCI）均把实时状态留在产生它的系统中。
+- 替代方案：更勤快地把 CI 结果写回仓库（结构性无解）；CI 自动 commit 状态文件（递归、required check 阻塞、权限与审计噪音）。
+- 批准证据：用户指出 PROJECT_STATUS/CI 滞后问题要求参考成熟项目方案，并回复“批准三个cr”。
+- 影响：push 后不再需要为“更新 CI 结果”追加状态提交；agent 不能只读 PROJECT_STATUS 就声称远端/CI 当前状态。
+- 回滚/变更条件：恢复旧模板并删除检查脚本即可回滚，但会重新引入静态状态滞后问题。
+
+### D-0012：开放问题处置——仓库名、安装器、许可证与 runtime 安装决策
+
+- 日期：2026-12-03
+- 状态：approved
+- 决定：
+  1. 接受仓库名 `agents-md-authoring`（Q-0001 关闭）：改名零收益且成本分布于 remote URL、本地目录、junction、consumer 引用、badge 多处。
+  2. 实现 `install.ps1`/`install.sh` 安装器（Q-0003 关闭）：copy 为默认；link 需用户显式指定；参数命名不用 `--dev-link`（dev 有开发环境/Devin 歧义）。中文/Unicode/空格路径为一等输入；已存在非空目标默认拒绝、force 先备份；摘除 junction/symlink 用非递归方式，绝不顺链删除源内容；dry-run 不写盘。
+  3. copy 与 link 是**语义平等的一等选择**，两个维度：时间上 copy=冻结快照/更新需重装、link=即时生效（含未提交中间状态）；空间上 copy=多份独立副本互不影响（多项目可各有独立版本）、link=共享同源一改全改（多 runtime 同步）。治理要求是显式决策并理解语义，**不是强制稳定来源**；链接源指向哪里是用户决策，安装器不得把来源政策编码进去（责任耦合）。这修正了 CR-0005/0006 的"稳定来源默认、live 为例外"框架。
+  4. 许可证选择 **LGPL-2.1 only**（Q-0004 关闭）：only 表示不自动升级到更新版本；复制脚本/模板须保留许可声明。
+  5. 本项目自身 runtime 链接到只跟随 main 的稳定 worktree（Q-0011 关闭）：这是**项目级决策**，理由是本项目处于活跃开发期、半成品不应直达 runtime；不推广为对其他项目的普遍要求。
+- 背景/问题：四个开放问题长期悬置；初版安装源治理把"稳定"当普遍强制，混淆了工具职责与用户决策，且漏掉 copy/link 的空间维度（独立副本 vs 共享同源）。
+- 替代方案：维持"稳定默认+live 例外"（错误建模用户需求）；安装器内置 main worktree 检查（责任耦合）；GPL/MIT（用户已明确选择 LGPL-2.1 only）。
+- 批准证据：用户逐项决策回复（仓库名/copy+link 默认 copy 不用 --dev-link/LGPL-2.1 only/link 用户指定），随后两次纠正语义框架并补充中文路径硬约束。
+- 影响：contract `runtime.install-source` 语义更新并升至 1.1.0；required-files/DEVELOPMENT/CR-0008 同步；安装器行为测试覆盖中文路径与 junction 安全。
+- 回滚/变更条件：删除安装器与 LICENSE 即可回滚实现层；语义框架回滚需新决策。
+
 ## 人工批准记录
 
 | 批准对象 | 批准范围 | 批准人/来源 | 日期 | 证据 | 备注 |
@@ -119,3 +188,5 @@
 | CR-0004 AGENTS 约束修正与 CI 建立 | 约束区远端状态句修正、quality workflow、CI-only checkout HTTP(S) 例外 | 用户 | 2026-11-29 | 用户回复“1.批准修改 2.建立ci”，并选择“批准 CI-only 例外” | 不包含 branch protection、secrets、PR/merge/release、仓库设置或后续 push 授权 |
 | CR-0004 commit 与 SSH push | 当前工作区 CR-0004 本地提交、push `main` 并检查 Actions 实际结果 | 用户 | 2026-11-29 | 用户对本轮两项明确授权问题回复“同意” | 仅当次授权；若 CI 失败需修复后再 push、或需仓库设置/PR/release，仍需另行授权 |
 | CI 环境隔离修复 commit 与 SSH push | `tests/test_reference_scripts.py`、TEST_PLAN、PROJECT_STATUS 的修复提交、push `main` 并检查第二次 Actions 结果 | 用户 | 2026-11-29 | 用户在 CI 修复授权问题中选择“commit 并 push” | 仅当次授权；不包含额外修复、强推、PR/release 或仓库设置 |
+| CR-0005/CR-0006/CR-0007 实施 | governance contract、本仓库版本/安装源治理、PROJECT_STATUS 时间语义重构 | 用户 | 2026-12-03 | 用户回复“批准三个cr” | 仅批准实施范围；commit、push、tag/release、runtime 链接变更、许可证与安装器均需另行授权 |
+| CR-0008 开放问题处置 | 仓库名确认、copy/link 安装器、LGPL-2.1 only、runtime 安装决策框架修正 | 用户 | 2026-12-03 | 用户逐项决策并两次纠正语义框架、补充中文路径约束 | 含分别 commit、CI 全绿后 PR 进 main、去除 AI 署名的流程授权；merge 后切换本机 runtime 链接到稳定 main worktree |

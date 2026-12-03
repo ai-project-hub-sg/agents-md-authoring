@@ -17,7 +17,11 @@ python skill/agents-md-authoring/scripts/check_secrets.py .
 python skill/agents-md-authoring/scripts/check_doc_authority.py --root . --registry docs/authority-registry.json
 python skill/agents-md-authoring/scripts/check_git_policy.py --repo-root .
 python skill/agents-md-authoring/scripts/validate_templates.py
+python skill/agents-md-authoring/scripts/check_version.py --repo-root .
+python skill/agents-md-authoring/scripts/validate_governance_contract.py
+python skill/agents-md-authoring/scripts/check_project_status.py --file docs/PROJECT_STATUS.md
 python tests/test_reference_scripts.py
+python tests/test_installer.py
 ```
 
 检查单条或全部 commit message：
@@ -46,4 +50,37 @@ python skill/agents-md-authoring/scripts/check_commit_messages.py --git-range HE
 
 ## 安装/使用 skill
 
-当前未提供自动安装器。可将 `skill/agents-md-authoring/` 复制或链接到 agent 的技能目录。若未来提供 install 脚本，必须先补充 Windows PowerShell 与 Unix shell 的测试计划。
+本仓库是 `installed_runtime_asset`：skill 内容会被安装或链接到 agent 的技能目录并被实时消费。安装方式与来源适用 `references/required-files.md` 的「运行时安装来源」治理要求：**copy 与 link 是语义平等的一等选择，关键是显式决策并理解语义**。
+
+仓库根目录提供安装器（目标路径由用户显式传入，安装器不猜测 runtime 位置）：
+
+```powershell
+# Windows PowerShell：copy 默认，冻结快照
+.\install.ps1 -Target "<技能目录>\agents-md-authoring"
+# link 需显式指定；runtime 实时消费源目录当前状态，改动即时生效
+.\install.ps1 -Target "<技能目录>\agents-md-authoring" -Mode link
+```
+
+```bash
+# Unix/macOS/Git Bash
+./install.sh --target "<技能目录>/agents-md-authoring"
+./install.sh --target "<技能目录>/agents-md-authoring" --mode link
+```
+
+语义对比（时间+空间两个维度）：
+
+| 模式 | 时间维度：runtime 消费什么 | 空间维度：多份安装之间的关系 | 适用场景 |
+|---|---|---|---|
+| copy | 安装时的冻结快照；源目录后续改动不影响已安装内容，更新需重装 | 多份独立副本，互不影响——每个项目/runtime 可有自己的版本，独立演进、独立回退 | 多项目需要独立 skill 版本；消费方要求内容可确定、可回退 |
+| link | 源目录当前状态（含未提交中间状态），即时生效 | 一改全改——多个 runtime/消费方共享同一源，一处修改全部同步生效 | 多个 runtime 需要 skill 同步修改；活跃开发需要改动即时反馈 |
+
+安装器安全性质：中文/Unicode 路径一等支持（`install.ps1` 以 UTF-8 BOM 保存，全程 LiteralPath）；目标已存在非空目录默认拒绝、`-Force`/`--force` 先备份再覆盖；摘除已有 junction/symlink 用非递归方式，绝不顺链接删除源内容；`-WhatIf`/`--dry-run` 预览不写盘。
+
+**本项目自身 runtime 的项目级决策**（D-0012）：本机技能库链接到只跟随 main 的稳定 worktree，因为本项目处于活跃开发期，半成品不应直达 runtime。这是本项目的选择，不是安装器或治理清单对其他项目的要求；稳定 worktree 的更新方式是 fetch 后 fast-forward 到 `origin/main`。
+
+改变本机 runtime 链接目标不属于普通文档修改，需在当次任务中单独确认。本机当前安装事实属于外部可变状态，不写入仓库文档充当实时事实；需要时现场检查链接目标。
+
+## 版本与 contract
+
+- 项目版本政策见 [VERSIONING](VERSIONING.md)；当前开发目标版本见根 `VERSION`；用户可见变化记 `CHANGELOG.md`。
+- `skill/agents-md-authoring/governance-contract.json` 的 `contract_version` 与项目版本独立演进；修改 contract 结构或治理项时，按 `references/governance-contract.md` 的兼容规则升级 contract version 并运行 `validate_governance_contract.py`。

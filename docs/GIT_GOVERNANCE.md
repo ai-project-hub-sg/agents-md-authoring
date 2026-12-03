@@ -71,12 +71,14 @@ git -c user.name=notebook -c user.email=ai-project-hub@outlook.com commit ...
 
 ## 远端配置核对
 
-| 项目 | 政策 | 当前状态/证据 | 更新时间 |
+远端平台状态是外部可变事实：本表只记录**带时间的核验历史**和政策要求，不代表当前实时状态。需要当前值时必须现场查询（`git ls-remote`、平台 API/页面，或 `check_external_status.py`）。
+
+| 项目 | 政策 | 历史核验记录（非实时状态） | 核验时间 |
 |---|---|---|---|
-| 远端仓库 | `git@github-ai:ai-project-hub-sg/agents-md-authoring.git` | 用户已创建 GitHub 仓库；本地 `origin` 已配置为该 SSH URL；首次 push `main` 成功，远端 `main` 为 `074c5b4afc189a3fe5b11f3259c09d46b995e68b` | 2026-11-29 |
-| HTTP(S) Git remote 例外 | 无默认允许；例外需用户明确批准并记录 | 本地/项目无 HTTP(S) Git remote；D-0008 批准 GitHub-hosted CI checkout 只读 fetch 例外 | 2026-11-29 |
-| 默认分支保护 | 未来建议禁止直接 push main，要求 PR 与检查 | 未配置/未核验 | 2026-11-27 |
-| required checks | 未来至少包含脚本编译、链接、secrets、commit 检查 | 未配置/未核验 | 2026-11-27 |
+| 远端仓库 | `git@github-ai:ai-project-hub-sg/agents-md-authoring.git` | 用户已创建 GitHub 仓库；本地 `origin` 已配置为该 SSH URL；首次 push 完成时远端 `main` 为 `074c5b4afc189a3fe5b11f3259c09d46b995e68b`（当次历史观察） | 2026-11-29 |
+| HTTP(S) Git remote 例外 | 无默认允许；例外需用户明确批准并记录 | 核验时本地/项目无 HTTP(S) Git remote；D-0008 批准 GitHub-hosted CI checkout 只读 fetch 例外 | 2026-11-29 |
+| 默认分支保护 | 未来建议禁止直接 push main，要求 PR 与检查 | 截至核验时尚未配置/未核验 | 2026-11-27 |
+| required checks | 未来至少包含脚本编译、链接、secrets、commit 检查 | 截至核验时尚未配置/未核验 | 2026-11-27 |
 
 ## 变更日志
 

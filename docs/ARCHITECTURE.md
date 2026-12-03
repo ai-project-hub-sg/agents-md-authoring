@@ -6,6 +6,8 @@
 agents-md-authoring/
 ├── AGENTS.md                         # 本仓库自身入口与稳定约束
 ├── README.md                         # 面向人的简介与使用入口
+├── VERSION                           # 当前开发目标版本（SemVer）
+├── CHANGELOG.md                      # 用户可见变化记录
 ├── .github/workflows/quality.yml     # GitHub Actions quality CI
 ├── docs/                             # 本仓库治理与项目文档
 │   ├── PROJECT_DISCOVERY.md          # 调研证据和共性问题提炼
@@ -18,13 +20,15 @@ agents-md-authoring/
 │   ├── GIT_GOVERNANCE.md
 │   ├── COMMIT_MESSAGES.md
 │   ├── CI_CD.md
+│   ├── VERSIONING.md                 # 版本/tag/release 政策
 │   ├── INFORMATION_AUTHORITY.md
 │   ├── authority-registry.json
-│   └── changes/                      # 未来 CR
+│   └── changes/                      # CR 变更控制
 ├── tests/                            # reference scripts 行为测试
 └── skill/agents-md-authoring/
     ├── SKILL.md                      # agent 可调用的技能正文
-    ├── references/                   # 深入原则、清单、复盘、commit 规范
+    ├── governance-contract.json      # 机器可读治理契约（companion 接口）
+    ├── references/                   # 深入原则、清单、复盘、commit 规范、contract 语义
     ├── assets/                       # 可复制模板
     └── scripts/                      # 可复制通用检查脚本
 ```
@@ -32,9 +36,11 @@ agents-md-authoring/
 ## 设计边界
 
 - `SKILL.md` 是行为入口，必须短到可执行；细节在 references。
+- `governance-contract.json` 是 companion/consumer 的机器枚举接口；人类解释权威仍是 `references/required-files.md`，两者由 `validate_governance_contract.py` 双向防漂移。
 - `assets/` 是问题清单式模板，不是可直接发布的成品。
 - `scripts/` 只提供通用高价值检查，项目复制后必须按实际路径和豁免规则项目化。
 - `docs/` 维护本仓库自身治理； skill 内容与仓库治理分离。
+- 项目版本（根 `VERSION`）与 contract version（`governance-contract.json` 内 `contract_version`）相互独立：前者描述产物演进，后者描述机器接口兼容性。
 
 ## 关键数据流
 

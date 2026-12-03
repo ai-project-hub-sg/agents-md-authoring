@@ -30,8 +30,13 @@
 | T-013 | version checker 样例 | `python tests/test_reference_scripts.py` 在临时目录分别测试合法 `0.1.0-dev`、非法版本、匹配/不匹配 release tag | 合法通过；非法和 tag 不一致失败 |
 | T-014 | AGENTS mutation guard 合成仓库 | `python tests/test_reference_scripts.py` 构造分区/无分区 AGENTS 与 DECISIONS 证据场景 | 信息区新增放行；约束区 mutation 无证据失败、有证据通过；无标记文件保守失败；guard 自身修改失败 |
 | T-015 | git policy 合成仓库 | `python tests/test_reference_scripts.py` 构造无远端、标准 SSH、SSH alias 存在/缺失、HTTPS 例外、token-in-URL、URL rewrite、repo-local identity 场景 | 无远端/合法 SSH 通过；缺失 alias、未批准 HTTPS、token-in-URL、SSH→HTTP(S) rewrite、缺本地身份失败；显式例外和完整身份通过；脚本测试进程清除 `GITHUB_*` 环境变量，避免 GitHub Actions 环境污染 synthetic repo |
+| T-016 | 安装器行为 | `python tests/test_installer.py` 在临时目录构造合成 skill（含中文文件名），分别经 bash/pwsh 测试 copy/link/中文路径/空格路径/非空目标拒绝/force 备份/dry-run/摘除 link 不顺链删源 | copy 副本独立（互不影响）；link 一改全改；中文路径一等可用；危险操作安全语义成立；Windows 无 symlink 权限的 bash link 用例按平台能力探测跳过（Linux CI 完整运行） |
 | T-016 | commit checker stdin 编码 | `python tests/test_reference_scripts.py` 以原始 bytes 输入 UTF-8/UTF-8 BOM/GBK 中文 commit message | UTF-8 在 GBK locale 下不误判；GBK 可回退解码；诊断输出可按 UTF-8 读取 |
 | T-017 | GitHub Actions quality workflow | push 后查看 Actions 实际运行；本地仅解析 workflow YAML | workflow 能触发；各步骤通过或失败必须如实记录；未运行前不得宣称 CI 通过 |
+| T-018 | 本仓库 version 检查 | `python skill/agents-md-authoring/scripts/check_version.py --repo-root .`；tag 模拟用 `--tag` 参数 | `0.1.0-dev` 合法通过；`-dev` 不得作为 release tag；tag 与 VERSION 不一致失败 |
+| T-019 | governance contract 校验 | `python tests/test_reference_scripts.py` 合成 skill root：合法契约、重复 id、未知谓词、缺失资产、非法版本、双向漂移；另验证真实 contract | 合法通过；各类违规失败并指明原因；真实 contract 始终有效 |
+| T-020 | PROJECT_STATUS 时间语义 | `python tests/test_reference_scripts.py` 合成状态文件：干净快照、快照内 SHA/CI 断言、验证快照区历史 SHA、缺三层结构 | 干净与历史观察通过；当前快照写入外部实时值失败；`--require-sections` 缺结构失败 |
+| T-021 | external status 现场查询 | `python tests/test_reference_scripts.py` 合成 git 仓库：slug 解析、离线模式、本地路径 remote 往返、mock GitHub API、token 不打印 | slug 解析正确含 SSH alias resolver；离线只输出本地事实；remote SHA 与本地一致性能识别；API 403/成功均如实报告；token 从不出现在输出 |
 
 ## 验收边界
 

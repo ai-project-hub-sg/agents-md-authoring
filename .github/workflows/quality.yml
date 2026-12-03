@@ -31,7 +31,7 @@ jobs:
 
       - name: Compile Python scripts
         shell: bash
-        run: python -m py_compile skill/agents-md-authoring/scripts/*.py tests/test_reference_scripts.py
+        run: python -m py_compile skill/agents-md-authoring/scripts/*.py tests/test_reference_scripts.py tests/test_installer.py
 
       - name: Check Markdown links
         shell: bash
@@ -40,6 +40,18 @@ jobs:
       - name: Validate templates
         shell: bash
         run: python skill/agents-md-authoring/scripts/validate_templates.py
+
+      - name: Check VERSION and tag consistency
+        shell: bash
+        run: python skill/agents-md-authoring/scripts/check_version.py --repo-root .
+
+      - name: Validate governance contract
+        shell: bash
+        run: python skill/agents-md-authoring/scripts/validate_governance_contract.py
+
+      - name: Check PROJECT_STATUS time semantics
+        shell: bash
+        run: python skill/agents-md-authoring/scripts/check_project_status.py --file docs/PROJECT_STATUS.md --require-sections
 
       - name: Scan secrets
         shell: bash
@@ -56,6 +68,8 @@ jobs:
       - name: Run reference tests
         shell: bash
         run: python tests/test_reference_scripts.py
+      - name: installer tests
+        run: python tests/test_installer.py
 
       - name: Resolve diff base
         id: diffbase
