@@ -121,7 +121,7 @@
 2. **人工审核材料必须可理解。** 用户明确表示无法理解低保真逐项含义、后端 POC 接受/拒绝差异和专业术语，无法有效决策。随后产生的 walkthrough/讲解 Demo 证明：审核材料应解释每个元素配置什么、为什么这样设计、边界情况差异、接受/部分接受/拒绝后果，并区分已验证事实与未验证声明。
 3. **branch ownership/integration queue 不足以覆盖悬空 PR。** 用户发现一个目标是 `main` 的 PR 尚未处理，agent 却已经在改 feature 分支。仅靠 `origin/main` freshness 无法发现该状态，因为 main 尚未前进。
 4. **不能按 PR 内容穷举治理性。** 用户进一步指出，穷举类型无法保证不遗漏；更可靠的通用不变量是：任何其他 base 为 `main` 的 open PR 都阻塞 feature 新工作，当前 feature 自己的 integration PR 除外，base 不是 main 的 PR 忽略。
-5. **该规则可以机器化。** gh-token-broker 随后形成 D-0019，并落地 `check_main_pr_gate.py` 与 feature freshness 检查：CI 查询 open PR 时 fail closed，本地网络不可用时只警告但最终以 CI 为准。
+5. **该规则可以机器化。** gh-token-broker 随后形成 gh-token-broker:D-0019（该项目内部决策编号，跨项目引用约定），并落地 `check_main_pr_gate.py` 与 feature freshness 检查：CI 查询 open PR 时 fail closed，本地网络不可用时只警告但最终以 CI 为准。
 
 这些证据直接促成 CR-0001：新增 `references/branching-and-pr-gates.md`、分支模板、ownership/open-main-PR 检查脚本、license 条件必备项和 REVIEW_GUIDE 模板。
 
