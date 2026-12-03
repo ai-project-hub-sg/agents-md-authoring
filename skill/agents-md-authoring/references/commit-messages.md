@@ -136,5 +136,9 @@ docs: 明确 AGENTS 状态与权威来源边界
 - 不含 AI 署名模式（按项目政策）。
 - 不泄露 token/private key。
 - stdin/管道输入不依赖 Windows 控制台编码：读取原始字节后优先按 UTF-8/UTF-8 BOM 解码，失败时回退到 stdin 声明编码、系统 locale 和 GBK；诊断输出统一按 UTF-8 写入。
+- git range 读取 commit 字节必须严格 UTF-8 解码：非法字节是编码损坏信号，不得用 `errors="replace"` 静默吞掉。
+- 中文强制项目应检查摘要/正文含 CJK 字符：实测 Git for Windows 将非法字节按 Latin-1 转码为合法 UTF-8 mojibake（无 CJK），PowerShell 管道损坏产物为 ASCII `?`，两者只能靠 CJK 检查兜底。
+
+写入侧 invariant（中文强制项目）：禁止经 PowerShell/cmd 管道（`echo 中文 | git commit -F -`）写入中文 commit message——PowerShell 5.1 向原生进程管道默认 ASCII 编码，中文在到达 git 前已丢失且事后不可检测。安全路径：`git commit -m`（宽字符命令行）、UTF-8 文件 + `git commit -F`、Git Bash heredoc。预防是唯一可靠防线，`?` 类损坏无法从结果反推。
 
 可参考 `scripts/check_commit_messages.py`。
