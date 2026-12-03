@@ -133,29 +133,38 @@ def count_merges(revision_range: str, cwd: str) -> int:
     return int(proc.stdout.strip() or "0")
 
 
-def git_messages(revision_range: str, cwd: str, include_merges: bool = False) -> list[tuple[str, str]]:
+def git_messages(revision_range: str, cwd: str, include_merges: bool = False) -> list[tuple[str, str, str | None]]:
+    """读取 range 内提交。返回 (commit, message, encoding_error)。
+
+    字节级读取后严格 UTF-8 解码：git 原样存储写入时的字节，若 commit message
+    经 Windows 控制台编码管道（GBK/ASCII）写入，字节不是合法 UTF-8——必须 FAIL
+    而不是用 errors="replace" 静默吞掉（CR-0011 编码写入侧防护）。
+    """
     fmt = "%H%x1f%B%x1e"
     extra = [] if include_merges else ["--no-merges"]
     proc = subprocess.run(
         ["git", "log", f"--format={fmt}"] + extra + [revision_range],
         cwd=cwd,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
     )
     if proc.returncode != 0:
-        raise RuntimeError(proc.stderr.strip() or "git log 失败")
-    result = []
-    for item in proc.stdout.split("\x1e"):
-        item = item.strip("\n")
+        raise RuntimeError(proc.stderr.decode("utf-8", errors="replace").strip() or "git log 失败")
+    result: list[tuple[str, str, str | None]] = []
+    for item in proc.stdout.split(b"\x1e"):
+        item = item.strip(b"\n")
         if not item.strip():
             continue
-        if "\x1f" not in item:
+        if b"\x1f" not in item:
             continue
-        commit, message = item.split("\x1f", 1)
-        result.append((commit.strip(), message.strip("\n")))
+        commit_b, message_b = item.split(b"\x1f", 1)
+        commit = commit_b.decode("ascii", errors="replace").strip()
+        message_raw = message_b.strip(b"\n")
+        try:
+            message = message_raw.decode("utf-8", errors="strict")
+            result.append((commit, message, None))
+        except UnicodeDecodeError as exc:
+            result.append((commit, "", f"not-utf8:{exc}"))
     return result
 
 
@@ -173,11 +182,11 @@ def main() -> int:
                         help="也检查 merge commit（默认豁免：merge commit 是机器生成的集成点，不适用人工创作规范）")
     args = parser.parse_args()
 
-    items: list[tuple[str, str]] = []
+    items: list[tuple[str, str, str | None]] = []
     if args.stdin:
-        items.append(("stdin", read_stdin_text()))
+        items.append(("stdin", read_stdin_text(), None))
     elif args.file:
-        items.append((str(args.file), args.file.read_text(encoding="utf-8")))
+        items.append((str(args.file), args.file.read_text(encoding="utf-8"), None))
     else:
         try:
             items.extend(git_messages(args.git_range, args.repo, include_merges=args.include_merges))
@@ -197,7 +206,13 @@ def main() -> int:
                 print(f"info: range 中 {skipped} 个 merge commit 按默认豁免跳过（--include-merges 可强制检查）")
 
     failed = False
-    for label, message in items:
+    for label, message, encoding_error in items:
+        if encoding_error is not None:
+            failed = True
+            print(f"[FAIL] {label}")
+            print("  - commit message 字节不是合法 UTF-8（疑似编码损坏：中文经 PowerShell/cmd 控制台编码管道写入，"
+                  "或 message 文件非 UTF-8 保存）。安全写入方式：`git commit -m`、UTF-8 文件 + `-F`、Git Bash heredoc")
+            continue
         errors = check_message(message, args.allow_ai_attribution, args.min_body_chars)
         if errors:
             failed = True

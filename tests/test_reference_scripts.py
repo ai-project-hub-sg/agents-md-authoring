@@ -94,6 +94,96 @@ class CommitMessageEncodingTests(unittest.TestCase):
         self.assertIn("缺少必填的 `验证：` 行", invalid.stdout)
 
 
+class DocLifecycleTests(unittest.TestCase):
+    def make_repo(self, root: Path, decisions: str, cr_status: str = "approved", extra_docs: dict[str, str] | None = None) -> None:
+        (root / "docs" / "changes").mkdir(parents=True)
+        (root / "docs" / "DECISIONS.md").write_text(decisions, encoding="utf-8")
+        (root / "docs" / "changes" / "CR-0001.md").write_text(
+            f"# CR-0001：测试\n\n- 状态：{cr_status}\n- 关联决策：D-0001\n", encoding="utf-8")
+        for name, content in (extra_docs or {}).items():
+            (root / "docs" / name).write_text(content, encoding="utf-8")
+
+    def run_checker(self, root: Path) -> subprocess.CompletedProcess[str]:
+        return run_script("check_doc_lifecycle.py", "--root", str(root))
+
+    def test_valid_repo_passes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_repo(root, "### D-0001：测试决策\n")
+            self.assertEqual(self.run_checker(root).returncode, 0)
+
+    def test_invalid_status_and_stale_pending_decision_fail(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_repo(root, "### D-0001：测试决策\n", cr_status="approved")
+            cr = root / "docs" / "changes" / "CR-0001.md"
+            cr.write_text("# CR-0001：测试\n\n- 状态：approved\n- 关联决策：待建 D-0001\n", encoding="utf-8")
+            result = self.run_checker(root)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("失步", result.stdout)
+
+            cr.write_text("# CR-0001：测试\n\n- 状态：doing\n- 关联决策：D-0001\n", encoding="utf-8")
+            result = self.run_checker(root)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("枚举", result.stdout)
+
+    def test_dangling_reference_fails_and_cross_project_passes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_repo(
+                root,
+                "### D-0001：测试决策\n",
+                extra_docs={"NOTE.md": "引用不存在的 D-9999 应失败；跨项目 gh-token-broker:D-0019 不算本仓库引用。\n"},
+            )
+            result = self.run_checker(root)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("D-9999", result.stdout)
+            self.assertNotIn("D-0019", result.stdout)
+
+            (root / "docs" / "NOTE.md").write_text("跨项目引用 gh-token-broker:D-0019 单独存在时通过。\n", encoding="utf-8")
+            self.assertEqual(self.run_checker(root).returncode, 0)
+class CommitMessageGitRangeEncodingTests(unittest.TestCase):
+    def git(self, root: Path, *args: str) -> None:
+        subprocess.run(["git", *args], cwd=root, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+    def commit_file(self, root: Path, payload: bytes) -> None:
+        (root / "msg.txt").write_bytes(payload)
+        self.git(root, "add", ".")
+        subprocess.run(
+            ["git", "-c", "user.name=test", "-c", "user.email=test@example.com", "commit", "-F", "msg.txt"],
+            cwd=root, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        )
+
+    good_message = (
+        "fix(commit): 修复编码检查测试\n"
+        "\n"
+        "为了验证 UTF-8 中文提交可以正常通过门禁检查，构造足够长度的正文用于覆盖最小板书要求。\n"
+        "\n"
+        "验证：python tests/test_reference_scripts.py 通过。\n"
+    )
+
+    def test_utf8_commit_passes_and_gbk_bytes_fail(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.git(root, "init", "-b", "main")
+            (root / "f.txt").write_text("x\n", encoding="utf-8")
+            self.commit_file(root, self.good_message.encode("utf-8"))
+            ok = run_script("check_commit_messages.py", "--git-range", "HEAD", "--repo", str(root))
+            self.assertEqual(ok.returncode, 0, ok.stdout)
+
+            gbk_payload = self.good_message.encode("gbk")
+            (root / "f.txt").write_text("y\n", encoding="utf-8")
+            self.commit_file(root, gbk_payload)
+            bad = run_script("check_commit_messages.py", "--git-range", "HEAD", "--repo", str(root))
+            # 行为不变量：编码损坏的 commit 必须 FAIL。实测 Git for Windows 会把非法字节按
+            # Latin-1 转码为合法 UTF-8 mojibake（无 CJK），由中文字符检查捕获；严格 UTF-8
+            # 检查作为其他平台/工具链的纵深防御。两种路径都算正确检出。
+            self.assertEqual(bad.returncode, 1)
+            self.assertIn("[FAIL]", bad.stdout)
+            self.assertRegex(bad.stdout, "UTF-8|中文")
+            self.assertIn("[OK]", bad.stdout)  # 正常中文 commit 不受影响
+
+
 class MainPrGateTests(unittest.TestCase):
     def test_repo_slug_and_blocking_filter(self) -> None:
         module = load_module("check_main_pr_gate")
