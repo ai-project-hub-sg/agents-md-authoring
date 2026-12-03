@@ -171,6 +171,21 @@
 - 影响：contract `runtime.install-source` 语义更新并升至 1.1.0；required-files/DEVELOPMENT/CR-0008 同步；安装器行为测试覆盖中文路径与 junction 安全。
 - 回滚/变更条件：删除安装器与 LICENSE 即可回滚实现层；语义框架回滚需新决策。
 
+### D-0013：本地 pre-push 门禁镜像 CI（根治 commit 不合规 CI 失败复发）
+
+- 日期：2026-12-03
+- 状态：approved
+- 决定：
+  1. 新增 `scripts/check_prepush.py`：push 前一键镜像 CI——outgoing range commit messages、diff whitespace、secrets、compile、links、templates、authority、git policy、version、contract、status、mutation guard、行为测试；任一失败非零退出，不得 push。
+  2. outgoing 基准自动解析 upstream > origin/main > main；**0 个 outgoing 提交时 commit 检查 vacuously 通过**（dogfood 时实测发现空范围误 FAIL 并修复）。
+  3. 提供 `hooks/pre-push` 样板（sh，跨平台）作为便利层；可被 --no-verify 绕过，CI 仍是最终权威。
+  4. DEVELOPMENT 写入标准流程；common-pitfalls 新增第 27 条复盘"检查只在远端强制、本地无镜像"；COMMIT_MESSAGES 补 outgoing range 用法。
+- 背景/问题：commit 不合规导致 CI 失败的事故多次复发；根因是检查时机错配——规范只在 CI 强制，本地验证不覆盖待 push 提交。
+- 替代方案：仅靠文档提醒（已被复发证伪）；引入 pre-commit 框架（增加依赖，非必要）。
+- 批准证据：用户指示"cr-0009实施，正好验证之前的变更"。
+- 影响：本地全绿 == CI 全绿成为可依赖不变量；force-push 类修复事故应消失。
+- 回滚/变更条件：删除脚本/hook/文档小节即可。
+
 ## 人工批准记录
 
 | 批准对象 | 批准范围 | 批准人/来源 | 日期 | 证据 | 备注 |
@@ -190,3 +205,4 @@
 | CI 环境隔离修复 commit 与 SSH push | `tests/test_reference_scripts.py`、TEST_PLAN、PROJECT_STATUS 的修复提交、push `main` 并检查第二次 Actions 结果 | 用户 | 2026-11-29 | 用户在 CI 修复授权问题中选择“commit 并 push” | 仅当次授权；不包含额外修复、强推、PR/release 或仓库设置 |
 | CR-0005/CR-0006/CR-0007 实施 | governance contract、本仓库版本/安装源治理、PROJECT_STATUS 时间语义重构 | 用户 | 2026-12-03 | 用户回复“批准三个cr” | 仅批准实施范围；commit、push、tag/release、runtime 链接变更、许可证与安装器均需另行授权 |
 | CR-0008 开放问题处置 | 仓库名确认、copy/link 安装器、LGPL-2.1 only、runtime 安装决策框架修正 | 用户 | 2026-12-03 | 用户逐项决策并两次纠正语义框架、补充中文路径约束 | 含分别 commit、CI 全绿后 PR 进 main、去除 AI 署名的流程授权；merge 后切换本机 runtime 链接到稳定 main worktree |
+| CR-0009 本地 pre-push 门禁 | check_prepush.py + hook 样板 + 文档流程，根治 commit 不合规 CI 失败复发 | 用户 | 2026-12-03 | 用户指示"cr-0009实施，正好验证之前的变更" | 实施范围授权；commit/push/PR 按当次授权另行确认 |

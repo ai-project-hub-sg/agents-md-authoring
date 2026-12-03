@@ -20,3 +20,4 @@
 - `references/required-files.md` 建立运行时安装方式与来源的显式决策要求：copy/link 为语义平等的一等选择（copy=冻结快照+独立副本互不影响；link=即时生效+共享同源一改全改），治理要求是显式决策并理解语义，不强制特定来源（CR-0005/CR-0006 初建，CR-0008 修正框架）。
 - 新增 `install.ps1`/`install.sh` 安装器：copy 默认、link 显式、中文/Unicode 路径一等支持、非空目标拒绝覆盖、force 先备份、非递归摘除 junction/symlink、dry-run；配套行为测试 `tests/test_installer.py`（CR-0008）。
 - 新增 `LICENSE`：LGPL-2.1 only（CR-0008）。
+- 新增 `check_prepush.py` 本地 pre-push 门禁与 `hooks/pre-push` 样板：一键镜像 CI，根治 commit 不合规 push 后 CI 失败的复发事故（CR-0009）。

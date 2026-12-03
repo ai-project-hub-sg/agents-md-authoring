@@ -6,6 +6,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -670,6 +671,57 @@ class ExternalStatusTests(unittest.TestCase):
                 errors="replace",
             )
             self.assertNotIn("secret-token-for-test", proc.stdout)
+
+
+class CheckPrepushTest(unittest.TestCase):
+    """check_prepush.py 合成仓库测试：bad commit 触发门禁失败、空范围 vacuously 通过。"""
+
+    def make_repo(self) -> Path:
+        tmp = Path(tempfile.mkdtemp(prefix="prepush-test-"))
+        self.addCleanup(lambda: shutil.rmtree(tmp, ignore_errors=True))
+        subprocess.run(["git", "init", "-q", "-b", "main"], cwd=tmp, check=True)
+        subprocess.run(["git", "config", "user.name", "tester"], cwd=tmp, check=True)
+        subprocess.run(["git", "config", "user.email", "tester@example.com"], cwd=tmp, check=True)
+        return tmp
+
+    def run_gate(self, repo: Path) -> subprocess.CompletedProcess[str]:
+        env = script_env()
+        env["PYTHONIOENCODING"] = "utf-8"
+        return subprocess.run(
+            [sys.executable, str(SCRIPTS / "check_prepush.py"), "--repo", str(repo),
+             "--base", "HEAD", "--skip-tests"],
+            text=True, encoding="utf-8", errors="replace", env=env,
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        )
+
+    def test_bad_commit_message_fails_gate(self):
+        repo = self.make_repo()
+        (repo / "a.txt").write_text("x", encoding="utf-8")
+        subprocess.run(["git", "add", "."], cwd=repo, check=True)
+        subprocess.run(["git", "commit", "-q", "-m", "update stuff"], cwd=repo, check=True)
+        proc = self.run_gate(repo)
+        self.assertNotEqual(proc.returncode, 0, "无信息量提交必须触发门禁失败")
+        self.assertIn("commit messages", proc.stdout)
+
+    def test_empty_outgoing_range_passes_commit_check(self):
+        repo = self.make_repo()
+        (repo / "a.txt").write_text("x", encoding="utf-8")
+        subprocess.run(["git", "add", "."], cwd=repo, check=True)
+        subprocess.run(
+            ["git", "commit", "-q", "-m",
+             "feat(test): 合成提交" + chr(10) + chr(10) + "正文。" + chr(10) + chr(10) + "验证：合成环境构造。"],
+            cwd=repo, check=True)
+        # base 传 HEAD 自身 => range 为空，commit 检查应 vacuously 通过（不 FAIL）
+        proc = self.run_gate(repo)
+        self.assertNotIn("[FAIL] commit messages", proc.stdout)
+
+    def test_missing_repo_fails_fast(self):
+        proc = subprocess.run(
+            [sys.executable, str(SCRIPTS / "check_prepush.py"), "--repo", "/nonexistent-xyz"],
+            text=True, encoding="utf-8", errors="replace",
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        )
+        self.assertNotEqual(proc.returncode, 0)
 
 
 if __name__ == "__main__":

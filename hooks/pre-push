@@ -1,0 +1,17 @@
+#!/bin/sh
+# pre-push hook 样板：push 前运行本地门禁，镜像 CI。
+# 安装：cp hooks/pre-push .git/hooks/pre-push（Windows/Unix 通用，git 用自带 sh 执行 hook）
+# 注意：hook 可用 --no-verify 绕过，只是便利层；CI 仍是最终权威。
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+SCRIPT="$REPO_ROOT/skill/agents-md-authoring/scripts/check_prepush.py"
+
+if [ ! -f "$SCRIPT" ]; then
+    echo "pre-push: 未找到 check_prepush.py，跳过本地门禁（CI 仍会检查）" >&2
+    exit 0
+fi
+
+python "$SCRIPT" --repo "$REPO_ROOT" || {
+    echo "pre-push: 本地门禁失败，push 已中止。修复后重试，或确认风险后用 --no-verify（不推荐）。" >&2
+    exit 1
+}

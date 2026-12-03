@@ -24,6 +24,22 @@ python tests/test_reference_scripts.py
 python tests/test_installer.py
 ```
 
+### push 前门禁（CR-0009）
+
+**push 前必须运行**，一键镜像 CI 全部检查（含 outgoing 提交的 commit message、diff whitespace、secrets、mutation guard、version/contract/status、行为测试）：
+
+```
+python skill/agents-md-authoring/scripts/check_prepush.py --repo .
+```
+
+任一失败即不得 push——门禁的设计目标是让"本地全绿 == CI 全绿"成为可依赖不变量，
+避免"commit 不合规 push 后 CI 失败、被迫改写历史"的复发事故。可选便利层：
+`cp hooks/pre-push .git/hooks/pre-push` 后 git push 自动触发（可用 --no-verify 绕过，CI 仍是最终权威）。
+基准引用自动解析：upstream > origin/main > main；0 个 outgoing 提交时 commit 检查 vacuously 通过。
+
+```
+```
+
 检查单条或全部 commit message：
 
 ```bash
