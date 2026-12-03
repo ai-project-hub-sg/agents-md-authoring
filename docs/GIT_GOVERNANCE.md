@@ -88,3 +88,4 @@ git -c user.name=notebook -c user.email=ai-project-hub@outlook.com commit ...
 | 2026-11-28 | 增加显式身份确认与 SSH-first 远端传输政策 | 用户要求创建仓库必须显式指定 username/email，远端优先 SSH 并检查 SSH alias；PR/API 如获授权可用 token + HTTPS（D-0006/CR-0003） |
 | 2026-11-29 | 配置 SSH origin 并完成首次 push | 用户确认远端已创建，要求查询 alias、使用 SSH 连接并允许 push 验证 CI；仅当次授权 |
 | 2026-11-29 | 批准 GitHub-hosted CI checkout HTTP(S) 例外 | 用户选择“批准 CI-only 例外”；仅限 runner 内只读 fetch（D-0008/CR-0004） |
+| 2026-12-03 | 删除三个已合并滞留远端分支；明确不启用 auto-delete head branches，删除分支一律需当次明确授权 | 用户逐项授权（D-0015）；删除前逐一核验已 merged 进 main |

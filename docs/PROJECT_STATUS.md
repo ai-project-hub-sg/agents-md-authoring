@@ -12,11 +12,11 @@
 
 | 字段 | 当前值 | 证据/链接 | 更新时间 |
 |---|---|---|---|
-| 当前阶段 | CR-0005/CR-0006/CR-0007/CR-0008 实施完成，待分别 commit、CI、PR 进 main | [CR-0005](changes/CR-0005.md)、[CR-0006](changes/CR-0006.md)、[CR-0007](changes/CR-0007.md) | 2026-12-03 |
-| 当前目标 | 用户审核三项 CR 实施结果；随后决定是否授权本地 commit 及 AI 署名处理 | 本文件未决问题 | 2026-12-03 |
-| 最近明确批准 | 用户回复“批准三个cr”，批准 CR-0005/CR-0006/CR-0007 实施；commit、push、PR、merge、release、tag、仓库设置和本机 runtime 链接变更均无本轮授权 | 本轮用户指示；[DECISIONS](DECISIONS.md) | 2026-12-03 |
-| 本地验证状态 | 实施范围完整本地验证通过；结果见本文件验证快照（历史观察） | 本文件验证快照 | 2026-12-03 |
-| 下一审核门 | Review Packet 审核；commit 与 AI 署名需当次另行授权；CI 实际结果待 push 后以 GitHub Actions 为准 | 本文件 | 2026-12-03 |
+| 当前阶段 | CR-0011 已批准（D-0015）实施中：拆分小 PR 依次进 main；三个滞留远端分支已删、本机 hook 已装、issue #4 跟踪实施 | [CR-0011](changes/CR-0011.md)、[D-0015](DECISIONS.md) | 2026-12-03 |
+| 当前目标 | 按 CR-0011 拆分实施：PR-A 文档清算、PR-B 编码闭环、PR-C 生命周期检查、PR-D 协作通道；实施状态以 issue #4 为权威 | GitHub issue #4 | 2026-12-03 |
+| 最近明确批准 | 用户指示“可以执行cr-0011了”“执行吧，顺便测一测使用github平台来记录运行状态的实际运转情况”；含删除三个滞留远端分支、安装本机 hook 授权；明确不启用 auto-delete；不含 branch protection/merge queue | 本轮用户指示、D-0015 | 2026-12-03 |
+| 本地验证状态 | CR-0011 草案与状态登记本地验证通过；结果见本文件验证快照（历史观察） | 本文件验证快照 | 2026-12-03 |
+| 下一审核门 | CR-0011 实施完成后的整体验收审核；branch protection 等远端设置如需配置仍须单独授权 | 本文件 | 2026-12-03 |
 
 ## 外部可变事实索引
 
@@ -34,7 +34,7 @@
 
 | 时间 | 事故 | 处置 | 状态 |
 |---|---|---|---|
-| 2026-12-03 发现 | main 上 PR #1/#2 两个 merge commit 的 CI 为 failure：GitHub 机器生成 merge message 被自家 commit checker 判失败；merge 后未核对 post-merge CI，无 branch protection，事故无提示 | CR-0010：checker 豁免 merge commit、merge 后强制核对流程、branch protection 待配置；历史 SHA 上红色 check 不可变，不重写历史 | 修复实施中 |
+| 2026-12-03 发现 | main 上 PR #1/#2 两个 merge commit 的 CI 为 failure：GitHub 机器生成 merge message 被自家 commit checker 判失败；merge 后未核对 post-merge CI，无 branch protection，事故无提示 | CR-0010 已合并：checker 豁免 merge commit、merge 后强制核对流程；branch protection 未获授权不配置；post-merge 清场与状态一致性由 CR-0011 实施；三个滞留分支已删（D-0015）；历史 SHA 上红色 check 不可变，不重写历史 | 已缓解，清场随 CR-0011 实施收尾 |
 
 ## 未决问题
 
@@ -51,6 +51,7 @@
 | Q-0009 | 是否批准 CR-0006：补齐本仓库自身版本与运行时安装源治理基线 | 自我治理一致性和 contract/version 可信度 | 用户回复“批准三个cr”；许可证和自动安装器仍另行决策 | resolved |
 | Q-0010 | 是否批准 CR-0007：外部化 CI/远端实时状态并重构 PROJECT_STATUS 时间语义 | 解决状态文件永远滞后和自引用问题 | 用户回复“批准三个cr” | resolved |
 | Q-0011 | 本机 runtime 当前使用 live 开发链接（junction 指向开发工作区）；是否以及何时切换为稳定安装来源 | runtime 消费内容可确定、可回退 | 用户澄清 link 是一等方式、目标由用户选择；本项目级决策为链接到稳定 main worktree（D-0012），PR merge 后执行切换 | resolved |
+| Q-0012 | 是否批准 CR-0011：协作闭环与文档生命周期一致性 | 遗留语义失步、跨项目协作、post-merge 清场 | 用户批准实施（D-0015）；branch protection 未授权不配置 | resolved |
 
 ## 验证快照（历史观察）
 
@@ -111,6 +112,9 @@
 | 2026-12-03 | `check_version.py --repo-root .` 与 tag 模拟 | pass | `0.1.0-dev` 合法；`--tag v0.1.0` 正确拒绝 dev 作为 release tag 且报不一致 |
 | 2026-12-03 | `check_external_status.py --offline` 本仓库实测 | pass | SSH alias `github-ai` 经 ssh config 解析为 github.com，正确推导 Actions/Checks 入口链接；只读未写回任何内容 |
 | 2026-12-03 | CR-0005/0006/0007 实施后完整本地验证：compile、links、templates、secrets、authority、git policy、version、contract、status 时间语义、reference tests 30 项、commit messages、workflow YAML parse、`git diff --check` | pass | 验证在写入本行前执行，覆盖除本行外的当前工作树；CI 新增 version/contract/status 三步骤尚未经 GitHub Actions 真实运行，不得宣称 CI 通过 |
+| 2026-12-03 | CR-0011 草案与 PROJECT_STATUS 登记后 `python skill/agents-md-authoring/scripts/check_prepush.py --repo .` + `git diff --check` | pass | 验证在写入本行前执行，覆盖除本行外的当前工作树；0 个 outgoing 提交，未 commit/push；GitHub API 匿名查询 403，未核实实时 CI/branch protection/open PR |
+| 2026-12-03 | 用户评审反馈后 CR-0011 重写版完整本地验证：`check_prepush.py --repo .` + `git diff --check` | pass | 验证在写入本行前执行，覆盖除本行外的当前工作树；0 个 outgoing 提交，未 commit/push |
+| 2026-12-03 | PR-A 提交前 `check_prepush.py --repo .` | pass | 验证在写入本行前执行，覆盖除本行外的当前工作树；0 个 outgoing 提交（尚未 commit） |
 
 ## 裁剪/不适用项
 
@@ -118,7 +122,5 @@
 |---|---|---|---|
 | UI 粗图/高保真/Demo 三阶段 | 不适用 | 本项目无产品 UI | 若未来提供可视化模板预览/管理界面 |
 | 后端/数据库文档 | 不适用 | 无服务端与持久化 | 若未来增加服务化能力 |
-| 自动安装器 | 暂缓 | 需先确认目标 skill 目录规范；CR-0006 只建立稳定安装源政策，不默认实现安装器 | 用户确认安装目标和是否单独建 installer CR 后 |
-| 多分支并行门禁本仓库启用 | 暂不适用 | 当前本地单线初始开发，无并行 feature 分支 | 出现并行 feature/worktree 开发时 |
+| 多分支并行门禁本仓库启用 | 暂不适用 | 当前无活跃并行 feature/worktree 开发；已合并分支清场纳入 CR-0011 | 出现并行 feature/worktree 开发或跨项目并行 PR 时 |
 | `docs/agent-rules/` 本仓库启用 | 暂不适用 | 单领域 skill 项目，无多模块边界 | 出现多领域/多模块时 |
-| LICENSE | 待用户决策 | 是否公开及许可证偏好未知 | 用户确认公开发布和许可证选择后 |
