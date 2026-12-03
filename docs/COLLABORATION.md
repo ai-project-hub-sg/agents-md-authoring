@@ -64,9 +64,12 @@ issue 正文必须自包含、脱敏：
 - **自我 PR 不是独立 review**：它的价值是 diff 边界、CI 触发、checklist 和讨论记录；最终判断责任在人。
 - 跨项目引用决策编号时写 `<项目>:D-xxxx`（如 `gh-token-broker:D-0019`），避免与本仓库编号混淆；本仓库 `check_doc_lifecycle.py` 按此约定豁免。
 
-## merge 后清场
+## merge 后清场与进度追踪
 
-规则权威来源是 [GIT_GOVERNANCE](GIT_GOVERNANCE.md) 的 merge 后清场一节；每个 PR 的执行记录在 PR 模板的 checklist 里当场勾选。本文不重复规则内容。
+规则权威来源是 [GIT_GOVERNANCE](GIT_GOVERNANCE.md) 的 merge 后清场一节；每个 PR 的执行记录在 PR 模板的 checklist 里当场勾选。本文不重复规则内容，只强调协作视角的两个要点：
+
+1. **用链接关键字而不是手工镜像**：PR 正文写 `Refs: #N`（收尾 PR 写 `Closes #N`），GitHub 自动在 issue 页面显示关联 PR 和状态。不要在 issue 里手工维护 PR 进度 checkbox——手工同步必然滞后（实测教训：merge 很久后才补更新，会话中断即失真）。
+2. **当场写记录**：merge 的完成态 = main CI 绿 + 清场记录当场写完。先写记录再开下一件工作，不批量补记。
 
 ## 中长期方向
 
