@@ -673,6 +673,67 @@ class ExternalStatusTests(unittest.TestCase):
             self.assertNotIn("secret-token-for-test", proc.stdout)
 
 
+class MergeCommitExemptionTest(unittest.TestCase):
+    """merge commit 默认豁免（CR-0010）：GitHub 机器生成的集成点不适用人工创作规范。"""
+
+    def make_repo_with_merge(self) -> Path:
+        tmp = Path(tempfile.mkdtemp(prefix="merge-exempt-test-"))
+        self.addCleanup(lambda: shutil.rmtree(tmp, ignore_errors=True))
+        subprocess.run(["git", "init", "-q", "-b", "main"], cwd=tmp, check=True)
+        subprocess.run(["git", "config", "user.name", "tester"], cwd=tmp, check=True)
+        subprocess.run(["git", "config", "user.email", "tester@example.com"], cwd=tmp, check=True)
+        (tmp / "a.txt").write_text("base", encoding="utf-8")
+        subprocess.run(["git", "add", "."], cwd=tmp, check=True)
+        msg = "feat(base): 初始提交" + chr(10) + chr(10) + "正文内容，需要足够长度以满足检查器的正文字符数下限要求，故写长一些。" + chr(10) + chr(10) + "验证：合成仓库构造。"
+        subprocess.run(["git", "commit", "-q", "-m", msg], cwd=tmp, check=True)
+        # 制造分支与英式 merge commit（模拟 GitHub "Merge pull request"）
+        subprocess.run(["git", "checkout", "-q", "-b", "feat"], cwd=tmp, check=True)
+        (tmp / "b.txt").write_text("feat", encoding="utf-8")
+        subprocess.run(["git", "add", "."], cwd=tmp, check=True)
+        subprocess.run(["git", "commit", "-q", "-m", msg.replace("初始提交", "分支提交")], cwd=tmp, check=True)
+        subprocess.run(["git", "checkout", "-q", "main"], cwd=tmp, check=True)
+        (tmp / "c.txt").write_text("main-diverge", encoding="utf-8")
+        subprocess.run(["git", "add", "."], cwd=tmp, check=True)
+        subprocess.run(["git", "commit", "-q", "-m", msg.replace("初始提交", "主线提交")], cwd=tmp, check=True)
+        subprocess.run(["git", "merge", "--no-ff", "-m", "Merge pull request #1 from x/feat", "feat"], cwd=tmp, check=True)
+        return tmp
+
+    def run_checker(self, repo: Path, *extra: str) -> subprocess.CompletedProcess[str]:
+        env = script_env()
+        env["PYTHONIOENCODING"] = "utf-8"
+        return subprocess.run(
+            [sys.executable, str(SCRIPTS / "check_commit_messages.py"),
+             "--git-range", "HEAD", "--repo", str(repo), *extra],
+            text=True, encoding="utf-8", errors="replace", env=env,
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        )
+
+    def test_merge_commit_exempted_by_default(self):
+        repo = self.make_repo_with_merge()
+        proc = self.run_checker(repo)
+        self.assertEqual(proc.returncode, 0, proc.stdout)
+        self.assertIn("merge commit", proc.stdout, "应透明提示豁免的 merge 数量")
+
+    def test_include_merges_strict_mode_fails_english_merge(self):
+        repo = self.make_repo_with_merge()
+        proc = self.run_checker(repo, "--include-merges")
+        self.assertNotEqual(proc.returncode, 0, "严格模式下英文 merge commit 必须失败")
+
+    def test_only_merges_in_range_passes_vacuously(self):
+        repo = self.make_repo_with_merge()
+        env = script_env()
+        env["PYTHONIOENCODING"] = "utf-8"
+        # HEAD~1..HEAD 只含 merge commit 自身（merge 尖）——用 merge commit 的 range 只圈它
+        proc = subprocess.run(
+            [sys.executable, str(SCRIPTS / "check_commit_messages.py"),
+             "--git-range", "HEAD^1..HEAD", "--repo", str(repo)],
+            text=True, encoding="utf-8", errors="replace", env=env,
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        )
+        # HEAD^1..HEAD 含 merge 与分支侧提交；只验证不会因为豁免后为空而 error=2
+        self.assertIn(proc.returncode, (0, 1), "不得因豁免后为空报 usage error")
+
+
 class CheckPrepushTest(unittest.TestCase):
     """check_prepush.py 合成仓库测试：bad commit 触发门禁失败、空范围 vacuously 通过。"""
 

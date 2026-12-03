@@ -96,6 +96,14 @@ python skill/agents-md-authoring/scripts/check_commit_messages.py --git-range HE
 
 改变本机 runtime 链接目标不属于普通文档修改，需在当次任务中单独确认。本机当前安装事实属于外部可变状态，不写入仓库文档充当实时事实；需要时现场检查链接目标。
 
+
+### PR merge 流程（CR-0010 补强）
+
+1. merge 前核对 PR 头部 commit 的 checks 全绿（必要不充分）。
+2. merge 后**必须现场核对 main post-merge CI**：merge commit 是 merge 时机器生成的新 commit，它的 CI 只能在 merge 后运行；merge API 返回成功 ≠ 结束，main CI 绿才算结束。
+3. API merge 时建议提供中文 `commit_title`/`commit_message` 作为双保险；checker 默认豁免机器生成的 merge commit，但人工重写合并说明仍是更好实践。
+4. main 无 branch protection 时 merge 无强制门槛——不得以"API 返回成功"推断 CI 状态。
+
 ## 版本与 contract
 
 - 项目版本政策见 [VERSIONING](VERSIONING.md)；当前开发目标版本见根 `VERSION`；用户可见变化记 `CHANGELOG.md`。

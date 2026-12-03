@@ -186,6 +186,21 @@
 - 影响：本地全绿 == CI 全绿成为可依赖不变量；force-push 类修复事故应消失。
 - 回滚/变更条件：删除脚本/hook/文档小节即可。
 
+### D-0014：merge commit 豁免与 merge 后强制核对（CR-0010）
+
+- 日期：2026-12-03
+- 状态：approved
+- 决定：
+  1. `check_commit_messages.py` 在 git-range 模式默认豁免 merge commit（`--no-merges`），透明提示跳过数量，`--include-merges` 保留严格模式；豁免后 range 无人工提交时 vacuously 通过。
+  2. merge 流程补强：merge 后必须现场核对 main post-merge CI，"merge API 成功 ≠ 结束"；建议 API merge 提供中文 commit_title 双保险。
+  3. 为 main 配置 branch protection required status check——远端设置变更，按用户当次授权单独执行。
+  4. main 上既有两个红色 check 属历史不可变事实，按 incident 记录，不重写历史。
+- 背景/问题：merge commit 全英文机器文本被自家 checker 判失败，main CI 红而无感知；无 branch protection 使 merge 无门槛；merge 后核对缺失。
+- 替代方案：squash merge（破坏分别 commit 结构，违背 D-0012）；checker 放过英文（削弱人工规范）。
+- 批准证据：用户指出事故并指示"开一个分支，修复大问题"。
+- 影响：机器生成集成点不再触发误 FAIL；merge 闭环以 main CI 绿为准。
+- 回滚/变更条件：revert checker 改动即可。
+
 ## 人工批准记录
 
 | 批准对象 | 批准范围 | 批准人/来源 | 日期 | 证据 | 备注 |
@@ -206,3 +221,4 @@
 | CR-0005/CR-0006/CR-0007 实施 | governance contract、本仓库版本/安装源治理、PROJECT_STATUS 时间语义重构 | 用户 | 2026-12-03 | 用户回复“批准三个cr” | 仅批准实施范围；commit、push、tag/release、runtime 链接变更、许可证与安装器均需另行授权 |
 | CR-0008 开放问题处置 | 仓库名确认、copy/link 安装器、LGPL-2.1 only、runtime 安装决策框架修正 | 用户 | 2026-12-03 | 用户逐项决策并两次纠正语义框架、补充中文路径约束 | 含分别 commit、CI 全绿后 PR 进 main、去除 AI 署名的流程授权；merge 后切换本机 runtime 链接到稳定 main worktree |
 | CR-0009 本地 pre-push 门禁 | check_prepush.py + hook 样板 + 文档流程，根治 commit 不合规 CI 失败复发 | 用户 | 2026-12-03 | 用户指示"cr-0009实施，正好验证之前的变更" | 实施范围授权；commit/push/PR 按当次授权另行确认 |
+| CR-0010 merge commit CI 治理事故修复 | checker 豁免 merge commit、merge 后强制核对流程、branch protection | 用户 | 2026-12-03 | 用户指出事故并指示"开一个分支，修复大问题" | 实施范围授权；branch protection 远端设置单独确认 |
