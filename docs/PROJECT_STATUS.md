@@ -12,8 +12,8 @@
 
 | 字段 | 当前值 | 证据/链接 | 更新时间 |
 |---|---|---|---|
-| 当前阶段 | CR-0011 已批准（D-0015）实施中：拆分小 PR 依次进 main；三个滞留远端分支已删、本机 hook 已装、issue #4 跟踪实施 | [CR-0011](changes/CR-0011.md)、[D-0015](DECISIONS.md) | 2026-12-03 |
-| 当前目标 | 按 CR-0011 拆分实施：PR-A 文档清算、PR-B 编码闭环、PR-C 生命周期检查、PR-D 协作通道；实施状态以 issue #4 为权威 | GitHub issue #4 | 2026-12-03 |
+| 当前阶段 | CR-0011 实施完成：PR #5/#6/#7/#8 全部合并且 main post-merge CI 绿；issue #4 收尾中 | [CR-0011](changes/CR-0011.md)、[D-0015](DECISIONS.md) | 2026-12-03 |
+| 当前目标 | CR-0011 收尾验收：本 PR 进 main 后关闭 issue #4；四个实施分支的删除需用户当次明确授权 | GitHub issue #4 | 2026-12-03 |
 | 最近明确批准 | 用户指示“可以执行cr-0011了”“执行吧，顺便测一测使用github平台来记录运行状态的实际运转情况”；含删除三个滞留远端分支、安装本机 hook 授权；明确不启用 auto-delete；不含 branch protection/merge queue | 本轮用户指示、D-0015 | 2026-12-03 |
 | 本地验证状态 | CR-0011 草案与状态登记本地验证通过；结果见本文件验证快照（历史观察） | 本文件验证快照 | 2026-12-03 |
 | 下一审核门 | CR-0011 实施完成后的整体验收审核；branch protection 等远端设置如需配置仍须单独授权 | 本文件 | 2026-12-03 |
@@ -34,7 +34,7 @@
 
 | 时间 | 事故 | 处置 | 状态 |
 |---|---|---|---|
-| 2026-12-03 发现 | main 上 PR #1/#2 两个 merge commit 的 CI 为 failure：GitHub 机器生成 merge message 被自家 commit checker 判失败；merge 后未核对 post-merge CI，无 branch protection，事故无提示 | CR-0010 已合并：checker 豁免 merge commit、merge 后强制核对流程；branch protection 未获授权不配置；post-merge 清场与状态一致性由 CR-0011 实施；三个滞留分支已删（D-0015）；历史 SHA 上红色 check 不可变，不重写历史 | 已缓解，清场随 CR-0011 实施收尾 |
+| 2026-12-03 发现 | main 上 PR #1/#2 两个 merge commit 的 CI 为 failure：GitHub 机器生成 merge message 被自家 commit checker 判失败；merge 后未核对 post-merge CI，无 branch protection，事故无提示 | CR-0010 已合并：checker 豁免 merge commit、merge 后强制核对流程；post-merge 清场规则与协作通道已落地（PR #8）；实施中发现 main 实际已配置 strict required check（PR #6 merge 曾被 behind 拒绝，平台强制生效实证）；三个滞留分支已删（D-0015）；历史 SHA 上红色 check 不可变，不重写历史 | 已清场（CR-0011 实施完成） |
 
 ## 未决问题
 
@@ -115,6 +115,7 @@
 | 2026-12-03 | CR-0011 草案与 PROJECT_STATUS 登记后 `python skill/agents-md-authoring/scripts/check_prepush.py --repo .` + `git diff --check` | pass | 验证在写入本行前执行，覆盖除本行外的当前工作树；0 个 outgoing 提交，未 commit/push；GitHub API 匿名查询 403，未核实实时 CI/branch protection/open PR |
 | 2026-12-03 | 用户评审反馈后 CR-0011 重写版完整本地验证：`check_prepush.py --repo .` + `git diff --check` | pass | 验证在写入本行前执行，覆盖除本行外的当前工作树；0 个 outgoing 提交，未 commit/push |
 | 2026-12-03 | PR-A 提交前 `check_prepush.py --repo .` | pass | 验证在写入本行前执行，覆盖除本行外的当前工作树；0 个 outgoing 提交（尚未 commit） |
+| 2026-12-03 | CR-0011 收尾 PR 提交前 `check_prepush.py --repo .`（含 doc lifecycle 检查） | pass | 验证在写入本行前执行；实施期间四次 push 均由本机 pre-push hook 自动触发并全绿，平台实测：issue #4 跟踪执行状态、branch protection strict check 拒绝 behind merge、PR 模板随 PR-D 合并生效 |
 
 ## 裁剪/不适用项
 
