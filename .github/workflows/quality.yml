@@ -53,6 +53,10 @@ jobs:
         shell: bash
         run: python skill/agents-md-authoring/scripts/check_project_status.py --file docs/PROJECT_STATUS.md --require-sections
 
+      - name: Check doc lifecycle consistency
+        shell: bash
+        run: python skill/agents-md-authoring/scripts/check_doc_lifecycle.py --root .
+
       - name: Scan secrets
         shell: bash
         run: python skill/agents-md-authoring/scripts/check_secrets.py .

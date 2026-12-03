@@ -98,6 +98,8 @@ def main() -> int:
     if (SKILL_DIR / "governance-contract.json").exists():
         check("governance contract", [py, str(scripts / "validate_governance_contract.py")])
     check("project status 时间语义", [py, str(scripts / "check_project_status.py")])
+    if (repo / "docs" / "DECISIONS.md").exists():
+        check("doc lifecycle", [py, str(scripts / "check_doc_lifecycle.py"), "--root", str(repo)])
     if base:
         check("agents mutation guard",
               [py, str(scripts / "check_agents_mutation.py"), "--repo-root", str(repo), "--base-ref", base])
