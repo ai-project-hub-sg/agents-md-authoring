@@ -77,6 +77,23 @@
       ]
     },
     {
+      "id": "governance-coverage-artifact",
+      "description": "governance coverage artifact schema/example 与 contract evaluator 跨语言 test vectors",
+      "authority": "skill/agents-md-authoring/references/governance-coverage.schema.json",
+      "forbiddenElsewhere": [],
+      "allowedIn": [
+        "skill/agents-md-authoring/references/governance-coverage.schema.json",
+        "skill/agents-md-authoring/references/governance-coverage.example.json",
+        "skill/agents-md-authoring/references/governance-contract-test-vectors.json",
+        "skill/agents-md-authoring/references/governance-contract.md",
+        "docs/ARCHITECTURE.md",
+        "docs/INFORMATION_AUTHORITY.md",
+        "docs/DEVELOPMENT.md",
+        "docs/TEST_PLAN.md",
+        "README.md"
+      ]
+    },
+    {
       "id": "collaboration-policy",
       "description": "跨项目反馈、自我 issue/PR 协作边界与身份模型",
       "authority": "docs/COLLABORATION.md",

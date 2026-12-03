@@ -39,6 +39,8 @@
 | T-019 | governance contract 校验 | `python tests/test_reference_scripts.py` 合成 skill root：合法契约、重复 id、未知谓词、缺失资产、非法版本、双向漂移；另验证真实 contract | 合法通过；各类违规失败并指明原因；真实 contract 始终有效 |
 | T-020 | PROJECT_STATUS 时间语义 | `python tests/test_reference_scripts.py` 合成状态文件：干净快照、快照内 SHA/CI 断言、验证快照区历史 SHA、缺三层结构 | 干净与历史观察通过；当前快照写入外部实时值失败；`--require-sections` 缺结构失败 |
 | T-021 | external status 现场查询 | `python tests/test_reference_scripts.py` 合成 git 仓库：slug 解析、离线模式、本地路径 remote 往返、mock GitHub API、token 不打印 | slug 解析正确含 SSH alias resolver；离线只输出本地事实；remote SHA 与本地一致性能识别；API 403/成功均如实报告；token 从不出现在输出 |
+| T-022 | governance contract evaluator 与 test vectors | `python tests/test_reference_scripts.py` 执行 `references/governance-contract-test-vectors.json`：raw-bytes hash、`any/all/not` 嵌套、三态传播、unknown、unsupported MAJOR、未注册 predicate、MINOR 新 item 枚举；另测 CLI JSON 与 `--strict` | 所有向量得到期望结果；CLI 输出机器可读 JSON；事实 unknown 时 `evaluation.status=blocked`，strict 非零 |
+| T-023 | governance coverage artifact | `python tests/test_reference_scripts.py` 校验 `references/governance-coverage.example.json` 正例，以及缺 item、额外 item、重复 item、waived 无证据、unknown 但 complete、hash 不一致、not applicable 缺理由/滥用 waived 负例 | example 通过；各类不一致失败并指明原因 |
 
 ## 验收边界
 

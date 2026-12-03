@@ -37,8 +37,9 @@ agents-md-authoring/
 
 - `SKILL.md` 是行为入口，必须短到可执行；细节在 references。
 - `governance-contract.json` 是 companion/consumer 的机器枚举接口；人类解释权威仍是 `references/required-files.md`，两者由 `validate_governance_contract.py` 双向防漂移。
+- contract consumer-ready 协议由三层组成：`references/governance-contract.md` 定义语义，`scripts/evaluate_governance_contract.py` + `references/governance-contract-test-vectors.json` 提供可执行求值参考，`references/governance-coverage.schema.json` / `governance-coverage.example.json` + `scripts/validate_governance_coverage.py` 定义并验证推荐 coverage artifact。
 - `assets/` 是问题清单式模板，不是可直接发布的成品。
-- `scripts/` 只提供通用高价值检查，项目复制后必须按实际路径和豁免规则项目化。
+- `scripts/` 只提供通用高价值检查和 contract 协议参考实现，项目复制后必须按实际路径和豁免规则项目化。
 - `docs/` 维护本仓库自身治理； skill 内容与仓库治理分离。
 - 项目版本（根 `VERSION`）与 contract version（`governance-contract.json` 内 `contract_version`）相互独立：前者描述产物演进，后者描述机器接口兼容性。
 

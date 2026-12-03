@@ -1,0 +1,260 @@
+{
+  "artifact_type": "agents-md-authoring.governance-coverage",
+  "schema_version": "1.0.0",
+  "generated_at": "2026-12-03T00:00:00Z",
+  "companion": {
+    "name": "agents-md-authoring",
+    "status": "available",
+    "contract_version": "1.2.0",
+    "contract_sha256": "84cf5442ef0633abc8311299acc922a78647e1f863ab150062587ce791651352"
+  },
+  "predicates": {
+    "long_lived_project": {
+      "value": "true",
+      "source": "user_answer",
+      "evidence": "示例用户明确回答：项目预期长期维护"
+    },
+    "uses_git": {
+      "value": "true",
+      "source": "repo_evidence",
+      "evidence": "示例仓库存在 .git/ 与 Git remote"
+    },
+    "public_or_distributed": {
+      "value": "true",
+      "source": "user_answer",
+      "evidence": "示例用户明确回答：项目公开并供第三方复用"
+    },
+    "installed_runtime_asset": {
+      "value": "true",
+      "source": "repo_evidence",
+      "evidence": "示例项目提供安装到 agent runtime 的 skill"
+    },
+    "library_cli_or_skill": {
+      "value": "true",
+      "source": "repo_evidence",
+      "evidence": "示例项目是 skill，被其他项目作为 companion 消费"
+    },
+    "has_ui": {
+      "value": "false",
+      "source": "repo_evidence",
+      "evidence": "示例项目无产品 UI 入口、页面或前端资产"
+    },
+    "uses_ci_or_release": {
+      "value": "true",
+      "source": "repo_evidence",
+      "evidence": "示例仓库存在 .github/workflows/quality.yml"
+    },
+    "multi_branch_parallel": {
+      "value": "false",
+      "source": "user_answer",
+      "evidence": "示例用户明确回答：当前不并行维护多条 feature 分支"
+    },
+    "multi_domain": {
+      "value": "false",
+      "source": "repo_evidence",
+      "evidence": "示例项目为单领域 skill，无多模块边界"
+    },
+    "uses_agents_constraints": {
+      "value": "true",
+      "source": "repo_evidence",
+      "evidence": "示例 AGENTS.md 含 CONSTRAINTS 约束区"
+    },
+    "security_sensitive": {
+      "value": "true",
+      "source": "repo_evidence",
+      "evidence": "示例项目包含 Git 凭据/token 使用边界"
+    },
+    "has_deployment": {
+      "value": "false",
+      "source": "repo_evidence",
+      "evidence": "示例项目无服务端或部署环境"
+    },
+    "multi_doc": {
+      "value": "true",
+      "source": "repo_evidence",
+      "evidence": "示例项目 docs/ 含多份长期维护文档"
+    }
+  },
+  "items": [
+    {
+      "id": "core.docs-skeleton",
+      "applicability": "applicable",
+      "status": "covered",
+      "evidence": [
+        {
+          "type": "target_path",
+          "value": "AGENTS.md"
+        },
+        {
+          "type": "target_path",
+          "value": "docs/PROJECT_STATUS.md"
+        },
+        {
+          "type": "target_path",
+          "value": "docs/DECISIONS.md"
+        }
+      ]
+    },
+    {
+      "id": "git.commit-governance",
+      "applicability": "applicable",
+      "status": "covered",
+      "evidence": [
+        {
+          "type": "target_path",
+          "value": "docs/GIT_GOVERNANCE.md"
+        },
+        {
+          "type": "decision",
+          "value": "D-0006：本地仓库显式身份与 SSH-first 远端传输"
+        }
+      ]
+    },
+    {
+      "id": "info.single-authority",
+      "applicability": "applicable",
+      "status": "covered",
+      "evidence": [
+        {
+          "type": "target_path",
+          "value": "docs/INFORMATION_AUTHORITY.md"
+        },
+        {
+          "type": "target_path",
+          "value": "docs/authority-registry.json"
+        }
+      ]
+    },
+    {
+      "id": "agents.constraint-mutation-guard",
+      "applicability": "applicable",
+      "status": "waived",
+      "waiver": {
+        "approved_by": "示例用户",
+        "evidence": "示例批准证据：用户在示例会话中明确批准暂缓启用 mutation guard；实际项目必须写真实批准证据",
+        "revisit_when": "示例项目开始多人协作或约束区频繁变化时重新启用"
+      },
+      "notes": "waived 是 applicable 后的显式批准暂缓，不是 not applicable。"
+    },
+    {
+      "id": "agents.domain-rules",
+      "applicability": "not_applicable",
+      "status": "not_applicable",
+      "not_applicable_reason": "multi_domain=false：示例项目是单领域 skill，无多模块边界"
+    },
+    {
+      "id": "ci.quality-policy",
+      "applicability": "applicable",
+      "status": "covered",
+      "evidence": [
+        {
+          "type": "target_path",
+          "value": "docs/CI_CD.md"
+        },
+        {
+          "type": "target_path",
+          "value": ".github/workflows/quality.yml"
+        }
+      ]
+    },
+    {
+      "id": "release.versioning",
+      "applicability": "applicable",
+      "status": "covered",
+      "evidence": [
+        {
+          "type": "target_path",
+          "value": "VERSION"
+        },
+        {
+          "type": "target_path",
+          "value": "docs/VERSIONING.md"
+        },
+        {
+          "type": "target_path",
+          "value": "CHANGELOG.md"
+        }
+      ]
+    },
+    {
+      "id": "runtime.install-source",
+      "applicability": "applicable",
+      "status": "covered",
+      "evidence": [
+        {
+          "type": "decision",
+          "value": "示例决策：copy/link 语义已由用户显式选择"
+        },
+        {
+          "type": "target_path",
+          "value": "docs/DEVELOPMENT.md"
+        }
+      ]
+    },
+    {
+      "id": "branch.parallel-governance",
+      "applicability": "not_applicable",
+      "status": "not_applicable",
+      "not_applicable_reason": "multi_branch_parallel=false：示例项目当前不并行维护多条 feature 分支"
+    },
+    {
+      "id": "license.distribution",
+      "applicability": "applicable",
+      "status": "covered",
+      "evidence": [
+        {
+          "type": "target_path",
+          "value": "LICENSE"
+        },
+        {
+          "type": "decision",
+          "value": "示例决策：许可证选择已获用户批准"
+        }
+      ]
+    },
+    {
+      "id": "security.secrets-hygiene",
+      "applicability": "applicable",
+      "status": "covered",
+      "evidence": [
+        {
+          "type": "target_path",
+          "value": "SECURITY.md"
+        },
+        {
+          "type": "target_path",
+          "value": ".gitignore"
+        }
+      ]
+    },
+    {
+      "id": "ui.review-materials",
+      "applicability": "not_applicable",
+      "status": "not_applicable",
+      "not_applicable_reason": "has_ui=false：示例项目无产品 UI"
+    },
+    {
+      "id": "deploy.deployment",
+      "applicability": "not_applicable",
+      "status": "not_applicable",
+      "not_applicable_reason": "has_deployment=false：示例项目无服务端或部署环境"
+    }
+  ],
+  "completion": {
+    "status": "complete",
+    "blocking_reasons": []
+  },
+  "project_specific_extensions": [
+    {
+      "id": "project.example.custom-rule",
+      "status": "covered",
+      "evidence": [
+        {
+          "type": "target_path",
+          "value": "docs/PROJECT_SPECIFIC_RULE.md"
+        }
+      ],
+      "notes": "项目特有扩展示例；不得替代或修改 contract item。"
+    }
+  ]
+}
