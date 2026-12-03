@@ -231,3 +231,16 @@ GitHub 分支保护、secrets、token、远端仓库是否存在等状态不在 
 - 为了“追平”状态，让 CI 自动 commit 状态文件回仓库，引入递归触发、`[skip ci]` 导致 required checks pending、额外写权限和审计噪音。
 
 处理：三层分离。仓库/人工控制状态（阶段、批准、审核门）可以写当前值；CI 结果、远端 SHA、分支保护、open PR、runtime 安装状态等外部可变事实只写权威来源和查询方式，需要时现场查询（`git ls-remote`、CI 系统、平台 API）；验证结果以带时间戳的历史观察记录，明确它不代表当前 HEAD。成熟项目（GitHub Checks、Kubernetes Testgrid、Chromium LUCI）都把实时状态留在产生它的系统里；README badge 只是动态入口，不是审计证据。参考检查：`scripts/check_project_status.py`（防止当前快照写入实时表述）、`scripts/check_external_status.py`（只读现场查询）。
+
+## 27. 检查只在远端强制、本地无镜像：commit 不合规 push 后 CI 失败
+
+真实案例：本仓库 CR-0005~0008 流水线中，两个 commit 缺规范要求的 `验证：` 行，本地验证"全部通过"，
+push 后 CI 的 commit message 检查失败，只能 amend + force-push 修复——改写历史本身又需要额外授权，事故成本被放大。
+同类事故在同治理体系项目中多次复发。
+
+根因是**检查时机错配**：规范只在 CI（push 后）机器强制；本地验证覆盖"既有提交"而非"本次待 push 的 outgoing 提交"，
+写 commit 的动作之前没有任何一环会失败。规范写在文档里不等于被执行。
+
+正确做法：push 前运行镜像 CI 的本地门禁（`check_prepush.py`），把 outgoing range 的 commit 检查、
+diff whitespace、secrets、mutation guard 等一并本地化；让"本地全绿 == CI 全绿"成为不变量。
+hook 只是便利层，CI 仍是最终权威；本地门禁与 CI 步骤须防漂移。

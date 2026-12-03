@@ -59,6 +59,7 @@
 | 2026-11-27 | `python skill/agents-md-authoring/scripts/check_doc_authority.py --root . --registry docs/authority-registry.json` | pass | registry 当前排除 skill 教学示例 |
 | 2026-11-27 | commit checker 中文合格样例 / 英文样例 / 空正文样例 / AI 署名样例 | pass | 合格样例通过；英文、空正文、署名样例按预期失败 |
 | 2026-12-03 | `python tests/test_installer.py` | 13 tests OK（2 个 bash link 用例因 Windows 无 symlink 权限按平台能力探测跳过；junction 安全/中文路径/copy 独立/link 同步均通过） | 提交前工作树；Linux CI 将完整运行 bash link 用例 |
+| 2026-12-03 | `python check_prepush.py --repo .` dogfood（main 已同步、runtime 已切稳定 worktree 后） | 首次运行发现空 outgoing range 误 FAIL 并修复；修复后门禁全绿 | 验证在写入本行前执行 |
 | 2026-11-27 | `python tests/test_reference_scripts.py` | pass | branch ownership 合成仓库、main PR gate 纯函数、version checker 样例共 3 项通过 |
 | 2026-11-27 | CR-0001 后完整验证：compile、links、templates、secrets、authority | pass | 未验证真实 GitHub open PR API；纯函数与参数解析已测 |
 | 2026-11-27 | `python tests/test_reference_scripts.py`（6 项） | pass | 新增 mutation guard：信息区放行、约束区无证据失败/有证据通过、无标记保守失败、guard 自改失败 |

@@ -47,3 +47,7 @@ fix(commit): 阻止空正文提交进入检查通过状态
 ```bash
 git log --format=%B -n 1 | python skill/agents-md-authoring/scripts/check_commit_messages.py --stdin
 ```
+
+## push 前检查 outgoing 提交
+
+CI 用 `--git-range <base>..HEAD` 检查增量提交；本地应对等使用，而不是只检查既有历史。标准做法：push 前运行 `python skill/agents-md-authoring/scripts/check_prepush.py --repo .`（自动解析 upstream/origin/main 基准，镜像 CI 全部检查）。0 个 outgoing 提交时 commit 检查 vacuously 通过。详见 [DEVELOPMENT](DEVELOPMENT.md) 的 push 前门禁一节。
