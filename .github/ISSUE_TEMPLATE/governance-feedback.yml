@@ -1,0 +1,61 @@
+name: 治理反馈 / 跨项目问题报告
+description: 从任何项目（包括本仓库自身）反馈治理、模板、检查器或协作流程问题
+title: "[反馈] "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        直接开 issue 是默认做法——不需要先写别的文件。本模板只是帮你把话说清楚：
+        让不看原始会话的人也能看懂发生了什么、建议改什么。
+        **不要**粘贴原始整段对话、私密路径、token 或任何秘密材料。
+  - type: input
+    id: source-project
+    attributes:
+      label: 来源项目
+      description: 问题是在哪个项目里发现的？本仓库自身的问题就写 agents-md-authoring
+      placeholder: 例如 gh-token-broker
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 发生了什么
+      description: 具体场景：当时在做什么、agent/工具做了什么、为什么觉得不对。要自包含，不能写"去看某个会话"
+      placeholder: 例如：一个目标是 main 的 PR 还没合并，agent 已经开始改 feature 分支……
+    validations:
+      required: true
+  - type: textarea
+    id: suggested-rule
+    attributes:
+      label: 建议的规则或修改
+      description: 你认为应该变成什么样？不确定可以写"不确定，想讨论"
+      placeholder: 例如：任何其他 base 为 main 的 open PR 应阻塞新的 feature 工作……
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 证据（可选）
+      description: 会话链接、日志摘录等辅助证据。正文不能依赖链接才能看懂；链接可能过期或含隐私
+    validations:
+      required: false
+  - type: dropdown
+    id: change-type
+    attributes:
+      label: 你估计这属于哪类改动
+      options:
+        - 不确定，先讨论
+        - 小修（typo/明显 bug，可能直接 PR）
+        - 治理/contract/模板变化（需要 CR 流程）
+        - 检查器核心语义变化（需要 CR 流程）
+    validations:
+      required: true
+  - type: input
+    id: urgency
+    attributes:
+      label: 紧急度（可选）
+      description: 是否阻塞你当前工作？
+      placeholder: 例如：不阻塞 / 阻塞中 / 一周内需要
+    validations:
+      required: false
