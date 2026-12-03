@@ -220,3 +220,14 @@ GitHub 分支保护、secrets、token、远端仓库是否存在等状态不在 
 - 把 CI checkout 的 token + HTTPS 当作天然例外，没有意识到 `actions/checkout` 也是 Git fetch。
 
 处理：初始化仓库时在首次提交前明确询问具体 `user.name`/`user.email`；设置 remote 前检查 OpenSSH config 中的 `Host` alias，Git clone/fetch/pull/push 默认 SSH-first；没有可用 SSH 时暂停询问，HTTP(S) Git remote 只能是显式记录的例外。PR/API/release 等非 Git transport 操作在操作本身已获授权时可以继续使用 token + HTTPS，但 token 不得写入 remote URL。CI 使用 `actions/checkout` 时也必须显式记录 CI-only HTTP(S) 例外或改用 SSH/deploy key。细节见 `git-identity-and-remote-transport.md`。
+
+## 26. 把外部实时状态写成仓库内静态文本
+
+症状：
+
+- `PROJECT_STATUS` 写“CI 当前已通过”“远端 main 当前为某 SHA”“分支保护已启用”。
+- CI 跑完才知道结果，写回状态文件又多一个提交；状态文件永远落后至少一个版本。
+- 一个提交试图记录该提交自身的 CI 结果——结构上不可能，于是永远 inaccurate。
+- 为了“追平”状态，让 CI 自动 commit 状态文件回仓库，引入递归触发、`[skip ci]` 导致 required checks pending、额外写权限和审计噪音。
+
+处理：三层分离。仓库/人工控制状态（阶段、批准、审核门）可以写当前值；CI 结果、远端 SHA、分支保护、open PR、runtime 安装状态等外部可变事实只写权威来源和查询方式，需要时现场查询（`git ls-remote`、CI 系统、平台 API）；验证结果以带时间戳的历史观察记录，明确它不代表当前 HEAD。成熟项目（GitHub Checks、Kubernetes Testgrid、Chromium LUCI）都把实时状态留在产生它的系统里；README badge 只是动态入口，不是审计证据。参考检查：`scripts/check_project_status.py`（防止当前快照写入实时表述）、`scripts/check_external_status.py`（只读现场查询）。

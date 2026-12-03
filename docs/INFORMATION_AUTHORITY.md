@@ -20,6 +20,10 @@
 | 仓库结构 | `docs/ARCHITECTURE.md` | README 简短说明 |
 | 验证命令和环境 | `docs/DEVELOPMENT.md` | PROJECT_STATUS 只记录执行结果 |
 | CI 触发、质量检查、checkout 例外与 CI/CD 边界 | `docs/CI_CD.md` | workflow 只放可执行配置；PROJECT_STATUS 不长期复制 CI 结果 |
+| 版本号、tag、release 流程 | `docs/VERSIONING.md` + 根 `VERSION` + `CHANGELOG.md` | 其他文档引用；当前验证快照写 PROJECT_STATUS |
+| 机器可读治理契约（companion 接口） | `skill/agents-md-authoring/governance-contract.json` + `references/governance-contract.md` | 人类解释以 required-files.md 为准；双向防漂移由校验脚本强制 |
+| skill 安装来源政策 | `docs/DEVELOPMENT.md` | runtime 实际链接状态是外部事实，需要时现场检查 |
+| 外部可变事实（CI 结果、远端 SHA、分支保护、open PR、runtime 状态） | 仓库外部系统（GitHub Actions/Checks、`git ls-remote`、平台 API、本机现场检查） | 仓库内只写查询入口、政策和带时间戳的历史观察；禁止写“当前值” |
 
 ## 维护规则
 

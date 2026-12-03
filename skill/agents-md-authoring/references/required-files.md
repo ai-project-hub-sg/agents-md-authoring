@@ -13,10 +13,10 @@
 | `docs/DEVELOPMENT.md` | 环境、启动、格式化、lint、测试、构建命令 | 命令靠猜；验证口径不一致 |
 | `docs/TEST_PLAN.md` | 测试策略、关键场景、证据要求 | 只有“跑过测试”而无风险覆盖说明 |
 | `docs/PROJECT_DISCOVERY.md` | 调研事实、证据、待确认项、模板适用性 | 项目事实无法追溯，初始化决策像凭空出现 |
-| `docs/PROJECT_STATUS.md` | 当前阶段、验证快照、批准状态、未决事项 | 易变状态污染 AGENTS 或彻底丢失 |
+| `docs/PROJECT_STATUS.md` | 当前阶段、验证快照（历史观察）、批准状态、未决事项、外部可变事实索引 | 易变状态污染 AGENTS 或彻底丢失；外部实时状态被写成过期静态文本 |
 | `docs/DECISIONS.md` | 决策、批准证据、替代方案、回滚约束 | “谁批准的、批准了什么”无法回答 |
 
-小项目可合并部分内容，但不能没有归属。例如很小的 skill 项目也可保留轻量 `PROJECT_STATUS.md` 和 `DECISIONS.md`。
+小项目可合并部分内容，但不能没有归属。例如很小的 skill 项目也可保留轻量 `docs/PROJECT_STATUS.md` 和 `docs/DECISIONS.md`。
 
 ## B. Git 协作必备（只要会提交/推送就需要）
 
@@ -54,11 +54,28 @@
 | 文件 | 作用 |
 |---|---|
 | `docs/CI_CD.md` | CI 触发、必需检查、PR/push 分工、远端保护要求 |
+| `VERSION` | 当前开发目标版本号（SemVer），release 时与 tag 一致 |
 | `docs/VERSIONING.md` | VERSION、tag、release、pre-release 策略 |
+| `CHANGELOG.md` | 已批准的用户可见变化记录 |
 | `docs/DEPLOYMENT.md` | 部署环境、迁移、回滚、运行参数 |
 | `scripts/check_version.py` | 版本/tag/changelog 一致性机器检查 |
 
-注意：政策文件存在不代表远端 CI/分支保护已经配置；必须用 STATUS/DECISIONS 区分。
+注意：政策文件存在不代表远端 CI/分支保护已经配置；必须用 STATUS/DECISIONS 区分。CI 运行结果、远端 SHA 等外部可变事实的权威是 CI 系统/平台本身，仓库内只保留查询入口和带时间戳的历史观察，不写“当前值”。
+
+### 运行时安装来源
+
+适用于产物会被安装到 agent runtime/技能库等运行环境并被实时消费的项目（`installed_runtime_asset`）：
+
+| 事项 | 要求 |
+|---|---|
+| 显式安装决策 | 安装方式（copy/link）与来源必须是显式记录的决策，写入 `docs/DECISIONS.md` 或等效决策记录；不允许"不知道怎么就装上了"的隐式状态 |
+| copy 语义 | 冻结快照+独立副本：runtime 消费快照，更新需重新安装；多份安装互不影响，每个项目/runtime 可有自己的版本，独立演进、独立回退。适合多项目需要独立 skill 版本的场景 |
+| link 语义 | 即时生效+共享同源：runtime 实时消费源目录当前状态（含未提交中间状态）；多处安装指向同一源，一处修改全部同步生效（一改全改）。适合多个 runtime 需要 skill 同步修改、活跃开发需要即时反馈的场景 |
+| 语义匹配 | 两种方式无优劣之分，但必须与项目的维护现实匹配并被决策者理解：活跃开发且改动须即时生效的场景适合 link；要求 runtime 内容可确定、可回退的场景适合 copy 或指向稳定来源的 link |
+
+缺失后的典型问题：没人知道 runtime 实际消费的是哪一份内容；本想冻结却意外 live，或本想即时生效却困惑于"改了为什么不生效"；排查 skill 行为异常时无法确定审计对象；多机器间安装状态完全不可考。
+
+注意：安装器/工具只负责按用户指定执行 copy 或 link；**链接源指向哪里是用户的决策，工具不应把"必须指向某类来源"编码进去**——那是责任耦合。项目可以为自己的 runtime 选择更严格的来源政策（例如链接到稳定 main worktree），但那是项目级决策，不是工具的普遍规则。
 
 ### AGENTS 约束治理与分层
 

@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import os
 import subprocess
 import sys
@@ -374,6 +375,301 @@ class AgentsMutationGuardTests(unittest.TestCase):
             self.commit_all(root, "chore: tweak guard")
             result = self.run_guard(root)
             self.assertEqual(result.returncode, 1, result.stdout)
+
+
+class GovernanceContractValidatorTests(unittest.TestCase):
+    """validate_governance_contract.py 合成测试：合法契约、重复 id、未知谓词、缺失资产、版本非法、双向漂移。"""
+
+    def make_skill_root(self, root: Path, contract: dict, required_files: str) -> None:
+        import json
+
+        (root / "references").mkdir(parents=True)
+        (root / "scripts").mkdir(parents=True)
+        (root / "references" / "required-files.md").write_text(required_files, encoding="utf-8")
+        (root / "governance-contract.json").write_text(json.dumps(contract, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    def base_contract(self) -> dict:
+        return {
+            "contract_version": "1.0.0",
+            "skill": "test-skill",
+            "predicates": {
+                "uses_git": {"type": "boolean", "unknown": "blocks_completion", "question": "项目是否使用 git？"},
+            },
+            "items": [
+                {
+                    "id": "git.commit-governance",
+                    "title": "Git 治理",
+                    "requirement": "conditional",
+                    "applies_when": {"all": ["uses_git"]},
+                    "docs_section": "B. Git 协作必备",
+                    "required_evidence": [{"type": "target_path", "value": "docs/GIT_GOVERNANCE.md"}],
+                    "provided_assets": {"references": [], "templates": [], "scripts": ["scripts/check_git_policy.py"]},
+                }
+            ],
+        }
+
+    def base_required_files(self) -> str:
+        return (
+            "# 必备文件\n\n"
+            "## B. Git 协作必备\n\n"
+            "| 文件 | 作用 |\n"
+            "|---|---|\n"
+            "| `docs/GIT_GOVERNANCE.md` | git 治理 |\n"
+        )
+
+    def run_validator(self, root: Path) -> subprocess.CompletedProcess[str]:
+        return run_script("validate_governance_contract.py", "--skill-root", str(root))
+
+    def test_valid_contract_passes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_skill_root(root, self.base_contract(), self.base_required_files())
+            (root / "scripts" / "check_git_policy.py").write_text("# stub\n", encoding="utf-8")
+            result = self.run_validator(root)
+            self.assertEqual(result.returncode, 0, result.stdout)
+
+    def test_duplicate_item_id_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            contract = self.base_contract()
+            contract["items"].append(dict(contract["items"][0]))
+            self.make_skill_root(root, contract, self.base_required_files())
+            (root / "scripts" / "check_git_policy.py").write_text("# stub\n", encoding="utf-8")
+            result = self.run_validator(root)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("重复", result.stdout)
+
+    def test_unknown_predicate_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            contract = self.base_contract()
+            contract["items"][0]["applies_when"] = {"any": ["uses_git", "nonexistent_predicate"]}
+            self.make_skill_root(root, contract, self.base_required_files())
+            (root / "scripts" / "check_git_policy.py").write_text("# stub\n", encoding="utf-8")
+            result = self.run_validator(root)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("nonexistent_predicate", result.stdout)
+
+    def test_missing_asset_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_skill_root(root, self.base_contract(), self.base_required_files())
+            # 故意不创建 scripts/check_git_policy.py
+            result = self.run_validator(root)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("check_git_policy.py", result.stdout)
+
+    def test_invalid_contract_version_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            contract = self.base_contract()
+            contract["contract_version"] = "1.0"
+            self.make_skill_root(root, contract, self.base_required_files())
+            (root / "scripts" / "check_git_policy.py").write_text("# stub\n", encoding="utf-8")
+            result = self.run_validator(root)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("SemVer", result.stdout)
+
+    def test_forward_and_reverse_drift(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            # 正向：contract target_path 未出现在 required-files.md
+            contract = self.base_contract()
+            contract["items"][0]["required_evidence"].append({"type": "target_path", "value": "docs/COMMIT_MESSAGES.md"})
+            self.make_skill_root(root, contract, self.base_required_files())
+            (root / "scripts" / "check_git_policy.py").write_text("# stub\n", encoding="utf-8")
+            forward = self.run_validator(root)
+            self.assertEqual(forward.returncode, 1)
+            self.assertIn("正向漂移", forward.stdout)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            # 反向：required-files.md 中的路径未被 contract 覆盖
+            required = self.base_required_files() + "| `docs/BRANCHING.md` | 分支治理 |\n"
+            self.make_skill_root(root, self.base_contract(), required)
+            (root / "scripts" / "check_git_policy.py").write_text("# stub\n", encoding="utf-8")
+            reverse = self.run_validator(root)
+            self.assertEqual(reverse.returncode, 1)
+            self.assertIn("反向漂移", reverse.stdout)
+            self.assertIn("docs/BRANCHING.md", reverse.stdout)
+
+    def test_real_contract_is_valid(self) -> None:
+        skill_root = SCRIPTS.parent
+        result = run_script("validate_governance_contract.py", "--skill-root", str(skill_root))
+        self.assertEqual(result.returncode, 0, result.stdout)
+
+
+class ProjectStatusCheckTests(unittest.TestCase):
+    """check_project_status.py 合成测试：干净快照通过，SHA/CI 当前值/缺结构失败。"""
+
+    CLEAN = (
+        "# 状态\n\n"
+        "## 当前快照（仓库/人工控制状态）\n\n"
+        "| 字段 | 当前值 | 证据 | 更新时间 |\n"
+        "|---|---|---|---|\n"
+        "| 当前阶段 | 实施中 | CR-0001 | 2026-12-03 |\n"
+        "| 下一审核门 | 用户审核 | 本文件 | 2026-12-03 |\n\n"
+        "## 外部可变事实索引\n\n"
+        "| 外部事实 | 权威来源 | 何时必须核对 | 仓库内允许记录 |\n"
+        "|---|---|---|---|\n"
+        "| CI 运行结果 | GitHub Actions | push 后 | 查询入口 |\n\n"
+        "## 验证快照（历史观察）\n\n"
+        "| 时间 | 命令 | 结果 | 限制 |\n"
+        "|---|---|---|---|\n"
+        "| 2026-12-03 | `python x.py` | pass | 提交前工作树 |\n"
+    )
+
+    def write_and_run(self, root: Path, text: str, *extra: str) -> subprocess.CompletedProcess[str]:
+        target = root / "PROJECT_STATUS.md"
+        target.write_text(text, encoding="utf-8")
+        return run_script("check_project_status.py", "--file", str(target), *extra)
+
+    def test_clean_status_passes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            result = self.write_and_run(Path(tmp), self.CLEAN, "--require-sections")
+            self.assertEqual(result.returncode, 0, result.stdout)
+
+    def test_sha_in_snapshot_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            bad = self.CLEAN.replace(
+                "| 当前阶段 | 实施中 | CR-0001 | 2026-12-03 |",
+                "| CI/远端状态 | 远端为 2f09deecc7eac9fdbb86f18612a4bfc0e0691936 | 观察 | 2026-12-03 |",
+            )
+            result = self.write_and_run(Path(tmp), bad)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("SHA", result.stdout)
+
+    def test_ci_claim_in_snapshot_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            bad = self.CLEAN.replace(
+                "| 当前阶段 | 实施中 | CR-0001 | 2026-12-03 |",
+                "| CI 状态 | CI 已通过 | 观察 | 2026-12-03 |",
+            )
+            result = self.write_and_run(Path(tmp), bad)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("CI", result.stdout)
+
+    def test_history_sha_in_validation_section_allowed(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            text = self.CLEAN.replace(
+                "| 2026-12-03 | `python x.py` | pass | 提交前工作树 |",
+                "| 2026-12-03 | `git push` | pass | 当时远端 main 为 2f09deecc7eac9fdbb86f18612a4bfc0e0691936 |",
+            )
+            result = self.write_and_run(Path(tmp), text, "--require-sections")
+            self.assertEqual(result.returncode, 0, result.stdout)
+
+    def test_missing_sections_fail_with_require_sections(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            minimal = "# 状态\n\n## 当前快照\n\n| 字段 | 当前值 |\n|---|---|\n| 阶段 | x |\n"
+            result = self.write_and_run(Path(tmp), minimal, "--require-sections")
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("外部可变事实索引", result.stdout)
+
+
+class ExternalStatusTests(unittest.TestCase):
+    """check_external_status.py 合成测试：slug 解析、离线模式、本地路径 remote、mock API。"""
+
+    def git(self, root: Path, *args: str) -> None:
+        subprocess.run(["git", *args], cwd=root, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+    def commit_all(self, root: Path, message: str) -> None:
+        self.git(root, "add", ".")
+        subprocess.run(
+            ["git", "-c", "user.name=test", "-c", "user.email=test@example.com", "commit", "-m", message],
+            cwd=root, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        )
+
+    def test_parse_github_slug(self) -> None:
+        module = load_module("check_external_status")
+        self.assertEqual(module.parse_github_slug("git@github.com:owner/repo.git"), "owner/repo")
+        self.assertEqual(module.parse_github_slug("https://github.com/owner/repo.git"), "owner/repo")
+        self.assertIsNone(module.parse_github_slug("git@gitlab.com:owner/repo.git"))
+        # SSH alias 默认无法证明指向 GitHub；提供 resolver 后可解析
+        self.assertIsNone(module.parse_github_slug("git@github-ai:owner/repo.git"))
+        resolved = module.parse_github_slug("git@github-ai:owner/repo.git", host_resolver=lambda host: "github.com")
+        self.assertEqual(resolved, "owner/repo")
+
+    def test_offline_mode_local_facts(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "repo"
+            root.mkdir()
+            self.git(root, "init", "-b", "main")
+            (root / "a.txt").write_text("x\n", encoding="utf-8")
+            self.commit_all(root, "init")
+            result = run_script("check_external_status.py", "--repo-root", str(root), "--offline")
+            self.assertEqual(result.returncode, 0, result.stdout)
+            self.assertIn("local HEAD:", result.stdout)
+            self.assertIn("--offline", result.stdout)
+
+    def test_local_path_remote_roundtrip(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            remote = base / "remote.git"
+            subprocess.run(["git", "init", "--bare", str(remote)], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            root = base / "repo"
+            root.mkdir()
+            self.git(root, "init", "-b", "main")
+            (root / "a.txt").write_text("x\n", encoding="utf-8")
+            self.commit_all(root, "init")
+            self.git(root, "remote", "add", "origin", str(remote))
+            self.git(root, "push", "-u", "origin", "main")
+            result = run_script("check_external_status.py", "--repo-root", str(root), "--branch", "main")
+            self.assertEqual(result.returncode, 0, result.stdout)
+            self.assertIn("remote origin/main:", result.stdout)
+            self.assertIn("一致", result.stdout)
+
+    def test_actions_api_mocked(self) -> None:
+        module = load_module("check_external_status")
+        payload = json.dumps(
+            {"workflow_runs": [{"id": 123, "status": "completed", "conclusion": "success", "event": "push", "created_at": "2026-12-03T00:00:00Z"}]}
+        ).encode("utf-8")
+
+        class FakeResponse:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def read(self):
+                return payload
+
+        with mock.patch.object(module.urllib.request, "urlopen", return_value=FakeResponse()):
+            status, detail = module.query_latest_actions_run("owner/repo", "main", token=None)
+            self.assertEqual(status, "ok")
+            self.assertIn("123", detail)
+
+        import urllib.error
+
+        with mock.patch.object(
+            module.urllib.request,
+            "urlopen",
+            side_effect=urllib.error.HTTPError("url", 403, "Forbidden", None, None),
+        ):
+            status, detail = module.query_latest_actions_run("owner/repo", "main", token=None)
+            self.assertEqual(status, "unavailable")
+            self.assertIn("403", detail)
+
+    def test_token_never_printed(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "repo"
+            root.mkdir()
+            self.git(root, "init", "-b", "main")
+            (root / "a.txt").write_text("x\n", encoding="utf-8")
+            self.commit_all(root, "init")
+            env = script_env()
+            env["GITHUB_TOKEN"] = "secret-token-for-test"
+            env["PYTHONIOENCODING"] = "utf-8"
+            proc = subprocess.run(
+                [sys.executable, str(SCRIPTS / "check_external_status.py"), "--repo-root", str(root), "--offline", "--check-actions"],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                env=env,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+            )
+            self.assertNotIn("secret-token-for-test", proc.stdout)
 
 
 if __name__ == "__main__":

@@ -2,11 +2,20 @@
 
 本文件是本仓库 CI 触发、质量检查和 CI/CD 边界的权威说明。实际可执行配置见 `.github/workflows/quality.yml`；GitHub Actions 的真实运行结果以 GitHub Actions 页面/API 为准，不写回仓库形成自指循环。
 
+## 外部状态权威原则
+
+CI 运行结果、远端 SHA、分支保护配置的权威在仓库之外的系统中：
+
+- 仓库内只保存政策、查询入口和带时间戳的历史观察；不把 CI/远端“当前值”写进 `PROJECT_STATUS` 或本文。
+- 需要核对时现场查询：GitHub Actions 页面、commit/PR 的 Checks、`git ls-remote`、平台 API；也可使用 `python skill/agents-md-authoring/scripts/check_external_status.py` 只读查询。
+- 不让 CI 自动 commit/push 状态文件回仓库，不使用 `[skip ci]`/paths-ignore 绕过检查：这会引入递归、required check 阻塞和审计噪音。
+- README 的 Actions badge（如存在）只是动态引用的便捷入口，不是 commit 级审计证据。
+
 ## 范围
 
 - 当前只有 CI quality checks；没有 CD、部署、release 或发布流水线。
 - CI 用于证明“这次 push/PR 触发的检查真实通过或失败”；不用于证明分支保护、required checks 或仓库设置已经配置。
-- 分支保护、required checks、secrets、deploy key 和仓库设置的当前状态仍见 [GIT_GOVERNANCE](GIT_GOVERNANCE.md)。
+- 分支保护、required checks、secrets、deploy key 和仓库设置的核对方式见 [GIT_GOVERNANCE](GIT_GOVERNANCE.md)；其实时状态以平台为准。
 
 ## quality workflow
 
@@ -31,6 +40,9 @@
 8. diff 范围内 commit messages。
 9. diff whitespace。
 10. 可解析 diff base 时的 AGENTS mutation guard。
+11. `VERSION` SemVer 与 tag 一致性（tag 上下文）。
+12. governance contract 结构与 required-files 双向防漂移。
+13. PROJECT_STATUS 时间语义（当前快照不得写入外部实时状态）。
 
 ## CI checkout HTTP(S) 例外
 

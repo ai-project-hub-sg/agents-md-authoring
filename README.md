@@ -1,6 +1,10 @@
 # agents-md-authoring
 
+[![quality](https://github.com/ai-project-hub-sg/agents-md-authoring/actions/workflows/quality.yml/badge.svg)](https://github.com/ai-project-hub-sg/agents-md-authoring/actions)
+
 `agents-md-authoring` 是一个 agent skill，用来指导新项目或既有项目编写、重构和长期维护根目录 `AGENTS.md`。
+
+> badge 只是动态引用的便捷入口；CI 的权威证据是 commit/PR 的 Checks 和 GitHub Actions run 本身。
 
 它解决的问题不是“写一份看起来更完整的 AGENTS.md”，而是让 `AGENTS.md` 成为稳定、可续接、可验证的项目操作入口：
 
@@ -43,17 +47,27 @@ skill/agents-md-authoring/SKILL.md
 
 模板在 `skill/agents-md-authoring/assets/`，通用检查脚本在 `skill/agents-md-authoring/scripts/`；其中包括 commit、文档权威、git remote transport/SSH alias、分支 ownership/freshness 与 open-main-PR gate 等参考实现。
 
+## 作为治理依赖（companion contract）
+
+其他 skill 可以把本 skill 作为治理层依赖：读取 `skill/agents-md-authoring/governance-contract.json` 并逐项枚举治理项，而不是硬编码第二份治理清单。契约语义、谓词三态求值、unknown fail-closed 与版本兼容规则见 `skill/agents-md-authoring/references/governance-contract.md`。
+
 ## 本仓库的自我约束
 
 本仓库自身也按该技能的原则维护：
 
 - 根 `AGENTS.md` 只放稳定约束与文档地图。
-- 当前状态和未决事项在 `docs/PROJECT_STATUS.md`。
+- 当前状态和未决事项在 `docs/PROJECT_STATUS.md`；CI/远端等外部可变状态不写“当前值”，需要时现场查询。
 - 决策与批准证据在 `docs/DECISIONS.md`。
 - commit message 规范在 `docs/COMMIT_MESSAGES.md`。
 - Git 署名、作者身份和远端传输政策在 `docs/GIT_GOVERNANCE.md`。
 - CI 触发、质量检查和 checkout 例外在 `docs/CI_CD.md`。
+- 版本政策在 `docs/VERSIONING.md`，当前开发目标版本在根 `VERSION`，用户可见变化在 `CHANGELOG.md`。
+- skill 安装来源政策在 `docs/DEVELOPMENT.md`：runtime 默认应消费稳定来源，live 开发链接只是显式记录的例外。
+
+## 安装
+
+仓库根目录提供 `install.ps1`（Windows，copy/junction）与 `install.sh`（Unix/macOS，copy/symlink）。默认 copy 安装冻结快照；link 需显式指定，改动即时生效。中文路径受支持。用法见 `docs/DEVELOPMENT.md`。
 
 ## 许可证
 
-暂未选择正式发布许可证；当前作为本地源代码仓库维护。
+LGPL-2.1 only，见 [LICENSE](LICENSE)。要点：原样复制须保留版权与许可声明；修改后的衍生版本须以 LGPL-2.1 发布；"only"表示不自动升级到更新版本。复制本仓库脚本/模板进其他项目时，请保留文件头来源与许可说明。

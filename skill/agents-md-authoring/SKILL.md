@@ -27,7 +27,8 @@ description: 当需要为新项目编写、为既有项目审计/重构/维护�
 按任务需要读取本 skill 目录下资料，不要凭记忆套模板：
 
 - `references/principles.md`：核心原则与事实分类方法。
-- `references/required-files.md`：必备/条件必备文件清单。
+- `references/required-files.md`：必备/条件必备文件清单（人类解释权威）。
+- `references/governance-contract.md` + `governance-contract.json`：机器可读治理契约（机器枚举权威）与消费规则。
 - `references/common-pitfalls.md`：从多个项目复盘出的共性问题。
 - `references/commit-messages.md`：中文 commit message 规范。
 - `references/git-identity-and-remote-transport.md`：本地仓库显式身份、SSH-first 远端传输、SSH alias 检查和 HTTPS API/PR 边界。
@@ -89,7 +90,7 @@ description: 当需要为新项目编写、为既有项目审计/重构/维护�
 | 操作细节 | 环境、命令、开发流程 | `docs/DEVELOPMENT.md` |
 | 政策 | commit、CI/CD、分支、版本、gitignore、秘密边界 | 对应专门文档 |
 | 可执行配置 | workflow、`.gitignore`、registry、脚本 | 对应实际文件 |
-| 运行结果 | 本地验证快照、CI 结果、远端状态 | PROJECT_STATUS；不要把 CI 成功写回仓库 |
+| 运行结果 | 本地验证快照、CI 结果、远端状态 | 本地验证快照写 PROJECT_STATUS 并标注为历史观察；CI/远端等外部可变事实的权威在仓库外，只写查询入口，需要时现场查询，不把当前值写回仓库 |
 
 如果发现同一事实有多份副本，指定一个权威来源，其余改成链接或删除。
 
@@ -156,10 +157,23 @@ description: 当需要为新项目编写、为既有项目审计/重构/维护�
 - open-main-PR gate：存在其他 base 为 main 的 open PR 时阻止 feature 继续推进。
 - AGENTS 约束区 mutation guard：约束区变更必须附 DECISIONS 中的 D-xxxx 用户批准证据。
 - version/tag 一致性检查。
+- PROJECT_STATUS 时间语义检查：当前快照不得写入 CI/远端等外部实时状态（`scripts/check_project_status.py`）；需要外部事实时用 `scripts/check_external_status.py` 现场只读查询。
+- 使用本 skill 作为 companion 时，运行 `scripts/validate_governance_contract.py` 确认 contract 与 required-files 未漂移。
 
 复制 `scripts/` 中的通用脚本时必须项目化：路径、分支名、文档名、豁免规则都要按实际调整；不要保留不适用的硬编码。
 
-### 8. 交付审核包
+### 8. companion/consumer 的 machine-readable contract
+
+当其他 skill 把本 skill 作为治理依赖（companion）消费时，不得硬编码第二份治理清单；必须读取本 skill 根目录的 `governance-contract.json` 并逐项枚举：
+
+- contract 拥有机器枚举事实：治理项 ID、必备级别、适用条件、证据类型、资产清单。
+- `references/required-files.md` 拥有人类可理解的解释与裁剪原则。两者冲突时标记冲突并走变更控制，不得自行选择。
+- 谓词三态求值、unknown fail-closed、版本兼容规则和 companion 来源记录方式见 `references/governance-contract.md`。
+- contract version 与本 skill 项目版本号（根 `VERSION`）相互独立：前者描述机器接口兼容性，后者描述产物演进。
+
+本 skill 自用场景（直接为某个项目编写/审计 AGENTS）可以不解析 JSON，但治理项判断必须与 contract/required-files 一致；`scripts/validate_governance_contract.py` 负责双向防漂移。
+
+### 9. 交付审核包
 
 结束时输出一页以内 Review Packet：
 
