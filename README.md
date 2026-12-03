@@ -49,7 +49,7 @@ skill/agents-md-authoring/SKILL.md
 
 ## 作为治理依赖（companion contract）
 
-其他 skill 可以把本 skill 作为治理层依赖：读取 `skill/agents-md-authoring/governance-contract.json` 并逐项枚举治理项，而不是硬编码第二份治理清单。契约语义、谓词三态求值、unknown fail-closed 与版本兼容规则见 `skill/agents-md-authoring/references/governance-contract.md`。
+其他 skill 可以把本 skill 作为治理层依赖：读取 `skill/agents-md-authoring/governance-contract.json` 并逐项枚举治理项，而不是硬编码第二份治理清单。契约语义、谓词三态求值、unknown fail-closed、canonical hash、companion 定位与版本兼容规则见 `skill/agents-md-authoring/references/governance-contract.md`。仓库同时提供零依赖参考求值器 `scripts/evaluate_governance_contract.py`、跨语言 test vectors，以及推荐的 machine-readable coverage artifact schema/example/validator，帮助 consumer 用一致方式实现协议。
 
 ## 本仓库的自我约束
 

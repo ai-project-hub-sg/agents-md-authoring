@@ -219,6 +219,24 @@
 - 影响：建立自我协作通道与 post-merge 清场闭环；commit checker 增加编码损坏检测；新增 check_doc_lifecycle.py；issue/PR 模板落地。
 - 回滚/变更条件：删除新增模板/脚本/文档小节即可；已删除分支不可恢复但内容均在 main 中。
 
+### D-0016：CR-0012 governance contract consumer-ready 协议硬化
+
+- 日期：2026-12-03
+- 状态：approved
+- 决定：
+  1. 批准 CR-0012 实施：补齐 canonical hash 定义、reference evaluator/test vectors、coverage artifact schema/example/validator 与 companion 定位最低协议。
+  2. canonical hash 定义为 `governance-contract.json` 原始字节的 SHA-256；consumer 必须按二进制读取。空白、key 顺序、换行和编码都属于 artifact identity；hash 用于 provenance/漂移检测，不用于 JSON 语义等价判断。
+  3. reference evaluator 只实现协议原语（hash、版本兼容、`any/all/not` 三态求值、fail-closed 与逐项枚举），不扫描目标仓库、不生成目标项目治理文档；后者仍属 consumer。
+  4. coverage JSON artifact 在 contract v1.x 中作为推荐而非强制格式；它必须能表达逐项 item 覆盖、证据、unknown、waived 批准证据和 project-specific extension 边界。未来若强制该格式，属于 MAJOR 变更。
+  5. companion 定位不规定宿主目录布局；缺失、多命中、不可解析、unsupported MAJOR、无法解释的 version/hash 漂移均 fail closed，多命中不得静默选择，禁止 stale fallback，目标项目文档不记录本机绝对路径。
+  6. `contract_version` 从 `1.1.0` 升至 `1.2.0`；根 `VERSION` 不随本 CR 改变。
+  7. 本仓库不实现 `ai-project-discovery` 或其他项目的 consumer；consumer 修改由各项目自行实施。
+- 背景/问题：issue #12 指出 contract consumer-ready 缺口；当前协议让 consumer 各自实现 hash、三态求值和覆盖输出，新增治理项自动覆盖的目标会在实际执行中失效。本地 `ai-project-discovery` 仍存在 hardcoded 粗粒度覆盖矩阵，证明风险已发生。
+- 替代方案：JSON canonical serialization（跨语言实现成本高，且原始字节已能满足 provenance）；只补文档（无法防止实现分裂）；立即强制 coverage JSON（应属 MAJOR，不宜在 v1.x 中途强加）；规定宿主技能目录（不可移植）。
+- 批准证据：用户阅读 issue #12 分析和推荐方案后回复“同意，按推荐执行”。
+- 影响：contract v1.2.0 提供可执行协议参考与机器可验证 coverage artifact；consumer 可用语言无关 test vectors 验证实现一致性。push、PR、merge、issue 评论/关闭和 release/tag 仍需当次明确授权。
+- 回滚/变更条件：删除新增 evaluator、vectors、coverage artifact 与定位语义文档，恢复 contract version 即可；若未来强制 coverage JSON 或改变 hash 语义，需新的 CR/MAJOR 决策。
+
 ## 人工批准记录
 
 | 批准对象 | 批准范围 | 批准人/来源 | 日期 | 证据 | 备注 |
@@ -241,3 +259,4 @@
 | CR-0009 本地 pre-push 门禁 | check_prepush.py + hook 样板 + 文档流程，根治 commit 不合规 CI 失败复发 | 用户 | 2026-12-03 | 用户指示"cr-0009实施，正好验证之前的变更" | 实施范围授权；commit/push/PR 按当次授权另行确认 |
 | CR-0010 merge commit CI 治理事故修复 | checker 豁免 merge commit、merge 后强制核对流程、branch protection | 用户 | 2026-12-03 | 用户指出事故并指示"开一个分支，修复大问题" | 实施范围授权；branch protection 远端设置单独确认 |
 | CR-0011 协作闭环实施 | 文档一致性清算、编码闭环、文档生命周期检查、协作通道模板；含删除三个已合并滞留远端分支与安装本机 pre-push hook 授权 | 用户 | 2026-12-03 | 用户指示"可以执行cr-0011了"、"执行吧，顺便测一测使用github平台来记录运行状态的实际运转情况" | 用户明确不启用 auto-delete head branches；不含 branch protection、merge queue、runtime 变更 |
+| CR-0012 contract consumer-ready 协议硬化 | canonical hash、reference evaluator/test vectors、coverage artifact、companion 定位语义；contract 1.2.0 | 用户 | 2026-12-03 | 用户阅读 issue #12 分析后回复“同意，按推荐执行” | 仅批准本地实施；push、PR、merge、issue 操作、release/tag、远端设置均需另行授权 |

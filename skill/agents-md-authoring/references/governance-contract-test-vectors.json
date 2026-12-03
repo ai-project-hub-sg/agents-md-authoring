@@ -1,0 +1,663 @@
+{
+  "vector_version": "1.0.0",
+  "purpose": "agents-md-authoring governance contract 跨语言协议测试向量；consumer 可用任意语言实现并按本文件核对。",
+  "hash_vectors": [
+    {
+      "id": "raw-bytes-utf8-lf",
+      "input_utf8": "{\"a\":1}\n",
+      "expected_sha256": "e346432021b04179518d9614f3560ccd71354a4ee101ddcb893d6959a9d6301c"
+    },
+    {
+      "id": "formatting-is-significant",
+      "input_utf8": "{\n  \"a\": 1\n}\n",
+      "expected_sha256": "5e36b6560513586ced65eca0e8b025fe88edbcab82ba2cb67a5fcb2d7b202383",
+      "must_differ_from": "raw-bytes-utf8-lf"
+    },
+    {
+      "id": "line-ending-is-significant",
+      "input_utf8": "{\"a\":1}\r\n",
+      "expected_sha256": "34ca028eb53bbc3ba8f2391662e32c658b6aeb2fb3b47c583cb845c70e01f47e",
+      "must_differ_from": "raw-bytes-utf8-lf"
+    }
+  ],
+  "tri_state_vectors": [
+    {
+      "id": "leaf-true",
+      "expression": "uses_git",
+      "facts": {
+        "uses_git": true
+      },
+      "expected": "true"
+    },
+    {
+      "id": "leaf-false",
+      "expression": "uses_git",
+      "facts": {
+        "uses_git": false
+      },
+      "expected": "false"
+    },
+    {
+      "id": "leaf-missing-is-unknown",
+      "expression": "uses_git",
+      "facts": {},
+      "expected": "unknown"
+    },
+    {
+      "id": "leaf-explicit-unknown",
+      "expression": "uses_git",
+      "facts": {
+        "uses_git": "unknown"
+      },
+      "expected": "unknown"
+    },
+    {
+      "id": "not-true",
+      "expression": {
+        "not": "uses_git"
+      },
+      "facts": {
+        "uses_git": true
+      },
+      "expected": "false"
+    },
+    {
+      "id": "not-false",
+      "expression": {
+        "not": "uses_git"
+      },
+      "facts": {
+        "uses_git": false
+      },
+      "expected": "true"
+    },
+    {
+      "id": "not-unknown",
+      "expression": {
+        "not": "uses_git"
+      },
+      "facts": {},
+      "expected": "unknown"
+    },
+    {
+      "id": "any-true-beats-unknown",
+      "expression": {
+        "any": [
+          "uses_git",
+          "long_lived_project"
+        ]
+      },
+      "facts": {
+        "uses_git": true
+      },
+      "expected": "true"
+    },
+    {
+      "id": "any-unknown-without-true",
+      "expression": {
+        "any": [
+          "uses_git",
+          "long_lived_project"
+        ]
+      },
+      "facts": {
+        "uses_git": false
+      },
+      "expected": "unknown"
+    },
+    {
+      "id": "any-all-false",
+      "expression": {
+        "any": [
+          "uses_git",
+          "long_lived_project"
+        ]
+      },
+      "facts": {
+        "uses_git": false,
+        "long_lived_project": false
+      },
+      "expected": "false"
+    },
+    {
+      "id": "all-false-beats-unknown",
+      "expression": {
+        "all": [
+          "uses_git",
+          "long_lived_project"
+        ]
+      },
+      "facts": {
+        "uses_git": false
+      },
+      "expected": "false"
+    },
+    {
+      "id": "all-unknown-without-false",
+      "expression": {
+        "all": [
+          "uses_git",
+          "long_lived_project"
+        ]
+      },
+      "facts": {
+        "uses_git": true
+      },
+      "expected": "unknown"
+    },
+    {
+      "id": "all-all-true",
+      "expression": {
+        "all": [
+          "uses_git",
+          "long_lived_project"
+        ]
+      },
+      "facts": {
+        "uses_git": true,
+        "long_lived_project": true
+      },
+      "expected": "true"
+    },
+    {
+      "id": "nested-any-not-all",
+      "expression": {
+        "any": [
+          {
+            "not": {
+              "all": [
+                "uses_git",
+                "long_lived_project"
+              ]
+            }
+          },
+          "uses_git"
+        ]
+      },
+      "facts": {
+        "uses_git": false,
+        "long_lived_project": true
+      },
+      "expected": "true"
+    },
+    {
+      "id": "nested-unknown-propagates",
+      "expression": {
+        "all": [
+          {
+            "any": [
+              "uses_git",
+              "long_lived_project"
+            ]
+          },
+          {
+            "not": "long_lived_project"
+          }
+        ]
+      },
+      "facts": {
+        "uses_git": false
+      },
+      "expected": "unknown"
+    }
+  ],
+  "contract_vectors": [
+    {
+      "id": "minor-new-item-auto-enumerated",
+      "contract": {
+        "contract_version": "1.0.0",
+        "skill": "vector-skill",
+        "predicates": {
+          "uses_git": {
+            "type": "boolean",
+            "unknown": "blocks_completion",
+            "question": "项目是否使用 git？"
+          },
+          "long_lived_project": {
+            "type": "boolean",
+            "unknown": "blocks_completion",
+            "question": "项目是否长期维护？"
+          }
+        },
+        "items": [
+          {
+            "id": "git.commit-governance",
+            "title": "git.commit-governance",
+            "requirement": "conditional",
+            "docs_section": "vectors",
+            "required_evidence": [],
+            "provided_assets": {
+              "references": [],
+              "templates": [],
+              "scripts": []
+            },
+            "applies_when": {
+              "all": [
+                "uses_git"
+              ]
+            }
+          },
+          {
+            "id": "info.single-authority",
+            "title": "info.single-authority",
+            "requirement": "recommended",
+            "docs_section": "vectors",
+            "required_evidence": [],
+            "provided_assets": {
+              "references": [],
+              "templates": [],
+              "scripts": []
+            },
+            "applies_when": {
+              "any": [
+                "long_lived_project"
+              ]
+            }
+          }
+        ]
+      },
+      "facts": {
+        "uses_git": true,
+        "long_lived_project": false
+      },
+      "supported_major": 1,
+      "expected": {
+        "evaluation_status": "complete",
+        "item_ids": [
+          "git.commit-governance",
+          "info.single-authority"
+        ],
+        "applicability": {
+          "git.commit-governance": "applicable",
+          "info.single-authority": "not_applicable"
+        }
+      }
+    },
+    {
+      "id": "unknown-blocks-completion",
+      "contract": {
+        "contract_version": "1.0.0",
+        "skill": "vector-skill",
+        "predicates": {
+          "uses_git": {
+            "type": "boolean",
+            "unknown": "blocks_completion",
+            "question": "项目是否使用 git？"
+          },
+          "long_lived_project": {
+            "type": "boolean",
+            "unknown": "blocks_completion",
+            "question": "项目是否长期维护？"
+          }
+        },
+        "items": [
+          {
+            "id": "git.commit-governance",
+            "title": "git.commit-governance",
+            "requirement": "conditional",
+            "docs_section": "vectors",
+            "required_evidence": [],
+            "provided_assets": {
+              "references": [],
+              "templates": [],
+              "scripts": []
+            },
+            "applies_when": {
+              "all": [
+                "uses_git"
+              ]
+            }
+          },
+          {
+            "id": "info.single-authority",
+            "title": "info.single-authority",
+            "requirement": "recommended",
+            "docs_section": "vectors",
+            "required_evidence": [],
+            "provided_assets": {
+              "references": [],
+              "templates": [],
+              "scripts": []
+            },
+            "applies_when": {
+              "any": [
+                "long_lived_project"
+              ]
+            }
+          }
+        ]
+      },
+      "facts": {
+        "uses_git": true
+      },
+      "supported_major": 1,
+      "expected": {
+        "evaluation_status": "blocked",
+        "unknown_item_ids": [
+          "info.single-authority"
+        ]
+      }
+    },
+    {
+      "id": "unknown-predicate-fails-closed",
+      "contract": {
+        "contract_version": "1.0.0",
+        "skill": "vector-skill",
+        "predicates": {
+          "uses_git": {
+            "type": "boolean",
+            "unknown": "blocks_completion",
+            "question": "项目是否使用 git？"
+          },
+          "long_lived_project": {
+            "type": "boolean",
+            "unknown": "blocks_completion",
+            "question": "项目是否长期维护？"
+          }
+        },
+        "items": [
+          {
+            "id": "broken.item",
+            "title": "broken.item",
+            "requirement": "conditional",
+            "docs_section": "vectors",
+            "required_evidence": [],
+            "provided_assets": {
+              "references": [],
+              "templates": [],
+              "scripts": []
+            },
+            "applies_when": {
+              "all": [
+                "uses_git",
+                "not_registered"
+              ]
+            }
+          }
+        ]
+      },
+      "facts": {
+        "uses_git": true
+      },
+      "supported_major": 1,
+      "expected_error_contains": "未注册谓词"
+    },
+    {
+      "id": "unsupported-major-fails-closed",
+      "contract": {
+        "contract_version": "2.0.0",
+        "skill": "vector-skill",
+        "predicates": {
+          "uses_git": {
+            "type": "boolean",
+            "unknown": "blocks_completion",
+            "question": "项目是否使用 git？"
+          },
+          "long_lived_project": {
+            "type": "boolean",
+            "unknown": "blocks_completion",
+            "question": "项目是否长期维护？"
+          }
+        },
+        "items": [
+          {
+            "id": "git.commit-governance",
+            "title": "git.commit-governance",
+            "requirement": "conditional",
+            "docs_section": "vectors",
+            "required_evidence": [],
+            "provided_assets": {
+              "references": [],
+              "templates": [],
+              "scripts": []
+            },
+            "applies_when": {
+              "all": [
+                "uses_git"
+              ]
+            }
+          },
+          {
+            "id": "info.single-authority",
+            "title": "info.single-authority",
+            "requirement": "recommended",
+            "docs_section": "vectors",
+            "required_evidence": [],
+            "provided_assets": {
+              "references": [],
+              "templates": [],
+              "scripts": []
+            },
+            "applies_when": {
+              "any": [
+                "long_lived_project"
+              ]
+            }
+          }
+        ]
+      },
+      "facts": {
+        "uses_git": true,
+        "long_lived_project": true
+      },
+      "supported_major": 1,
+      "expected_error_contains": "unsupported MAJOR"
+    },
+    {
+      "id": "unregistered-input-fact-fails-closed",
+      "contract": {
+        "contract_version": "1.0.0",
+        "skill": "vector-skill",
+        "predicates": {
+          "uses_git": {
+            "type": "boolean",
+            "unknown": "blocks_completion",
+            "question": "项目是否使用 git？"
+          },
+          "long_lived_project": {
+            "type": "boolean",
+            "unknown": "blocks_completion",
+            "question": "项目是否长期维护？"
+          }
+        },
+        "items": [
+          {
+            "id": "git.commit-governance",
+            "title": "git.commit-governance",
+            "requirement": "conditional",
+            "docs_section": "vectors",
+            "required_evidence": [],
+            "provided_assets": {
+              "references": [],
+              "templates": [],
+              "scripts": []
+            },
+            "applies_when": {
+              "all": [
+                "uses_git"
+              ]
+            }
+          },
+          {
+            "id": "info.single-authority",
+            "title": "info.single-authority",
+            "requirement": "recommended",
+            "docs_section": "vectors",
+            "required_evidence": [],
+            "provided_assets": {
+              "references": [],
+              "templates": [],
+              "scripts": []
+            },
+            "applies_when": {
+              "any": [
+                "long_lived_project"
+              ]
+            }
+          }
+        ]
+      },
+      "facts": {
+        "uses_git": true,
+        "typo_predicate": true
+      },
+      "supported_major": 1,
+      "expected_error_contains": "未注册 predicate"
+    },
+    {
+      "id": "invalid-contract-version-fails-closed",
+      "contract": {
+        "contract_version": "1.0",
+        "skill": "vector-skill",
+        "predicates": {
+          "uses_git": {
+            "type": "boolean",
+            "unknown": "blocks_completion",
+            "question": "项目是否使用 git？"
+          },
+          "long_lived_project": {
+            "type": "boolean",
+            "unknown": "blocks_completion",
+            "question": "项目是否长期维护？"
+          }
+        },
+        "items": [
+          {
+            "id": "git.commit-governance",
+            "title": "git.commit-governance",
+            "requirement": "conditional",
+            "docs_section": "vectors",
+            "required_evidence": [],
+            "provided_assets": {
+              "references": [],
+              "templates": [],
+              "scripts": []
+            },
+            "applies_when": {
+              "all": [
+                "uses_git"
+              ]
+            }
+          },
+          {
+            "id": "info.single-authority",
+            "title": "info.single-authority",
+            "requirement": "recommended",
+            "docs_section": "vectors",
+            "required_evidence": [],
+            "provided_assets": {
+              "references": [],
+              "templates": [],
+              "scripts": []
+            },
+            "applies_when": {
+              "any": [
+                "long_lived_project"
+              ]
+            }
+          }
+        ]
+      },
+      "facts": {
+        "uses_git": true,
+        "long_lived_project": true
+      },
+      "supported_major": 1,
+      "expected_error_contains": "SemVer"
+    },
+    {
+      "id": "string-true-input-fact-fails-closed",
+      "contract": {
+        "contract_version": "1.0.0",
+        "skill": "vector-skill",
+        "predicates": {
+          "uses_git": {
+            "type": "boolean",
+            "unknown": "blocks_completion",
+            "question": "项目是否使用 git？"
+          },
+          "long_lived_project": {
+            "type": "boolean",
+            "unknown": "blocks_completion",
+            "question": "项目是否长期维护？"
+          }
+        },
+        "items": [
+          {
+            "id": "git.commit-governance",
+            "title": "git.commit-governance",
+            "requirement": "conditional",
+            "docs_section": "vectors",
+            "required_evidence": [],
+            "provided_assets": {
+              "references": [],
+              "templates": [],
+              "scripts": []
+            },
+            "applies_when": {
+              "all": [
+                "uses_git"
+              ]
+            }
+          },
+          {
+            "id": "info.single-authority",
+            "title": "info.single-authority",
+            "requirement": "recommended",
+            "docs_section": "vectors",
+            "required_evidence": [],
+            "provided_assets": {
+              "references": [],
+              "templates": [],
+              "scripts": []
+            },
+            "applies_when": {
+              "any": [
+                "long_lived_project"
+              ]
+            }
+          }
+        ]
+      },
+      "facts": {
+        "uses_git": "true",
+        "long_lived_project": true
+      },
+      "supported_major": 1,
+      "expected_error_contains": "必须是 true/false 布尔或"
+    }
+  ],
+  "coverage_semantics_vectors": [
+    {
+      "id": "not-applicable-is-objective-false",
+      "applicability": "not_applicable",
+      "status": "not_applicable",
+      "requires": [
+        "not_applicable_reason"
+      ],
+      "waived_required": false,
+      "completion_may_be_complete": true
+    },
+    {
+      "id": "waived-is-applicable-but-approved-deferral",
+      "applicability": "applicable",
+      "status": "waived",
+      "requires": [
+        "waiver.approved_by",
+        "waiver.evidence"
+      ],
+      "waived_required": true,
+      "completion_may_be_complete": true
+    },
+    {
+      "id": "unknown-is-not-false-and-blocks-complete",
+      "applicability": "unknown",
+      "status": "unknown",
+      "requires": [
+        "unknown_reason"
+      ],
+      "waived_required": false,
+      "completion_may_be_complete": false
+    }
+  ]
+}

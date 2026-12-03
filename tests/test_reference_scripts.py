@@ -590,6 +590,173 @@ class GovernanceContractValidatorTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout)
 
 
+class GovernanceContractEvaluatorTests(unittest.TestCase):
+    """evaluate_governance_contract.py 与语言无关 test vectors 的行为测试。"""
+
+    def vectors(self) -> dict:
+        path = ROOT / "skill" / "agents-md-authoring" / "references" / "governance-contract-test-vectors.json"
+        return json.loads(path.read_text(encoding="utf-8"))
+
+    def test_hash_vectors_use_raw_bytes(self) -> None:
+        module = load_module("evaluate_governance_contract")
+        vectors = self.vectors()["hash_vectors"]
+        by_id = {vector["id"]: vector for vector in vectors}
+        for vector in vectors:
+            digest = module.canonical_sha256_bytes(vector["input_utf8"].encode("utf-8"))
+            self.assertEqual(digest, vector["expected_sha256"], vector["id"])
+            if "must_differ_from" in vector:
+                other = by_id[vector["must_differ_from"]]
+                self.assertNotEqual(digest, other["expected_sha256"], vector["id"])
+
+    def test_tri_state_vectors(self) -> None:
+        module = load_module("evaluate_governance_contract")
+        predicates = {
+            "uses_git": {"type": "boolean", "unknown": "blocks_completion"},
+            "long_lived_project": {"type": "boolean", "unknown": "blocks_completion"},
+        }
+        for vector in self.vectors()["tri_state_vectors"]:
+            with self.subTest(vector=vector["id"]):
+                facts = {
+                    name: module.normalize_fact_value(name, value)
+                    for name, value in vector["facts"].items()
+                }
+                result = module.eval_applies_when(vector["expression"], predicates, facts)
+                self.assertEqual(result, vector["expected"])
+
+    def test_contract_vectors(self) -> None:
+        module = load_module("evaluate_governance_contract")
+        for vector in self.vectors()["contract_vectors"]:
+            with self.subTest(vector=vector["id"]):
+                raw = json.dumps(vector["contract"], ensure_ascii=False).encode("utf-8")
+                if "expected_error_contains" in vector:
+                    with self.assertRaises(module.EvaluationError) as ctx:
+                        module.evaluate_contract(vector["contract"], raw, vector["facts"], vector["supported_major"])
+                    self.assertIn(vector["expected_error_contains"], str(ctx.exception))
+                    continue
+                result = module.evaluate_contract(vector["contract"], raw, vector["facts"], vector["supported_major"])
+                expected = vector["expected"]
+                self.assertEqual(result["evaluation"]["status"], expected["evaluation_status"])
+                if "item_ids" in expected:
+                    self.assertEqual([item["id"] for item in result["items"]], expected["item_ids"])
+                if "applicability" in expected:
+                    actual = {item["id"]: item["applicability"] for item in result["items"]}
+                    for item_id, applicability in expected["applicability"].items():
+                        self.assertEqual(actual[item_id], applicability)
+                if "unknown_item_ids" in expected:
+                    self.assertEqual(result["evaluation"]["unknown_item_ids"], expected["unknown_item_ids"])
+
+    def test_cli_outputs_json_and_strict_blocks_unknown(self) -> None:
+        plain = run_script("evaluate_governance_contract.py", "--supported-major", "1")
+        self.assertEqual(plain.returncode, 0, plain.stdout)
+        data = json.loads(plain.stdout)
+        contract = json.loads((ROOT / "skill" / "agents-md-authoring" / "governance-contract.json").read_text(encoding="utf-8"))
+        self.assertEqual(data["contract"]["contract_version"], contract["contract_version"])
+        self.assertRegex(data["contract"]["sha256"], r"^[0-9a-f]{64}$")
+        self.assertEqual(len(data["items"]), len(contract["items"]))
+        self.assertEqual(data["evaluation"]["status"], "blocked")
+
+        strict = run_script("evaluate_governance_contract.py", "--supported-major", "1", "--strict")
+        self.assertEqual(strict.returncode, 1, strict.stdout)
+
+
+class GovernanceCoverageValidatorTests(unittest.TestCase):
+    """validate_governance_coverage.py：example 正例与逐项覆盖/豁免/unknown 负例。"""
+
+    def load_example(self) -> dict:
+        path = ROOT / "skill" / "agents-md-authoring" / "references" / "governance-coverage.example.json"
+        return json.loads(path.read_text(encoding="utf-8"))
+
+    def write_and_run(self, root: Path, coverage: dict) -> subprocess.CompletedProcess[str]:
+        path = root / "coverage.json"
+        path.write_text(json.dumps(coverage, ensure_ascii=False, indent=2), encoding="utf-8")
+        return run_script("validate_governance_coverage.py", str(path))
+
+    def test_example_passes(self) -> None:
+        result = run_script(
+            "validate_governance_coverage.py",
+            str(ROOT / "skill" / "agents-md-authoring" / "references" / "governance-coverage.example.json"),
+        )
+        self.assertEqual(result.returncode, 0, result.stdout)
+
+    def test_missing_extra_and_duplicate_items_fail(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            missing = self.load_example()
+            removed = missing["items"].pop(0)
+            result = self.write_and_run(root, missing)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("缺少 contract 治理项", result.stdout)
+            self.assertIn(removed["id"], result.stdout)
+
+            extra = self.load_example()
+            extra["items"].append({"id": "project.fake-item", "applicability": "applicable", "status": "missing"})
+            result = self.write_and_run(root, extra)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("project_specific_extensions", result.stdout)
+
+            duplicate = self.load_example()
+            duplicate["items"].append(dict(duplicate["items"][0]))
+            result = self.write_and_run(root, duplicate)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("重复 contract item id", result.stdout)
+
+    def test_waived_requires_approval_evidence(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            coverage = self.load_example()
+            waived = next(item for item in coverage["items"] if item["status"] == "waived")
+            waived["waiver"]["evidence"] = ""
+            result = self.write_and_run(Path(tmp), coverage)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("waiver.evidence", result.stdout)
+
+    def test_unknown_cannot_claim_complete(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            coverage = self.load_example()
+            coverage["predicates"]["uses_agents_constraints"] = {
+                "value": "unknown",
+                "source": "not_determined",
+                "reason": "示例：未检查 AGENTS 约束区",
+            }
+            row = next(item for item in coverage["items"] if item["id"] == "agents.constraint-mutation-guard")
+            row.pop("waiver", None)
+            row["applicability"] = "unknown"
+            row["status"] = "unknown"
+            row["unknown_reason"] = "uses_agents_constraints 未知"
+            result = self.write_and_run(Path(tmp), coverage)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("存在 unknown 时不得声称 complete", result.stdout)
+
+            coverage["completion"]["status"] = "incomplete"
+            result = self.write_and_run(Path(tmp), coverage)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("存在 unknown 时 completion.status 必须是 blocked", result.stdout)
+
+    def test_contract_hash_mismatch_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            coverage = self.load_example()
+            coverage["companion"]["contract_sha256"] = "0" * 64
+            result = self.write_and_run(Path(tmp), coverage)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("原始字节 hash 不一致", result.stdout)
+
+    def test_not_applicable_requires_objective_reason_and_consistency(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            coverage = self.load_example()
+            row = next(item for item in coverage["items"] if item["id"] == "agents.domain-rules")
+            row["not_applicable_reason"] = ""
+            result = self.write_and_run(Path(tmp), coverage)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("not_applicable_reason", result.stdout)
+
+            coverage = self.load_example()
+            row = next(item for item in coverage["items"] if item["id"] == "agents.domain-rules")
+            row["status"] = "waived"
+            row["waiver"] = {"approved_by": "示例用户", "evidence": "示例批准"}
+            result = self.write_and_run(Path(tmp), coverage)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("只有 applicable 的治理项才能标记 waived", result.stdout)
+
+
 class ProjectStatusCheckTests(unittest.TestCase):
     """check_project_status.py 合成测试：干净快照通过，SHA/CI 当前值/缺结构失败。"""
 

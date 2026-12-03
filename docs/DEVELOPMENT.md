@@ -19,6 +19,8 @@ python skill/agents-md-authoring/scripts/check_git_policy.py --repo-root .
 python skill/agents-md-authoring/scripts/validate_templates.py
 python skill/agents-md-authoring/scripts/check_version.py --repo-root .
 python skill/agents-md-authoring/scripts/validate_governance_contract.py
+python skill/agents-md-authoring/scripts/evaluate_governance_contract.py --supported-major 1
+python skill/agents-md-authoring/scripts/validate_governance_coverage.py skill/agents-md-authoring/references/governance-coverage.example.json
 python skill/agents-md-authoring/scripts/check_project_status.py --file docs/PROJECT_STATUS.md
 python tests/test_reference_scripts.py
 python tests/test_installer.py
@@ -109,3 +111,5 @@ python skill/agents-md-authoring/scripts/check_commit_messages.py --git-range HE
 
 - 项目版本政策见 [VERSIONING](VERSIONING.md)；当前开发目标版本见根 `VERSION`；用户可见变化记 `CHANGELOG.md`。
 - `skill/agents-md-authoring/governance-contract.json` 的 `contract_version` 与项目版本独立演进；修改 contract 结构或治理项时，按 `references/governance-contract.md` 的兼容规则升级 contract version 并运行 `validate_governance_contract.py`。
+- canonical hash 是 contract 文件原始字节 SHA-256；修改 `governance-contract.json` 后，必须同步更新 `references/governance-coverage.example.json` 中的 `companion.contract_version` 与 `companion.contract_sha256`（如版本/字节变化），并运行 coverage validator 与 reference tests。
+- `evaluate_governance_contract.py` 是协议求值参考，不是完整 consumer；`validate_governance_coverage.py` 依赖同目录 evaluator，复制脚本时两者必须一起复制或显式项目化依赖。

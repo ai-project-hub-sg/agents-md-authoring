@@ -158,9 +158,9 @@ description: 当需要为新项目编写、为既有项目审计/重构/维护�
 - AGENTS 约束区 mutation guard：约束区变更必须附 DECISIONS 中的 D-xxxx 用户批准证据。
 - version/tag 一致性检查。
 - PROJECT_STATUS 时间语义检查：当前快照不得写入 CI/远端等外部实时状态（`scripts/check_project_status.py`）；需要外部事实时用 `scripts/check_external_status.py` 现场只读查询。
-- 使用本 skill 作为 companion 时，运行 `scripts/validate_governance_contract.py` 确认 contract 与 required-files 未漂移。
+- 使用本 skill 作为 companion 时，运行 `scripts/validate_governance_contract.py` 确认 contract 与 required-files 未漂移；用 `scripts/evaluate_governance_contract.py` 和 `references/governance-contract-test-vectors.json` 核对 consumer 协议求值；用 `scripts/validate_governance_coverage.py` 核对 coverage artifact。
 
-复制 `scripts/` 中的通用脚本时必须项目化：路径、分支名、文档名、豁免规则都要按实际调整；不要保留不适用的硬编码。
+复制 `scripts/` 中的通用脚本时必须项目化：路径、分支名、文档名、豁免规则都要按实际调整；不要保留不适用的硬编码。`validate_governance_coverage.py` 依赖同目录的 `evaluate_governance_contract.py`，复制时必须一起复制或显式项目化该依赖。
 
 ### 8. companion/consumer 的 machine-readable contract
 
@@ -168,7 +168,10 @@ description: 当需要为新项目编写、为既有项目审计/重构/维护�
 
 - contract 拥有机器枚举事实：治理项 ID、必备级别、适用条件、证据类型、资产清单。
 - `references/required-files.md` 拥有人类可理解的解释与裁剪原则。两者冲突时标记冲突并走变更控制，不得自行选择。
-- 谓词三态求值、unknown fail-closed、版本兼容规则和 companion 来源记录方式见 `references/governance-contract.md`。
+- 谓词三态求值、unknown fail-closed、版本兼容规则、canonical hash、coverage artifact 和 companion 定位/失败语义见 `references/governance-contract.md`。
+- `scripts/evaluate_governance_contract.py` 是协议参考求值器，只处理 hash、版本、`applies_when` 三态求值和逐项枚举；它不是完整 consumer，不扫描目标仓库或生成治理文档。
+- `references/governance-contract-test-vectors.json` 是跨语言 test vectors；consumer 应用它自检三态逻辑、fail-closed 和 MINOR 新 item 自动枚举。
+- `references/governance-coverage.schema.json` / `governance-coverage.example.json` / `scripts/validate_governance_coverage.py` 定义并验证推荐的 machine-readable coverage artifact；v1.x 中它是推荐而非强制格式。
 - contract version 与本 skill 项目版本号（根 `VERSION`）相互独立：前者描述机器接口兼容性，后者描述产物演进。
 
 本 skill 自用场景（直接为某个项目编写/审计 AGENTS）可以不解析 JSON，但治理项判断必须与 contract/required-files 一致；`scripts/validate_governance_contract.py` 负责双向防漂移。

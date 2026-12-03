@@ -10,6 +10,7 @@
 - 可复制模板：AGENTS、PROJECT_STATUS、DECISIONS、GIT_GOVERNANCE、COMMIT_MESSAGES、BRANCHING、REVIEW_GUIDE、VERSIONING、领域规则、authority registry、branch ownership。
 - 通用检查脚本：Markdown 链接、模板实例化、secrets、文档权威、commit messages、git transport policy、分支 ownership/freshness、open-main-PR gate、AGENTS mutation guard、version/tag 一致性。
 - 机器可读治理契约 `governance-contract.json` 与校验脚本 `validate_governance_contract.py`：companion/consumer skill 可动态枚举治理项，不再硬编码第二份治理清单（CR-0005）。
+- governance contract consumer-ready 协议（CR-0012，contract `1.2.0`）：canonical hash 定义为原始字节 SHA-256；新增零依赖 reference evaluator `evaluate_governance_contract.py`、跨语言 test vectors、推荐 coverage artifact schema/example 与 `validate_governance_coverage.py`，并明确 companion 定位的 fail-closed 语义。
 - 外部状态检查脚本 `check_project_status.py` 与 `check_external_status.py`：PROJECT_STATUS 当前快照禁止写入 CI/远端实时状态，外部事实改为现场查询（CR-0007）。
 - 本仓库自身版本治理基线：`VERSION`、`docs/VERSIONING.md`、本 CHANGELOG 与 CI version 检查（CR-0006）。
 - GitHub Actions quality CI：编译、链接、模板、secrets、authority、git policy、reference tests、commit messages、diff whitespace、mutation guard（CR-0004）。
