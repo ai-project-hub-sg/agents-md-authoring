@@ -142,6 +142,46 @@ class DocLifecycleTests(unittest.TestCase):
 
             (root / "docs" / "NOTE.md").write_text("跨项目引用 gh-token-broker:D-0019 单独存在时通过。\n", encoding="utf-8")
             self.assertEqual(self.run_checker(root).returncode, 0)
+class CommitMessageGitRangeEncodingTests(unittest.TestCase):
+    def git(self, root: Path, *args: str) -> None:
+        subprocess.run(["git", *args], cwd=root, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+    def commit_file(self, root: Path, payload: bytes) -> None:
+        (root / "msg.txt").write_bytes(payload)
+        self.git(root, "add", ".")
+        subprocess.run(
+            ["git", "-c", "user.name=test", "-c", "user.email=test@example.com", "commit", "-F", "msg.txt"],
+            cwd=root, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        )
+
+    good_message = (
+        "fix(commit): 修复编码检查测试\n"
+        "\n"
+        "为了验证 UTF-8 中文提交可以正常通过门禁检查，构造足够长度的正文用于覆盖最小板书要求。\n"
+        "\n"
+        "验证：python tests/test_reference_scripts.py 通过。\n"
+    )
+
+    def test_utf8_commit_passes_and_gbk_bytes_fail(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.git(root, "init", "-b", "main")
+            (root / "f.txt").write_text("x\n", encoding="utf-8")
+            self.commit_file(root, self.good_message.encode("utf-8"))
+            ok = run_script("check_commit_messages.py", "--git-range", "HEAD", "--repo", str(root))
+            self.assertEqual(ok.returncode, 0, ok.stdout)
+
+            gbk_payload = self.good_message.encode("gbk")
+            (root / "f.txt").write_text("y\n", encoding="utf-8")
+            self.commit_file(root, gbk_payload)
+            bad = run_script("check_commit_messages.py", "--git-range", "HEAD", "--repo", str(root))
+            # 行为不变量：编码损坏的 commit 必须 FAIL。实测 Git for Windows 会把非法字节按
+            # Latin-1 转码为合法 UTF-8 mojibake（无 CJK），由中文字符检查捕获；严格 UTF-8
+            # 检查作为其他平台/工具链的纵深防御。两种路径都算正确检出。
+            self.assertEqual(bad.returncode, 1)
+            self.assertIn("[FAIL]", bad.stdout)
+            self.assertRegex(bad.stdout, "UTF-8|中文")
+            self.assertIn("[OK]", bad.stdout)  # 正常中文 commit 不受影响
 
 
 class MainPrGateTests(unittest.TestCase):
