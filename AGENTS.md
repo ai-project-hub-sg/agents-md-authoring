@@ -48,6 +48,7 @@
 | AI 署名、作者身份、push 前检查、远端传输与凭据边界 | [GIT_GOVERNANCE](docs/GIT_GOVERNANCE.md) | 政策和证据变化时更新 |
 | commit message 规范 | [COMMIT_MESSAGES](docs/COMMIT_MESSAGES.md) | 规范变化时更新 |
 | CI 触发、质量检查、checkout 例外与 CI/CD 边界 | [CI_CD](docs/CI_CD.md) | workflow 或政策变化时更新；实际运行结果不写回仓库 |
+| 跨项目反馈、自我 issue/PR 协作与身份模型 | [COLLABORATION](docs/COLLABORATION.md) | 协作规则变化时更新；单次执行状态不写回仓库 |
 | 版本号、tag、release 流程 | [VERSIONING](docs/VERSIONING.md)、`VERSION`、`CHANGELOG.md` | 版本政策变化时更新；用户可见变化记 CHANGELOG |
 | 信息权威来源与防止多点失步 | [INFORMATION_AUTHORITY](docs/INFORMATION_AUTHORITY.md)、`docs/authority-registry.json` | 新增事实类型或权威位置变化时同步更新 |
 | skill 使用说明与行为约束 | `skill/agents-md-authoring/SKILL.md` | skill 行为变化时更新 |

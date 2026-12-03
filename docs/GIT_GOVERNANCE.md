@@ -45,6 +45,17 @@ git -c user.name=notebook -c user.email=ai-project-hub@outlook.com commit ...
 - push、PR、merge 或 release 均需当次明确授权；2026-11-29 首次 push 已按当次授权执行。
 - 未来协作建议：禁止直接 push `main`；短期分支 `feat/<short-kebab>`、`fix/<short-kebab>`、`chore/<short-kebab>`；独立 PR squash 合并；合并后清理本地/远端分支。
 
+## merge 后清场（post-merge closeout）
+
+merge API 返回成功不等于工作完成。每次 merge 后必须当场完成以下核对，执行记录写在**当次 PR** 的 checklist/comment 里（模板见 `.github/PULL_REQUEST_TEMPLATE.md`），不写回本文件：
+
+1. 核对 main 最新 CI 是否通过；失败立即按 incident 处理，不当作完成。
+2. 处理 head branch：删除需用户明确授权（本仓库不启用 auto-delete，D-0015）；保留须写明原因。
+3. 关闭对应 issue，或说明为什么还不能关闭。
+4. 若 PROJECT_STATUS 有本仓库控制状态需要更新，后续小 PR/提交处理；任何外部实时状态（CI/分支/issue 状态）不写回仓库文档冒充当前值。
+
+归属约定：本节是**稳定规则**的唯一权威来源；`docs/DEVELOPMENT.md` 只放命令/操作细节并链接回本节；单次执行状态在当次 PR/issue；CI、分支存在性等外部事实权威在 GitHub 平台本身。
+
 ## push / merge / 发布授权边界
 
 以下操作不随“完成任务”自动授权，必须按当次明确授权执行：
@@ -89,3 +100,5 @@ git -c user.name=notebook -c user.email=ai-project-hub@outlook.com commit ...
 | 2026-11-29 | 配置 SSH origin 并完成首次 push | 用户确认远端已创建，要求查询 alias、使用 SSH 连接并允许 push 验证 CI；仅当次授权 |
 | 2026-11-29 | 批准 GitHub-hosted CI checkout HTTP(S) 例外 | 用户选择“批准 CI-only 例外”；仅限 runner 内只读 fetch（D-0008/CR-0004） |
 | 2026-12-03 | 删除三个已合并滞留远端分支；明确不启用 auto-delete head branches，删除分支一律需当次明确授权 | 用户逐项授权（D-0015）；删除前逐一核验已 merged 进 main |
+| 2026-12-03 | 新增 merge 后清场一节：规则在本文件、执行记录在当次 PR、外部事实在平台 | CR-0011/D-0015 实施 |
+| 2026-12-03 | 历史观察：main 已配置 branch protection（required check `checks`、strict、enforce_admins），PR #6 merge 被 behind 状态拒绝证实其生效 | API 现场核验；外部可变事实，不代表当前值 |

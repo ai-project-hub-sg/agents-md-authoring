@@ -75,6 +75,18 @@
         "docs/INFORMATION_AUTHORITY.md",
         "README.md"
       ]
+    },
+    {
+      "id": "collaboration-policy",
+      "description": "跨项目反馈、自我 issue/PR 协作边界与身份模型",
+      "authority": "docs/COLLABORATION.md",
+      "forbiddenElsewhere": [],
+      "allowedIn": [
+        "docs/COLLABORATION.md",
+        "docs/GIT_GOVERNANCE.md",
+        "AGENTS.md",
+        "docs/INFORMATION_AUTHORITY.md"
+      ]
     }
   ],
   "scan": {

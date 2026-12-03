@@ -102,7 +102,8 @@ python skill/agents-md-authoring/scripts/check_commit_messages.py --git-range HE
 1. merge 前核对 PR 头部 commit 的 checks 全绿（必要不充分）。
 2. merge 后**必须现场核对 main post-merge CI**：merge commit 是 merge 时机器生成的新 commit，它的 CI 只能在 merge 后运行；merge API 返回成功 ≠ 结束，main CI 绿才算结束。
 3. API merge 时建议提供中文 `commit_title`/`commit_message` 作为双保险；checker 默认豁免机器生成的 merge commit，但人工重写合并说明仍是更好实践。
-4. main 无 branch protection 时 merge 无强制门槛——不得以"API 返回成功"推断 CI 状态。
+4. merge 后清场（head branch 处理、issue 关闭、状态更新归属）规则权威在 [GIT_GOVERNANCE](GIT_GOVERNANCE.md) "merge 后清场"一节；执行记录在当次 PR checklist。
+5. branch protection 状态是外部可变事实，不得以"API 返回成功"推断 CI 或保护状态；需要时现场查询。历史观察（2026-12-03）：main 已配置 required status check `checks` 且 strict（要求分支 up-to-date）——behind 的 PR 需先合入最新 main 再 merge。
 
 ## 版本与 contract
 
