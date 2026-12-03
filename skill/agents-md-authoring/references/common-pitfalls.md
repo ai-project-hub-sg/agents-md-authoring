@@ -244,3 +244,15 @@ push 后 CI 的 commit message 检查失败，只能 amend + force-push 修复�
 正确做法：push 前运行镜像 CI 的本地门禁（`check_prepush.py`），把 outgoing range 的 commit 检查、
 diff whitespace、secrets、mutation guard 等一并本地化；让"本地全绿 == CI 全绿"成为不变量。
 hook 只是便利层，CI 仍是最终权威；本地门禁与 CI 步骤须防漂移。
+
+## 28. merge 成功就当结束：merge commit 的 CI 只能事后运行，不核对就永远不知道红了
+
+真实案例：本仓库 PR #1/#2 合并后，main 上两个 merge commit 的 CI 均为 failure——GitHub 自动生成的
+`Merge pull request ...` message 全英文、超 72 字符、无验证行，被仓库自己的 commit checker 判失败。
+PR 头部 commit 的 CI 是真实通过的：失败在 merge 后才产生，因为 merge commit 在 merge 前不存在、无法预检。
+合并执行者只核对了 PR 头部 checks，merge 后未现场核对 main CI，事故多天无人发现，直到用户指出。
+
+教训有三层：(1) merge API 返回成功只代表 git 合并完成，与 CI 无关——无 branch protection 时 merge 无任何
+质量门槛；(2) merge commit 这类"合并时刻才诞生的产物"的验证只能在 merge 后进行，merge 流程必须包含
+post-merge 核对步骤；(3) 写在文档里的原则（外部状态现场核对）不等于被执行，关键流程要把核对步骤嵌进
+操作清单本身。机器可修的层面：checker 默认豁免机器生成的 merge commit；branch protection 给 merge 加门槛。

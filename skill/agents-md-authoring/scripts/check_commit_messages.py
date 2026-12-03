@@ -122,10 +122,22 @@ def check_message(text: str, allow_ai: bool = False, min_body_chars: int = 30) -
     return errors
 
 
-def git_messages(revision_range: str, cwd: str) -> list[tuple[str, str]]:
-    fmt = "%H%x1f%B%x1e"
+def count_merges(revision_range: str, cwd: str) -> int:
     proc = subprocess.run(
-        ["git", "log", f"--format={fmt}", revision_range],
+        ["git", "rev-list", "--count", "--merges", revision_range],
+        cwd=cwd, text=True, encoding="utf-8", errors="replace",
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+    )
+    if proc.returncode != 0:
+        return 0
+    return int(proc.stdout.strip() or "0")
+
+
+def git_messages(revision_range: str, cwd: str, include_merges: bool = False) -> list[tuple[str, str]]:
+    fmt = "%H%x1f%B%x1e"
+    extra = [] if include_merges else ["--no-merges"]
+    proc = subprocess.run(
+        ["git", "log", f"--format={fmt}"] + extra + [revision_range],
         cwd=cwd,
         text=True,
         encoding="utf-8",
@@ -157,6 +169,8 @@ def main() -> int:
     parser.add_argument("--repo", default=".", help="git 仓库目录（配合 --git-range）")
     parser.add_argument("--allow-ai-attribution", action="store_true", help="允许 AI 署名")
     parser.add_argument("--min-body-chars", type=int, default=30)
+    parser.add_argument("--include-merges", action="store_true",
+                        help="也检查 merge commit（默认豁免：merge commit 是机器生成的集成点，不适用人工创作规范）")
     args = parser.parse_args()
 
     items: list[tuple[str, str]] = []
@@ -166,13 +180,21 @@ def main() -> int:
         items.append((str(args.file), args.file.read_text(encoding="utf-8")))
     else:
         try:
-            items.extend(git_messages(args.git_range, args.repo))
+            items.extend(git_messages(args.git_range, args.repo, include_merges=args.include_merges))
         except RuntimeError as exc:
             print(f"error: {exc}", file=sys.stderr)
             return 2
         if not items:
+            skipped = 0 if args.include_merges else count_merges(args.git_range, args.repo)
+            if skipped:
+                print(f"[OK] range 中 {skipped} 个 merge commit 按默认豁免跳过；无其他人工提交需要检查")
+                return 0
             print("error: git range 中没有可检查提交", file=sys.stderr)
             return 2
+        elif not args.include_merges:
+            skipped = count_merges(args.git_range, args.repo)
+            if skipped:
+                print(f"info: range 中 {skipped} 个 merge commit 按默认豁免跳过（--include-merges 可强制检查）")
 
     failed = False
     for label, message in items:

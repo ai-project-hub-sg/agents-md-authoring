@@ -30,6 +30,12 @@
 | open PR | GitHub PR 列表/API | 并行开发、合并前 | 不写当前数量；入口链接 |
 | runtime 安装状态 | 本机 link/worktree 现场检查 | 安装、升级、排查 skill 行为异常前 | 政策和未决事项；不写本机隐私路径 |
 
+## 事故记录（incidents）
+
+| 时间 | 事故 | 处置 | 状态 |
+|---|---|---|---|
+| 2026-12-03 发现 | main 上 PR #1/#2 两个 merge commit 的 CI 为 failure：GitHub 机器生成 merge message 被自家 commit checker 判失败；merge 后未核对 post-merge CI，无 branch protection，事故无提示 | CR-0010：checker 豁免 merge commit、merge 后强制核对流程、branch protection 待配置；历史 SHA 上红色 check 不可变，不重写历史 | 修复实施中 |
+
 ## 未决问题
 
 | ID | 问题 | 阻塞什么 | 提议处理 | 状态 |

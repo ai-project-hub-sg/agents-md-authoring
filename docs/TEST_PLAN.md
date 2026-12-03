@@ -32,6 +32,7 @@
 | T-015 | git policy 合成仓库 | `python tests/test_reference_scripts.py` 构造无远端、标准 SSH、SSH alias 存在/缺失、HTTPS 例外、token-in-URL、URL rewrite、repo-local identity 场景 | 无远端/合法 SSH 通过；缺失 alias、未批准 HTTPS、token-in-URL、SSH→HTTP(S) rewrite、缺本地身份失败；显式例外和完整身份通过；脚本测试进程清除 `GITHUB_*` 环境变量，避免 GitHub Actions 环境污染 synthetic repo |
 | T-016 | 安装器行为 | `python tests/test_installer.py` 在临时目录构造合成 skill（含中文文件名），分别经 bash/pwsh 测试 copy/link/中文路径/空格路径/非空目标拒绝/force 备份/dry-run/摘除 link 不顺链删源 | copy 副本独立（互不影响）；link 一改全改；中文路径一等可用；危险操作安全语义成立；Windows 无 symlink 权限的 bash link 用例按平台能力探测跳过（Linux CI 完整运行） |
 | T-017 | pre-push 门禁 | `python tests/test_reference_scripts.py` 合成 git 仓库：无信息量提交触发门禁 FAIL；空 outgoing range 时 commit 检查 vacuously 通过不误报 | bad commit 被门禁拦截；空范围不误 FAIL；dogfood 实测发现空范围 bug 已修复 |
+| T-018 | merge commit 豁免 | `python tests/test_reference_scripts.py` 合成含英文 merge commit 的分叉仓库：默认豁免通过且透明提示；--include-merges 严格模式判失败；豁免后为空不报 usage error | 三层行为全部锁定（CR-0010） |
 | T-016 | commit checker stdin 编码 | `python tests/test_reference_scripts.py` 以原始 bytes 输入 UTF-8/UTF-8 BOM/GBK 中文 commit message | UTF-8 在 GBK locale 下不误判；GBK 可回退解码；诊断输出可按 UTF-8 读取 |
 | T-017 | GitHub Actions quality workflow | push 后查看 Actions 实际运行；本地仅解析 workflow YAML | workflow 能触发；各步骤通过或失败必须如实记录；未运行前不得宣称 CI 通过 |
 | T-018 | 本仓库 version 检查 | `python skill/agents-md-authoring/scripts/check_version.py --repo-root .`；tag 模拟用 `--tag` 参数 | `0.1.0-dev` 合法通过；`-dev` 不得作为 release tag；tag 与 VERSION 不一致失败 |
