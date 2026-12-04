@@ -12,11 +12,11 @@
 
 | 字段 | 当前值 | 证据/链接 | 更新时间 |
 |---|---|---|---|
-| 当前阶段 | CR-0013 本地实施待审核：runtime link/main worktree 治理纠正已在 `docs/runtime-link-governance` feature worktree 完成，尚未 commit/push | [CR-0013](changes/CR-0013.md)、[D-0017](DECISIONS.md) | 2026-12-03 |
-| 当前目标 | 完成 CR-0013 本地实施人工审核；commit、push、PR、merge 与 release/tag 均需当次明确授权 | CR-0013、D-0017 | 2026-12-03 |
-| 最近明确批准 | 用户明确 copy/link 与 main/worktree 正确语义，并指示“删除，加文档治理”；批准范围限 CR-0013 本地实施、删除 obsolete detached main worktree、重连 runtime link | 本轮用户指示、D-0017 | 2026-12-03 |
-| 本地验证状态 | CR-0013 文档治理修改后完整本地验证通过；结果见本文件验证快照（历史观察） | 本文件验证快照 | 2026-12-03 |
-| 下一审核门 | CR-0013 本地实施审核；获当次明确授权后才可 commit/push/PR/merge | 本文件 | 2026-12-03 |
+| 当前阶段 | CR-0013 与 CR-0014 本地实施待审核：runtime link/main worktree 治理纠正、commit message 规范一致性修正均已在 `docs/runtime-link-governance` feature worktree 完成，尚未 commit/push | [CR-0013](changes/CR-0013.md)、[D-0017](DECISIONS.md)、[CR-0014](changes/CR-0014.md)、[D-0018](DECISIONS.md) | 2026-12-03 |
+| 当前目标 | 完成 CR-0013/CR-0014 本地实施人工审核，并决定两个 CR 的 commit/PR 拆分与顺序；commit、push、PR、merge 与 release/tag 均需当次明确授权 | CR-0013、CR-0014、D-0017、D-0018 | 2026-12-03 |
+| 最近明确批准 | 用户明确指示“把上面两个缺口做一个新的cr来修正。摘要使用方案B”，并要求审计类似缺口一并修复；批准范围限 CR-0014 创建、本地审计与本地实施 | 本轮用户指示、D-0018 | 2026-12-03 |
+| 本地验证状态 | CR-0014 实施后完整本地验证通过；结果见本文件验证快照（历史观察） | 本文件验证快照 | 2026-12-03 |
+| 下一审核门 | CR-0013/CR-0014 本地实施审核；获当次明确授权后才可 commit/push/PR/merge | 本文件 | 2026-12-03 |
 
 ## 外部可变事实索引
 
@@ -54,6 +54,9 @@
 | Q-0012 | 是否批准 CR-0011：协作闭环与文档生命周期一致性 | 遗留语义失步、跨项目协作、post-merge 清场 | 用户批准实施（D-0015）；branch protection 未授权不配置 | resolved |
 | Q-0013 | 是否授权 CR-0012 commit/push/PR，以及后续 issue #12 评论/关闭 | 远端同步、人工审核和 issue 收尾 | 用户已按顺序授权 commit/push/PR/merge/issue 评论与关闭；执行结果以 GitHub 平台现场查询为准 | resolved |
 | Q-0014 | 是否授权 CR-0013 commit/push/PR/merge | 文档治理变更同步远端 | 先审核本地实施包；每个远端/平台动作逐项当次授权 | open |
+| Q-0015 | 是否授权 CR-0014 commit/push/PR/merge；CR-0013/0014 当前同处一个 feature worktree，commit/PR 如何拆分与排序 | commit message 规范修正同步远端；避免两个批准范围在提交/PR 中混淆 | 先审核本地实施包；建议至少拆成独立 commit，PR 拆分/顺序由用户明确选择 | open |
+| Q-0016 | GitHub PR merge commit 的 author/committer 身份政策如何定义 | GIT_GOVERNANCE 作者身份表完整性；未来 merge/push 前身份扫描口径 | 用户显式指定允许身份或将平台集成 commit 列为不适用例外；存在历史事实不等于批准 | open |
+| Q-0017 | 是否把文档生命周期一致性（CR/D heading、状态、引用、TEST_PLAN 编号）纳入 governance contract 新 item | companion/consumer 是否能动态枚举该治理要求；contract version/hash 需要 MINOR 演进 | 单独评估并建 CR；不把它混入 CR-0014，以免扩大 contract 兼容边界 | open |
 
 ## 验证快照（历史观察）
 
@@ -120,6 +123,7 @@
 | 2026-12-03 | CR-0011 收尾 PR 提交前 `check_prepush.py --repo .`（含 doc lifecycle 检查） | pass | 验证在写入本行前执行；实施期间四次 push 均由本机 pre-push hook 自动触发并全绿，平台实测：issue #4 跟踪执行状态、branch protection strict check 拒绝 behind merge、PR 模板随 PR-D 合并生效 |
 | 2026-12-03 | main/worktree/runtime 现场纠正：本地 main fast-forward 到远端 merge 后状态；两个 runtime link 重指主 main 工作树；obsolete detached main worktree 删除前 clean 并已移除 | pass | 此为当次历史观察；不记录本机私有路径，runtime 当前状态仍需现场查询 |
 | 2026-12-03 | CR-0013 文档治理实施后完整本地验证：`python skill/agents-md-authoring/scripts/check_prepush.py --repo .` + `git diff --check` | pass | 写入本行前首次执行；最终文档编辑后复跑亦通过，覆盖当前 feature worktree；0 个 outgoing 提交，未 commit/push；CI 未真实运行 |
+| 2026-12-03 | CR-0014 commit message/doc lifecycle 治理实施后完整本地验证：`python skill/agents-md-authoring/scripts/check_prepush.py --repo .` + `git diff --check`；`python tests/test_reference_scripts.py` 54 项通过 | pass | 写入本行前执行，覆盖当前 feature worktree；0 个 outgoing 提交，commit message 检查 vacuously 通过；未 commit/push，CI 未真实运行 |
 
 ## 裁剪/不适用项
 

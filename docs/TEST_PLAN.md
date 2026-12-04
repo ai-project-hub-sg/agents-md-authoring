@@ -33,14 +33,16 @@
 | T-016 | 安装器行为 | `python tests/test_installer.py` 在临时目录构造合成 skill（含中文文件名），分别经 bash/pwsh 测试 copy/link/中文路径/空格路径/非空目标拒绝/force 备份/dry-run/摘除 link 不顺链删源 | copy 副本独立（互不影响）；link 一改全改；中文路径一等可用；危险操作安全语义成立；Windows 无 symlink 权限的 bash link 用例按平台能力探测跳过（Linux CI 完整运行） |
 | T-017 | pre-push 门禁 | `python tests/test_reference_scripts.py` 合成 git 仓库：无信息量提交触发门禁 FAIL；空 outgoing range 时 commit 检查 vacuously 通过不误报 | bad commit 被门禁拦截；空范围不误 FAIL；dogfood 实测发现空范围 bug 已修复 |
 | T-018 | merge commit 豁免 | `python tests/test_reference_scripts.py` 合成含英文 merge commit 的分叉仓库：默认豁免通过且透明提示；--include-merges 严格模式判失败；豁免后为空不报 usage error | 三层行为全部锁定（CR-0010） |
-| T-016 | commit checker stdin 编码 | `python tests/test_reference_scripts.py` 以原始 bytes 输入 UTF-8/UTF-8 BOM/GBK 中文 commit message | UTF-8 在 GBK locale 下不误判；GBK 可回退解码；诊断输出可按 UTF-8 读取 |
-| T-017 | GitHub Actions quality workflow | push 后查看 Actions 实际运行；本地仅解析 workflow YAML | workflow 能触发；各步骤通过或失败必须如实记录；未运行前不得宣称 CI 通过 |
-| T-018 | 本仓库 version 检查 | `python skill/agents-md-authoring/scripts/check_version.py --repo-root .`；tag 模拟用 `--tag` 参数 | `0.1.0-dev` 合法通过；`-dev` 不得作为 release tag；tag 与 VERSION 不一致失败 |
-| T-019 | governance contract 校验 | `python tests/test_reference_scripts.py` 合成 skill root：合法契约、重复 id、未知谓词、缺失资产、非法版本、双向漂移；另验证真实 contract | 合法通过；各类违规失败并指明原因；真实 contract 始终有效 |
-| T-020 | PROJECT_STATUS 时间语义 | `python tests/test_reference_scripts.py` 合成状态文件：干净快照、快照内 SHA/CI 断言、验证快照区历史 SHA、缺三层结构 | 干净与历史观察通过；当前快照写入外部实时值失败；`--require-sections` 缺结构失败 |
-| T-021 | external status 现场查询 | `python tests/test_reference_scripts.py` 合成 git 仓库：slug 解析、离线模式、本地路径 remote 往返、mock GitHub API、token 不打印 | slug 解析正确含 SSH alias resolver；离线只输出本地事实；remote SHA 与本地一致性能识别；API 403/成功均如实报告；token 从不出现在输出 |
-| T-022 | governance contract evaluator 与 test vectors | `python tests/test_reference_scripts.py` 执行 `references/governance-contract-test-vectors.json`：raw-bytes hash、`any/all/not` 嵌套、三态传播、unknown、unsupported MAJOR、未注册 predicate、MINOR 新 item 枚举；另测 CLI JSON 与 `--strict` | 所有向量得到期望结果；CLI 输出机器可读 JSON；事实 unknown 时 `evaluation.status=blocked`，strict 非零 |
-| T-023 | governance coverage artifact | `python tests/test_reference_scripts.py` 校验 `references/governance-coverage.example.json` 正例，以及缺 item、额外 item、重复 item、waived 无证据、unknown 但 complete、hash 不一致、not applicable 缺理由/滥用 waived 负例 | example 通过；各类不一致失败并指明原因 |
+| T-019 | commit checker stdin 编码 | `python tests/test_reference_scripts.py` 以原始 bytes 输入 UTF-8/UTF-8 BOM/GBK 中文 commit message | UTF-8 在 GBK locale 下不误判；GBK 可回退解码；诊断输出可按 UTF-8 读取 |
+| T-020 | GitHub Actions quality workflow | push 后查看 Actions 实际运行；本地仅解析 workflow YAML | workflow 能触发；各步骤通过或失败必须如实记录；未运行前不得宣称 CI 通过 |
+| T-021 | 本仓库 version 检查 | `python skill/agents-md-authoring/scripts/check_version.py --repo-root .`；tag 模拟用 `--tag` 参数 | `0.1.0-dev` 合法通过；`-dev` 不得作为 release tag；tag 与 VERSION 不一致失败 |
+| T-022 | governance contract 校验 | `python tests/test_reference_scripts.py` 合成 skill root：合法契约、重复 id、未知谓词、缺失资产、非法版本、双向漂移；另验证真实 contract | 合法通过；各类违规失败并指明原因；真实 contract 始终有效 |
+| T-023 | PROJECT_STATUS 时间语义 | `python tests/test_reference_scripts.py` 合成状态文件：干净快照、快照内 SHA/CI 断言、验证快照区历史 SHA、缺三层结构 | 干净与历史观察通过；当前快照写入外部实时值失败；`--require-sections` 缺结构失败 |
+| T-024 | external status 现场查询 | `python tests/test_reference_scripts.py` 合成 git 仓库：slug 解析、离线模式、本地路径 remote 往返、mock GitHub API、token 不打印 | slug 解析正确含 SSH alias resolver；离线只输出本地事实；remote SHA 与本地一致性能识别；API 403/成功均如实报告；token 从不出现在输出 |
+| T-025 | governance contract evaluator 与 test vectors | `python tests/test_reference_scripts.py` 执行 `references/governance-contract-test-vectors.json`：raw-bytes hash、`any/all/not` 嵌套、三态传播、unknown、unsupported MAJOR、未注册 predicate、MINOR 新 item 枚举；另测 CLI JSON 与 `--strict` | 所有向量得到期望结果；CLI 输出机器可读 JSON；事实 unknown 时 `evaluation.status=blocked`，strict 非零 |
+| T-026 | governance coverage artifact | `python tests/test_reference_scripts.py` 校验 `references/governance-coverage.example.json` 正例，以及缺 item、额外 item、重复 item、waived 无证据、unknown 但 complete、hash 不一致、not applicable 缺理由/滥用 waived 负例 | example 通过；各类不一致失败并指明原因 |
+| T-027 | commit 首行 72 显示列 | `python tests/test_reference_scripts.py` 直接测试 display width，并用中文宽字符构造 72/73 显示列 stdin 样例 | Wide/Fullwidth 按 2 列，Ambiguous 在中文语境下保守按 2 列；组合符/零宽格式字符按 0 列；72 列通过、73 列失败并提示显示列 |
+| T-028 | 文档编号与决策状态一致性 | `python tests/test_reference_scripts.py` 合成重复/唯一 `T-xxxx` 编号、重复/非法状态 D heading、仅在 DECISIONS 正文提及但未定义的 D 引用 | 重复 T 编号失败；唯一编号通过；重复/非法 D heading 失败；只有 heading 才算已定义决策；未采用 T 编号不强制 |
 
 ## 验收边界
 
