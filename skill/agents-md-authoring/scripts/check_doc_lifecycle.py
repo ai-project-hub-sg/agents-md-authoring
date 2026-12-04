@@ -74,6 +74,7 @@ def check_repo(root: Path) -> list[str]:
     existing_crs = {m.group(1) for f in cr_files if (m := CR_FILE_RE.match(f.name))}
 
     # 1+2. CR 文件自身：状态枚举 + 待建决策交叉引用
+    proposed_crs: set = set()
     for cr_file in cr_files:
         text = cr_file.read_text(encoding="utf-8")
         rel = cr_file.relative_to(root)
@@ -84,6 +85,8 @@ def check_repo(root: Path) -> list[str]:
             status = statuses[0].strip().rstrip("。")
             if status not in CR_STATUS_ENUM:
                 errors.append(f"{rel}: 状态 {status!r} 不在枚举 {sorted(CR_STATUS_ENUM)}")
+        if statuses and statuses[0].strip().rstrip("。") == "proposed":
+            proposed_crs.add(rel)
         for match in re.finditer(r"^-\s*关联决策[：:]\s*待建\s*D-(\d{4})\s*$", text, re.M):
             if match.group(1) in defined_decisions:
                 errors.append(
@@ -96,6 +99,8 @@ def check_repo(root: Path) -> list[str]:
     for doc in scan_files:
         text = doc.read_text(encoding="utf-8")
         rel = doc.relative_to(root)
+        if rel in proposed_crs:
+            text = re.sub(r"待建\s*D-\d{4}", "待建", text)
         for num in sorted(set(D_REF_RE.findall(text)) - defined_decisions):
             errors.append(f"{rel}: 引用 D-{num} 但 DECISIONS.md 中不存在")
         if CR_REF_RE.search(text):

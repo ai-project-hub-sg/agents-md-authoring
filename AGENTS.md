@@ -3,7 +3,7 @@
 <!-- CONSTRAINTS:BEGIN -->
 > ⚠️ **AI 署名约定**（AI Signature Policy）
 > 记录于 2026-11-27。
-> 约定：每次单独询问
+> 约定：本项目不添加 AI 署名
 > 修改约定请直接编辑本行；详细记录、检查流程和变更日志见 [GIT_GOVERNANCE](docs/GIT_GOVERNANCE.md)。
 >
 > ⚠️ **贡献者身份约定**（Author Identity Policy）

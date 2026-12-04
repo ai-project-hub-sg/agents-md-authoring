@@ -193,6 +193,16 @@ class DocLifecycleTests(unittest.TestCase):
             (root / "docs" / "DECISIONS.md").write_text(clean, encoding="utf-8")
             self.assertEqual(self.run_checker(root).returncode, 0)
 
+    def test_proposed_cr_pending_decision_reference_passes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_repo(root, "### D-0001：测试决策\n- 状态：approved\n")
+            cr = root / "docs" / "changes" / "CR-0001.md"
+            cr.write_text("# CR-0001\n\n- 状态：proposed\n- 关联决策：待建 D-0002\n", encoding="utf-8")
+            self.assertEqual(self.run_checker(root).returncode, 0, "proposed CR 向后引用待建决策是合法状态")
+            cr.write_text("# CR-0001\n\n- 状态：approved\n- 关联决策：待建 D-0002\n", encoding="utf-8")
+            self.assertEqual(self.run_checker(root).returncode, 1, "approved CR 引用未建立决策必须失败")
+
     def test_duplicate_test_plan_ids_fail_and_unique_ids_pass(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
