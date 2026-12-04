@@ -12,11 +12,11 @@
 
 | 字段 | 当前值 | 证据/链接 | 更新时间 |
 |---|---|---|---|
-| 当前阶段 | CR-0012 本地实施完成待审核：governance contract consumer-ready 协议硬化已在 `feat/contract-consumer-ready` 工作树完成，尚未 commit/push | [CR-0012](changes/CR-0012.md)、[D-0016](DECISIONS.md) | 2026-12-03 |
-| 当前目标 | 完成 CR-0012 本地实施人工审核；commit、push、PR、merge、issue #12 评论/关闭与 release/tag 均需当次明确授权 | GitHub issue #12、CR-0012 | 2026-12-03 |
-| 最近明确批准 | 用户阅读 issue #12 分析和推荐方案后回复“同意，按推荐执行”；批准范围限 CR-0012 创建与本地实施 | 本轮用户指示、D-0016 | 2026-12-03 |
-| 本地验证状态 | CR-0012 实施后完整本地验证通过；结果见本文件验证快照（历史观察） | 本文件验证快照 | 2026-12-03 |
-| 下一审核门 | CR-0012 本地实施审核；获当次明确授权后才可 commit/push/PR，issue #12 收尾和远端操作另行授权 | 本文件 | 2026-12-03 |
+| 当前阶段 | CR-0013 本地实施待审核：runtime link/main worktree 治理纠正已在 `docs/runtime-link-governance` feature worktree 完成，尚未 commit/push | [CR-0013](changes/CR-0013.md)、[D-0017](DECISIONS.md) | 2026-12-03 |
+| 当前目标 | 完成 CR-0013 本地实施人工审核；commit、push、PR、merge 与 release/tag 均需当次明确授权 | CR-0013、D-0017 | 2026-12-03 |
+| 最近明确批准 | 用户明确 copy/link 与 main/worktree 正确语义，并指示“删除，加文档治理”；批准范围限 CR-0013 本地实施、删除 obsolete detached main worktree、重连 runtime link | 本轮用户指示、D-0017 | 2026-12-03 |
+| 本地验证状态 | CR-0013 文档治理修改后完整本地验证通过；结果见本文件验证快照（历史观察） | 本文件验证快照 | 2026-12-03 |
+| 下一审核门 | CR-0013 本地实施审核；获当次明确授权后才可 commit/push/PR/merge | 本文件 | 2026-12-03 |
 
 ## 外部可变事实索引
 
@@ -50,9 +50,10 @@
 | Q-0008 | 是否批准 CR-0005：建立机器可读 governance contract | companion/consumer 架构演进 | 用户回复“批准三个cr” | resolved |
 | Q-0009 | 是否批准 CR-0006：补齐本仓库自身版本与运行时安装源治理基线 | 自我治理一致性和 contract/version 可信度 | 用户回复“批准三个cr”；许可证和自动安装器仍另行决策 | resolved |
 | Q-0010 | 是否批准 CR-0007：外部化 CI/远端实时状态并重构 PROJECT_STATUS 时间语义 | 解决状态文件永远滞后和自引用问题 | 用户回复“批准三个cr” | resolved |
-| Q-0011 | 本机 runtime 当前使用 live 开发链接（junction 指向开发工作区）；是否以及何时切换为稳定安装来源 | runtime 消费内容可确定、可回退 | 用户澄清 link 是一等方式、目标由用户选择；本项目级决策为链接到稳定 main worktree（D-0012），PR merge 后执行切换 | resolved |
+| Q-0011 | 本机 runtime 当前使用 live 开发链接（junction 指向开发工作区）；是否以及何时切换为稳定安装来源 | runtime 消费内容可确定、可回退 | 用户澄清 link 是一等方式、目标由用户选择；D-0012 的稳定 worktree 实施口径已由 D-0017 澄清并取代：link 锚定唯一主 main 工作树，固定版本用 copy | resolved |
 | Q-0012 | 是否批准 CR-0011：协作闭环与文档生命周期一致性 | 遗留语义失步、跨项目协作、post-merge 清场 | 用户批准实施（D-0015）；branch protection 未授权不配置 | resolved |
-| Q-0013 | 是否授权 CR-0012 commit/push/PR，以及后续 issue #12 评论/关闭 | 远端同步、人工审核和 issue 收尾 | 先审核本地实施包；每个远端/平台动作逐项当次授权 | open |
+| Q-0013 | 是否授权 CR-0012 commit/push/PR，以及后续 issue #12 评论/关闭 | 远端同步、人工审核和 issue 收尾 | 用户已按顺序授权 commit/push/PR/merge/issue 评论与关闭；执行结果以 GitHub 平台现场查询为准 | resolved |
+| Q-0014 | 是否授权 CR-0013 commit/push/PR/merge | 文档治理变更同步远端 | 先审核本地实施包；每个远端/平台动作逐项当次授权 | open |
 
 ## 验证快照（历史观察）
 
@@ -117,6 +118,8 @@
 | 2026-12-03 | 用户评审反馈后 CR-0011 重写版完整本地验证：`check_prepush.py --repo .` + `git diff --check` | pass | 验证在写入本行前执行，覆盖除本行外的当前工作树；0 个 outgoing 提交，未 commit/push |
 | 2026-12-03 | PR-A 提交前 `check_prepush.py --repo .` | pass | 验证在写入本行前执行，覆盖除本行外的当前工作树；0 个 outgoing 提交（尚未 commit） |
 | 2026-12-03 | CR-0011 收尾 PR 提交前 `check_prepush.py --repo .`（含 doc lifecycle 检查） | pass | 验证在写入本行前执行；实施期间四次 push 均由本机 pre-push hook 自动触发并全绿，平台实测：issue #4 跟踪执行状态、branch protection strict check 拒绝 behind merge、PR 模板随 PR-D 合并生效 |
+| 2026-12-03 | main/worktree/runtime 现场纠正：本地 main fast-forward 到远端 merge 后状态；两个 runtime link 重指主 main 工作树；obsolete detached main worktree 删除前 clean 并已移除 | pass | 此为当次历史观察；不记录本机私有路径，runtime 当前状态仍需现场查询 |
+| 2026-12-03 | CR-0013 文档治理实施后完整本地验证：`python skill/agents-md-authoring/scripts/check_prepush.py --repo .` + `git diff --check` | pass | 写入本行前首次执行；最终文档编辑后复跑亦通过，覆盖当前 feature worktree；0 个 outgoing 提交，未 commit/push；CI 未真实运行 |
 
 ## 裁剪/不适用项
 
@@ -124,5 +127,5 @@
 |---|---|---|---|
 | UI 粗图/高保真/Demo 三阶段 | 不适用 | 本项目无产品 UI | 若未来提供可视化模板预览/管理界面 |
 | 后端/数据库文档 | 不适用 | 无服务端与持久化 | 若未来增加服务化能力 |
-| 多分支并行门禁本仓库启用 | 暂不适用 | 当前无活跃并行 feature/worktree 开发；已合并分支清场纳入 CR-0011 | 出现并行 feature/worktree 开发或跨项目并行 PR 时 |
+| 多分支并行门禁本仓库启用 | 暂不适用 | 当前无多 feature 并行开发；单个短生命周期 feature worktree 属正常分支流程，已合并分支清场纳入 CR-0011 | 出现多条 feature/worktree 并行开发或跨项目并行 PR 时 |
 | `docs/agent-rules/` 本仓库启用 | 暂不适用 | 单领域 skill 项目，无多模块边界 | 出现多领域/多模块时 |

@@ -23,3 +23,4 @@
 - 新增 `LICENSE`：LGPL-2.1 only（CR-0008）。
 - 新增 `check_prepush.py` 本地 pre-push 门禁与 `hooks/pre-push` 样板：一键镜像 CI，根治 commit 不合规 push 后 CI 失败的复发事故（CR-0009）。
 - `check_commit_messages.py` 默认豁免 merge commit（`--include-merges` 可强制）：修复 GitHub 机器生成 merge commit 误触 CI 失败（CR-0010）。
+- 本项目自身 runtime link/main worktree 治理纠正（CR-0013）：固定版本使用 copy 并手动管理；所有 link 锚定唯一主 `main` 工作树；feature 开发使用独立 worktree；merge 后必须 fast-forward 本地 `main`。`references/common-pitfalls.md` 新增 link+frozen worktree 语义混淆复盘。

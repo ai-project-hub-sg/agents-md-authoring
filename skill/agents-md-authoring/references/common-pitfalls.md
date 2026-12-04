@@ -294,3 +294,22 @@ B/C/D 已提交 CI 时 B/C 的 merge 和 issue 更新还没做。最终虽一致
 2. checkbox 只用于平台无法自动追踪的操作项，且必须当场勾——完成态 = 结果绿 + 记录当场写完；
 3. 禁止批量补记；会话中断恢复时以平台现场查询为准重建状态，不信任手工镜像；
 4. 评审问题时问一句"这个状态是平台自动追踪的，还是手工维护的？"——后者都是滞后候选。
+
+## 31. 用 link + frozen worktree 模拟固定版本：copy/link 语义混淆，runtime 悄悄过期
+
+真实案例：本仓库曾把“稳定 main worktree”误解为 detached/frozen runtime 快照，让 runtime link 指向旧提交；
+与此同时 feature 分支在主工作区开发、远端 PR merge 后本地 `main` 没有立即 fast-forward。
+结果是远端 main、本地 main、runtime link 三者指向三个不同版本，排查时无法说明 runtime 到底消费什么。
+
+根因是混淆两种安装语义：`copy` 才是固定版本快照，升级/回退由用户手动管理；
+`link` 是实时消费源目录当前状态。用 link 指向 frozen worktree 会制造出第三种模糊语义：
+名义上是 link，实际上长期不更新；名义上是“稳定”，实际上只是过期。
+
+正确做法：
+
+1. 要固定版本就 `copy` 安装，手动管理版本和更新；不要用 link+frozen worktree 模拟 copy。
+2. 若项目决定 runtime 跟随 main，link 必须指向唯一的主 `main` 工作树；
+   该工作树保持 checkout `main`，merge 后立即 fetch/fast-forward 到 `origin/main`。
+3. feature/fix/docs 分支在独立 worktree 或独立工作区开发，不把主 `main` 工作树切到 feature。
+4. merge 后核对本地 `main` 已同步远端最新版本，再认为 closeout 完成；
+   否则 runtime“跟随 main”只是口头成立，实际仍停在旧版本。

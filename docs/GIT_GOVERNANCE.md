@@ -50,9 +50,10 @@ git -c user.name=notebook -c user.email=ai-project-hub@outlook.com commit ...
 merge API 返回成功不等于工作完成。每次 merge 后必须当场完成以下核对，执行记录写在**当次 PR** 的 checklist/comment 里（模板见 `.github/PULL_REQUEST_TEMPLATE.md`），不写回本文件：
 
 1. 核对 main 最新 CI 是否通过；失败立即按 incident 处理，不当作完成。
-2. 处理 head branch：删除需用户明确授权（本仓库不启用 auto-delete，D-0015）；保留须写明原因。
-3. 关闭对应 issue，或说明为什么还不能关闭。
-4. 若 PROJECT_STATUS 有本仓库控制状态需要更新，后续小 PR/提交处理；任何外部实时状态（CI/分支/issue 状态）不写回仓库文档冒充当前值。
+2. 立即 fetch 并将本地 `main` fast-forward 到 `origin/main`；本地 `main` 不得与远端 main 长期分离。若主 `main` 工作树是 runtime link 来源，这一步同时使 runtime 消费最新 main；无法 fast-forward 时必须停止并报告，不得静默忽略。
+3. 处理 head branch：删除需用户明确授权（本仓库不启用 auto-delete，D-0015）；保留须写明原因。
+4. 关闭对应 issue，或说明为什么还不能关闭。
+5. 若 PROJECT_STATUS 有本仓库控制状态需要更新，后续小 PR/提交处理；任何外部实时状态（CI/分支/issue 状态）不写回仓库文档冒充当前值。
 
 **完成态定义与时序硬规则**：一次 merge 的"完成"= main CI 绿 + 清场记录**当场**写完。在开始下一件实现工作（新分支/新代码）之前必须完成当次清场记录；**禁止批量补记**——批量补记必然滞后，会话中断重启后状态即失真（2026-12-03 CR-0011 实施实测教训：PR 合并很久后 issue 才更新）。
 

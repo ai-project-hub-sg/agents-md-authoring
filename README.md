@@ -62,7 +62,7 @@ skill/agents-md-authoring/SKILL.md
 - Git 署名、作者身份和远端传输政策在 `docs/GIT_GOVERNANCE.md`。
 - CI 触发、质量检查和 checkout 例外在 `docs/CI_CD.md`。
 - 版本政策在 `docs/VERSIONING.md`，当前开发目标版本在根 `VERSION`，用户可见变化在 `CHANGELOG.md`。
-- skill 安装来源政策在 `docs/DEVELOPMENT.md`：copy 与 link 是语义平等的一等消费方式，安装目标由用户显式选择（D-0012）；本项目自身 runtime 链接到稳定 main worktree 是项目级决策，不是普遍要求。
+- skill 安装来源政策在 `docs/DEVELOPMENT.md`：copy 与 link 是语义平等的一等消费方式，安装目标由用户显式选择（D-0012）；本项目自身 runtime link 锚定唯一主 `main` 工作树并随 merge 后同步更新，固定版本使用 copy（D-0017），这不是对其他项目的普遍要求。
 
 ## 安装
 
