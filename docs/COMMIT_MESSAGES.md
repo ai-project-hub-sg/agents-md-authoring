@@ -1,6 +1,6 @@
 # Commit Message 规范
 
-本文件是本仓库 commit message 的唯一权威规范。检查脚本和本文件必须同步演进。
+本文件是本仓库 commit message 的唯一权威规范。检查脚本和本文件必须同步演进。`skill/agents-md-authoring/references/commit-messages.md` 是可复用 guidance，`assets/COMMIT_MESSAGES.template.md` 是下游项目模板；三者语义必须保持一致。
 
 ## 格式
 
@@ -14,14 +14,47 @@ Refs: <CR/issue/decision；没有可省略>
 ```
 
 - type 英文小写：`feat|fix|docs|style|refactor|test|chore|ci|perf|revert`。
-- scope 可选，英文短名词。
-- 摘要中文，具体说明对象和变化，不超过 72 字符。
+- scope 可选；机器字符集为小写 ASCII 字母或数字开头，后续可含小写 ASCII 字母、数字、`.`、`_`、`/`、`-`。
+- 完整首行（含 type、可选 scope、`: ` 和摘要）显示宽度不超过 **72 显示列**。
+- 摘要中文，具体说明对象和变化。
 - 正文中文，不能为空；重要变更应分点说明。
 - `验证：` 必填。
+- `Refs:` 可省略；涉及 CR、issue 或决策时应填写。
+
+### 72 显示列的计算口径
+
+72 来自 80 列终端和 email/patch 工作流的可读性传统，本质是显示宽度约束，不是 Git 的硬限制。为避免中文宽字符失真，本仓库按**完整首行**计算显示宽度：
+
+- Unicode East Asian Wide/Fullwidth 字符计 2 列；
+- East Asian Ambiguous 字符在中文项目语境下按宽字符保守计 2 列；
+- 其他字符默认计 1 列；
+- 组合符和零宽格式字符计 0 列；
+- 这是零依赖工程近似，不声称覆盖所有 grapheme cluster 或字体排版差异。
+
+`docs(governance): ` 这类前缀也占用显示宽度；摘要不能只按自身字符数判断是否超长。
+
+## type 语义
+
+按**主导变化**选择 type。type 语义无法由 checker 机器证明；checker 只检查枚举、结构、宽度、信息下限、CJK、验证行、高置信度 AI 署名模式和高置信度秘密模式。
+
+| type | 使用场景 |
+|---|---|
+| `feat` | 新增用户、consumer 或 agent 可见能力；包括新检查机制、contract 能力、安装器能力或 workflow 之外的工具功能 |
+| `fix` | 修复可执行代码、脚本、检查器、安装器或流程机制的缺陷/误判 |
+| `docs` | 文档-only 变化；包括治理规则、流程语义、决策记录、CR、审核规则、文档归属澄清。即使治理文档会影响 agent 行为，只要没有改可执行实现，仍用 `docs` |
+| `style` | 格式、排版、空白，不改变语义 |
+| `refactor` | 代码重构，不改变外部行为 |
+| `test` | 测试-only 或测试基础设施变化；生产检查脚本的行为变化用 `feat`/`fix`，不是 `test` |
+| `chore` | 依赖整理、清理、构建辅助维护等不改变文档语义或代码行为的杂务 |
+| `ci` | CI/CD workflow、触发条件、流水线检查配置 |
+| `perf` | 性能优化 |
+| `revert` | 回滚既有提交 |
+
+混合变更按主导语义效果选择；必要时拆分提交。不要用 `chore` 承载治理规则变化，也不要用 `docs` 隐藏脚本行为变化。
 
 ## 摘要质量标准
 
-禁止低信息量摘要：`更新文档`、`修复问题`、`优化结构`、`misc`、`wip`。
+禁止低信息量摘要：`更新文档`、`修复问题`、`优化结构`、`misc`、`wip`。机器检查还要求摘要至少 4 个 Unicode 字符，并能检出 CJK 字符。
 
 好的摘要应让 `git log --oneline` 能判断基本意图，例如：
 
@@ -37,6 +70,14 @@ fix(commit): 阻止空正文提交进入检查通过状态
 1. 为什么改。
 2. 改了什么关键行为/契约/文档归属。
 3. 不改什么、兼容影响、风险或后续事项。
+
+机器检查的最低下限是：排除 `验证：` 行后，正文至少 30 个非空白 Unicode 字符，并能检出 CJK 字符。该下限可用 checker 的 `--min-body-chars` 调整；通过下限不代表正文质量合格。
+
+`验证：` 行必须位于行首，使用全角冒号，且冒号后立即有非空白内容，例如：
+
+```text
+验证：python tests/test_reference_scripts.py 通过
+```
 
 ## AI 署名
 
@@ -67,9 +108,13 @@ git log --format=%B -n 1 | python skill/agents-md-authoring/scripts/check_commit
 2. 机器检查三层：`--git-range` 模式严格 UTF-8 解码（非法字节直接 FAIL）；摘要和正文必须含 CJK 字符——实测 Git for Windows 会把非法字节按 Latin-1 转码为合法 UTF-8 mojibake（无 CJK），PowerShell 管道损坏产物为 ASCII `?`，两者都靠 CJK 检查兜底，严格 UTF-8 检查覆盖其他平台/工具链的原始字节场景。
 3. 控制台输出的显示层 mojibake 属 cosmetic，不影响 git 中存储的字节，不在检查范围内。
 
-## merge commit 豁免
+## merge commit 语义与豁免
 
-`check_commit_messages.py` 在 `--git-range` 模式下默认豁免 merge commit（机器生成的集成点，不适用人工创作的中文/信息密度规范）：透明提示跳过数量，`--include-merges` 可强制检查。豁免后 range 无人工提交时 vacuously 通过。背景：GitHub 自动生成的 `Merge pull request ...` message 是全英文机器文本，曾导致 main 上两个 merge commit CI 失败（CR-0010）。人工 commit 的要求不变。
+`merge` **不是**普通人工 commit 的合法 type，不在上方 type 枚举中。本仓库历史中使用的 `merge(pr): ...` 只是人工定制 merge commit 标题的展示约定，不表示普通提交可以使用 `merge` type。
+
+`check_commit_messages.py` 在 `--git-range` 模式下默认**结构性豁免** merge commit：它按 Git 父提交数量识别 merge commit，不判断 message 是平台默认文本还是人工定制文本。豁免理由是 merge commit 是集成点，实质性人工创作和验证责任属于被合并的普通提交以及 merge 后核对流程；该豁免透明提示跳过数量，豁免后 range 无人工提交时 vacuously 通过。
+
+`--include-merges` 是诊断严格模式：它把 merge commit 也按普通人工 commit 规则检查。它不是本仓库 merge message 的合格标准，也不是 CI 门禁；因此平台默认英文 `Merge pull request ...` 或不符合普通 type 枚举的 `merge(pr): ...` 在该模式下失败都属于预期。背景：GitHub 默认 merge message 曾被普通规则误判为 CI 失败（CR-0010）。人工 commit 的要求不变。
 
 ## push 前检查 outgoing 提交
 

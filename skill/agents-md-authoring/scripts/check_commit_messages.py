@@ -7,6 +7,7 @@ import locale
 import re
 import subprocess
 import sys
+import unicodedata
 from pathlib import Path
 
 TYPES = "feat|fix|docs|style|refactor|test|chore|ci|perf|revert"
@@ -86,6 +87,22 @@ def visible_len(text: str) -> int:
     return len(re.sub(r"\s+", "", text))
 
 
+def display_width(text: str) -> int:
+    """返回终端显示宽度的确定性近似值。
+
+    参考 wcwidth 的工程语义：East Asian Wide/Fullwidth 计 2 列；Ambiguous
+    在中文项目语境下按宽字符保守计 2 列；其他字符默认计 1 列；组合符和
+    零宽格式字符不计列。该函数用于 commit 首行门禁，不声称完整实现终端/字体的
+    grapheme cluster 排版差异。
+    """
+    width = 0
+    for char in text:
+        if unicodedata.combining(char) or unicodedata.category(char) in {"Mn", "Me", "Cf"}:
+            continue
+        width += 2 if unicodedata.east_asian_width(char) in {"W", "F", "A"} else 1
+    return width
+
+
 def check_message(text: str, allow_ai: bool = False, min_body_chars: int = 30) -> list[str]:
     errors: list[str] = []
     subject, body = split_message(text)
@@ -98,8 +115,9 @@ def check_message(text: str, allow_ai: bool = False, min_body_chars: int = 30) -
         errors.append(f"摘要信息量为零或过低：{summary!r}")
     if not re.search(r"[一-鿿]", summary):
         errors.append("摘要未检出中文字符；默认要求中文摘要")
-    if len(subject) > 72:
-        errors.append("首行超过 72 字符")
+    subject_width = display_width(subject)
+    if subject_width > 72:
+        errors.append(f"完整首行超过 72 显示列（当前 {subject_width} 列）")
     if not body:
         errors.append("正文为空；必须说明为什么改、改了什么、边界/影响")
     else:
@@ -179,7 +197,7 @@ def main() -> int:
     parser.add_argument("--allow-ai-attribution", action="store_true", help="允许 AI 署名")
     parser.add_argument("--min-body-chars", type=int, default=30)
     parser.add_argument("--include-merges", action="store_true",
-                        help="也检查 merge commit（默认豁免：merge commit 是机器生成的集成点，不适用人工创作规范）")
+                        help="诊断严格模式：按普通人工 commit 规则也检查 merge commit；默认结构性豁免 merge commit")
     args = parser.parse_args()
 
     items: list[tuple[str, str, str | None]] = []

@@ -14,14 +14,35 @@ Refs: <CR/issue/decision；没有可省略>
 ```
 
 - type 英文小写：`feat|fix|docs|style|refactor|test|chore|ci|perf|revert`。
-- scope 可选，英文短名词。
-- 摘要中文，具体说明对象和变化，不超过 72 字符。
+- scope 可选；机器字符集为小写 ASCII 字母或数字开头，后续可含小写 ASCII 字母、数字、`.`、`_`、`/`、`-`。
+- 完整首行（含 type、可选 scope、`: ` 和摘要）显示宽度不超过 72 显示列；Wide/Fullwidth 字符计 2 列，Ambiguous 字符在中文项目语境下保守计 2 列，组合符和零宽格式字符计 0 列。
+- 摘要中文，具体说明对象和变化。
 - 正文中文，不能为空；重要变更应分点说明。
 - `验证：` 必填。
+- `Refs:` 可省略；涉及 CR、issue 或决策时应填写。
+
+## type 语义
+
+按主导变化选择 type：
+
+| type | 使用场景 |
+|---|---|
+| `feat` | 新增用户、consumer 或 agent 可见能力 |
+| `fix` | 修复可执行代码、脚本、检查器或流程机制的缺陷 |
+| `docs` | 文档-only 变化；包括治理规则、流程语义、决策记录和文档归属澄清 |
+| `style` | 格式、排版，不改变语义 |
+| `refactor` | 重构，不改变外部行为 |
+| `test` | 测试-only 或测试基础设施变化；生产检查脚本行为变化用 `feat`/`fix` |
+| `chore` | 依赖整理、清理、构建辅助维护等无语义变化的杂务 |
+| `ci` | CI/CD workflow、触发条件、流水线检查配置 |
+| `perf` | 性能优化 |
+| `revert` | 回滚既有提交 |
+
+`docs` 与 `chore` 不混用：治理规则变化用 `docs`；无语义变化的维护杂务才用 `chore`。type 语义无法完全机器证明，checker 只检查枚举和结构。
 
 ## 摘要质量标准
 
-禁止低信息量摘要：`更新文档`、`修复问题`、`优化结构`、`misc`、`wip`。
+禁止低信息量摘要：`更新文档`、`修复问题`、`优化结构`、`misc`、`wip`。参考实现的机器下限是摘要至少 4 个 Unicode 字符并检出 CJK 字符。
 
 好的摘要应让 `git log --oneline` 能判断基本意图，例如：
 
@@ -37,6 +58,14 @@ fix(commit): 阻止空正文提交进入检查通过状态
 1. 为什么改。
 2. 改了什么关键行为/契约/文档归属。
 3. 不改什么、兼容影响、风险或后续事项。
+
+参考实现的默认机器下限是：排除 `验证：` 行后至少 30 个非空白 Unicode 字符，并能检出 CJK 字符。
+
+`验证：` 行必须位于行首，使用全角冒号，且冒号后立即有非空白内容。
+
+## merge commit 边界
+
+`merge` 不是普通人工 commit 的合法 type。项目可以另外约定人工定制 merge commit 标题（例如 `merge(pr): ...`），但普通提交不得复用该 type。参考 checker 默认结构性豁免 merge commit；`--include-merges` 只是按普通人工 commit 规则检查 merge commit 的诊断严格模式，不是 merge message 的合格标准。
 
 ## AI 署名
 

@@ -7,7 +7,7 @@
 | 场景 | 允许身份 | 处理方式 |
 |---|---|---|
 | 本地普通提交 | `notebook <ai-project-hub@outlook.com>` | 提交前检查 author/committer |
-| GitHub PR merge commit | 暂无默认允许 | 未来如发生，需用户确认后加入 |
+| GitHub PR merge commit | 政策未决 | 历史中已出现；存在不等于批准，需用户确认后写入允许身份 |
 | 其他身份 | 无默认允许 | 暂停并询问用户 |
 
 说明：用户指定使用 “github-ai” 身份。结合既有项目，本仓库将其解释为：GitHub 侧账号/组织 `ai-project-hub-sg`，SSH host 别名 `git@github-ai`，本地提交作者 `notebook <ai-project-hub@outlook.com>`。
@@ -43,7 +43,7 @@ git -c user.name=notebook -c user.email=ai-project-hub@outlook.com commit ...
 - 默认分支：`main`。
 - 当前状态：`origin` 已配置为 SSH remote；首次 push 已于 2026-11-29 完成。后续 push 仍需当次明确授权。
 - push、PR、merge 或 release 均需当次明确授权；2026-11-29 首次 push 已按当次授权执行。
-- 未来协作建议：禁止直接 push `main`；短期分支 `feat/<short-kebab>`、`fix/<short-kebab>`、`chore/<short-kebab>`；独立 PR squash 合并；合并后清理本地/远端分支。
+- 分支合并政策：禁止直接 push `main`；短期分支 `feat/<short-kebab>`、`fix/<short-kebab>`、`chore/<short-kebab>`；独立 PR 使用 merge commit 合并以保留分步提交历史；合并后清理本地/远端分支。
 
 ## merge 后清场（post-merge closeout）
 
@@ -112,3 +112,4 @@ merge API 返回成功不等于工作完成。每次 merge 后必须当场完成
 | 2026-12-03 | 删除三个已合并滞留远端分支；明确不启用 auto-delete head branches，删除分支一律需当次明确授权 | 用户逐项授权（D-0015）；删除前逐一核验已 merged 进 main |
 | 2026-12-03 | 新增 merge 后清场一节：规则在本文件、执行记录在当次 PR、外部事实在平台 | CR-0011/D-0015 实施 |
 | 2026-12-03 | 历史观察：main 已配置 branch protection（required check `checks`、strict、enforce_admins），PR #6 merge 被 behind 状态拒绝证实其生效 | API 现场核验；外部可变事实，不代表当前值 |
+| 2026-12-03 | 修正 PR 合并方式为 merge commit；GitHub PR merge commit 作者身份改记为政策未决而非“未来如发生” | CR-0014/D-0018 文档审计；身份政策仍需用户另行决策（Q-0016） |

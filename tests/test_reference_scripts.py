@@ -94,6 +94,32 @@ class CommitMessageEncodingTests(unittest.TestCase):
         self.assertIn("缺少必填的 `验证：` 行", invalid.stdout)
 
 
+class CommitMessageDisplayWidthTests(unittest.TestCase):
+    def message_with_subject(self, subject: str) -> str:
+        return (
+            subject + "\n\n"
+            "正文说明为什么修改、修改了什么以及边界影响，长度足够覆盖正文信息密度下限。\n\n"
+            "验证：python tests/test_reference_scripts.py 通过。\n"
+        )
+
+    def test_display_width_counts_wide_and_zero_width_chars(self) -> None:
+        module = load_module("check_commit_messages")
+        self.assertEqual(module.display_width("abc"), 3)
+        self.assertEqual(module.display_width("中文"), 4)
+        self.assertEqual(module.display_width("——"), 4)
+        self.assertEqual(module.display_width("e\u0301"), 1)
+        self.assertEqual(module.display_width("a\u200db"), 2)
+
+    def test_subject_width_limit_uses_display_columns(self) -> None:
+        passing_subject = "fix: " + ("中" * 33) + "x"  # 5 + 66 + 1 = 72 显示列
+        failing_subject = "fix: " + ("中" * 33) + "xy"  # 5 + 66 + 2 = 73 显示列
+        ok = run_script_bytes("check_commit_messages.py", self.message_with_subject(passing_subject).encode("utf-8"), "--stdin")
+        self.assertEqual(ok.returncode, 0, ok.stdout)
+        bad = run_script_bytes("check_commit_messages.py", self.message_with_subject(failing_subject).encode("utf-8"), "--stdin")
+        self.assertEqual(bad.returncode, 1)
+        self.assertIn("完整首行超过 72 显示列", bad.stdout)
+
+
 class DocLifecycleTests(unittest.TestCase):
     def make_repo(self, root: Path, decisions: str, cr_status: str = "approved", extra_docs: dict[str, str] | None = None) -> None:
         (root / "docs" / "changes").mkdir(parents=True)
@@ -109,13 +135,13 @@ class DocLifecycleTests(unittest.TestCase):
     def test_valid_repo_passes(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            self.make_repo(root, "### D-0001：测试决策\n")
+            self.make_repo(root, "### D-0001：测试决策\n- 状态：approved\n")
             self.assertEqual(self.run_checker(root).returncode, 0)
 
     def test_invalid_status_and_stale_pending_decision_fail(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            self.make_repo(root, "### D-0001：测试决策\n", cr_status="approved")
+            self.make_repo(root, "### D-0001：测试决策\n- 状态：approved\n", cr_status="approved")
             cr = root / "docs" / "changes" / "CR-0001.md"
             cr.write_text("# CR-0001：测试\n\n- 状态：approved\n- 关联决策：待建 D-0001\n", encoding="utf-8")
             result = self.run_checker(root)
@@ -132,7 +158,7 @@ class DocLifecycleTests(unittest.TestCase):
             root = Path(tmp)
             self.make_repo(
                 root,
-                "### D-0001：测试决策\n",
+                "### D-0001：测试决策\n- 状态：approved\n",
                 extra_docs={"NOTE.md": "引用不存在的 D-9999 应失败；跨项目 gh-token-broker:D-0019 不算本仓库引用。\n"},
             )
             result = self.run_checker(root)
@@ -142,6 +168,51 @@ class DocLifecycleTests(unittest.TestCase):
 
             (root / "docs" / "NOTE.md").write_text("跨项目引用 gh-token-broker:D-0019 单独存在时通过。\n", encoding="utf-8")
             self.assertEqual(self.run_checker(root).returncode, 0)
+
+    def test_decision_heading_status_duplicate_and_reference_only(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            bad_decisions = (
+                "### D-0001：测试决策\n- 状态：doing\n\n"
+                "### D-0001：重复决策\n- 状态：approved\n"
+            )
+            self.make_repo(root, bad_decisions)
+            result = self.run_checker(root)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("D-0001", result.stdout)
+            self.assertIn("重复", result.stdout)
+            self.assertIn("不在枚举", result.stdout)
+
+            reference_only = "### D-0001：测试决策\n- 状态：approved\n\n这里引用 D-9999，但它不是决策 heading。\n"
+            (root / "docs" / "DECISIONS.md").write_text(reference_only, encoding="utf-8")
+            result = self.run_checker(root)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("D-9999", result.stdout)
+
+            clean = "### D-0001：测试决策\n- 状态：approved\n"
+            (root / "docs" / "DECISIONS.md").write_text(clean, encoding="utf-8")
+            self.assertEqual(self.run_checker(root).returncode, 0)
+
+    def test_duplicate_test_plan_ids_fail_and_unique_ids_pass(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            duplicate_plan = (
+                "| T-0001 | 场景一 | 方法 | 期望 |\n"
+                "| T-0001 | 场景二 | 方法 | 期望 |\n"
+            )
+            self.make_repo(root, "### D-0001：测试决策\n- 状态：approved\n", extra_docs={"TEST_PLAN.md": duplicate_plan})
+            result = self.run_checker(root)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("T-0001", result.stdout)
+
+            unique_plan = (
+                "| T-0001 | 场景一 | 方法 | 期望 |\n"
+                "| T-0002 | 场景二 | 方法 | 期望 |\n"
+            )
+            (root / "docs" / "TEST_PLAN.md").write_text(unique_plan, encoding="utf-8")
+            self.assertEqual(self.run_checker(root).returncode, 0)
+
+
 class CommitMessageGitRangeEncodingTests(unittest.TestCase):
     def git(self, root: Path, *args: str) -> None:
         subprocess.run(["git", *args], cwd=root, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

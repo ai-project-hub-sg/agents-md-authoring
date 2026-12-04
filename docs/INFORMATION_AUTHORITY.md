@@ -7,7 +7,7 @@
 | 当前阶段、验证快照、未决事项 | `docs/PROJECT_STATUS.md` | 简短链接或引用 |
 | 用户批准、项目决策、替代方案 | `docs/DECISIONS.md` | 摘要引用，不复制完整证据 |
 | 作者身份、AI 署名、push/merge 权限、远端传输与凭据边界 | `docs/GIT_GOVERNANCE.md` | AGENTS 顶部即时摘要 |
-| 许可证选择与分发合规决策 | `docs/DECISIONS.md`；未来 `LICENSE` | README 只引用，不单独解释 |
+| 许可证文本与选择/批准证据 | `LICENSE`（法律文本）；`docs/DECISIONS.md`（选择理由与批准证据） | README 只引用，不单独解释 |
 | commit message 规则 | `docs/COMMIT_MESSAGES.md` | AGENTS 简短原则 |
 | skill 使用流程 | `skill/agents-md-authoring/SKILL.md` | README/PRD 概述 |
 | 编写原则 | `skill/agents-md-authoring/references/principles.md` | 其他文档引用 |

@@ -43,7 +43,7 @@ CI 运行结果、远端 SHA、分支保护配置的权威在仓库之外的系�
 11. `VERSION` SemVer 与 tag 一致性（tag 上下文）。
 12. governance contract 结构与 required-files 双向防漂移。
 13. PROJECT_STATUS 时间语义（当前快照不得写入外部实时状态）。
-14. 文档生命周期一致性（CR 状态枚举、待建决策交叉引用、D/CR 引用存在性；只查仓库内部可证明矛盾）。
+14. 文档生命周期一致性（CR/D 状态枚举、待建决策交叉引用、D heading 唯一定义、D/CR 引用存在性、已采用 TEST_PLAN `T-xxxx` 编号唯一性；只查仓库内部可证明矛盾）。
 15. governance contract evaluator test vectors 与 coverage example/负例行为（通过 reference scripts 行为测试执行）。
 
 ## CI checkout HTTP(S) 例外
