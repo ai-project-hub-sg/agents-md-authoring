@@ -128,7 +128,7 @@
 - 决定：
   1. 新增根 `VERSION`（初始 `0.1.0-dev`）、`docs/VERSIONING.md`、`CHANGELOG.md`；release tag 使用 `vX.Y.Z` 且必须与 VERSION 一致；`-dev` 不得作为 release tag。
   2. quality CI 启用 `check_version.py`；tag、release、CD、签名、SBOM、artifact 上传均需当次明确授权。
-  3. 本仓库明确属于 `installed_runtime_asset`；runtime 安装内容默认应来自稳定来源（release/tag、冻结 commit 副本或稳定 worktree），live 开发 junction 只是显式记录的开发例外。
+  3. 本仓库明确属于 `installed_runtime_asset`；runtime 安装内容默认应来自稳定来源（release/tag、冻结 commit 副本或稳定 worktree），live 开发 junction 只是显式记录的开发例外。（该泛化框架后由 D-0012 修正为 copy/link 一等选择；本项目实施口径再由 D-0017 澄清。）
   4. 安装源政策写入 `docs/DEVELOPMENT.md`；任何改变本机 runtime 链接目标的操作需当次单独确认。
   5. 项目版本与 contract version 相互独立，不混用。
 - 背景/问题：本项目已提供 VERSIONING 模板和 check_version.py，但自身缺少 VERSION/VERSIONING/CHANGELOG 和 version CI 检查；本机 skill 安装依赖指向开发工作区的 junction，未合并改动实时改变 runtime 可见内容。
@@ -164,7 +164,7 @@
   2. 实现 `install.ps1`/`install.sh` 安装器（Q-0003 关闭）：copy 为默认；link 需用户显式指定；参数命名不用 `--dev-link`（dev 有开发环境/Devin 歧义）。中文/Unicode/空格路径为一等输入；已存在非空目标默认拒绝、force 先备份；摘除 junction/symlink 用非递归方式，绝不顺链删除源内容；dry-run 不写盘。
   3. copy 与 link 是**语义平等的一等选择**，两个维度：时间上 copy=冻结快照/更新需重装、link=即时生效（含未提交中间状态）；空间上 copy=多份独立副本互不影响（多项目可各有独立版本）、link=共享同源一改全改（多 runtime 同步）。治理要求是显式决策并理解语义，**不是强制稳定来源**；链接源指向哪里是用户决策，安装器不得把来源政策编码进去（责任耦合）。这修正了 CR-0005/0006 的"稳定来源默认、live 为例外"框架。
   4. 许可证选择 **LGPL-2.1 only**（Q-0004 关闭）：only 表示不自动升级到更新版本；复制脚本/模板须保留许可声明。
-  5. 本项目自身 runtime 链接到只跟随 main 的稳定 worktree（Q-0011 关闭）：这是**项目级决策**，理由是本项目处于活跃开发期、半成品不应直达 runtime；不推广为对其他项目的普遍要求。
+  5. 本项目自身 runtime 链接到只跟随 main 的稳定 worktree（Q-0011 关闭）：这是**项目级决策**，理由是本项目处于活跃开发期、半成品不应直达 runtime；不推广为对其他项目的普遍要求。（该表述的实施口径由 D-0017 澄清并取代：不是 frozen/detached main worktree，而是唯一主 `main` 工作树随远端 main 同步。）
 - 背景/问题：四个开放问题长期悬置；初版安装源治理把"稳定"当普遍强制，混淆了工具职责与用户决策，且漏掉 copy/link 的空间维度（独立副本 vs 共享同源）。
 - 替代方案：维持"稳定默认+live 例外"（错误建模用户需求）；安装器内置 main worktree 检查（责任耦合）；GPL/MIT（用户已明确选择 LGPL-2.1 only）。
 - 批准证据：用户逐项决策回复（仓库名/copy+link 默认 copy 不用 --dev-link/LGPL-2.1 only/link 用户指定），随后两次纠正语义框架并补充中文路径硬约束。
@@ -237,6 +237,24 @@
 - 影响：contract v1.2.0 提供可执行协议参考与机器可验证 coverage artifact；consumer 可用语言无关 test vectors 验证实现一致性。push、PR、merge、issue 评论/关闭和 release/tag 仍需当次明确授权。
 - 回滚/变更条件：删除新增 evaluator、vectors、coverage artifact 与定位语义文档，恢复 contract version 即可；若未来强制 coverage JSON 或改变 hash 语义，需新的 CR/MAJOR 决策。
 
+### D-0017：CR-0013 runtime link 与 main/worktree 治理纠正
+
+- 日期：2026-12-03
+- 状态：approved
+- 决定：
+  1. 批准 CR-0013 实施：纠正“稳定 main worktree”被误解为 frozen/detached runtime 快照的问题。
+  2. 固定版本必须使用 `copy` 安装，并由用户手动管理版本、升级和回退；不得用 link 指向 frozen/detached worktree 来模拟 copy。
+  3. 本项目所有 runtime `link` 都必须锚定唯一的主 `main` 工作树中的 skill 源目录；主工作树必须 checkout `main`，并在远端 merge 后及时 fast-forward 到 `origin/main`。
+  4. 本项目不再维护单独的 stable/frozen/detached main worktree；feature/fix/docs 等分支开发必须使用独立 worktree 或独立工作区，不得把主 `main` 工作树切到 feature 分支。
+  5. merge 后同步本地 `main` 是 post-merge closeout 的必备步骤；同步后 runtime link 自然消费最新 main，无需重新安装。
+  6. 安装器继续保持工具中立，只执行用户指定的 copy/link，不把本项目政策硬编码进工具。
+  7. 批准删除 obsolete detached main worktree，并批准把本机两个 runtime link 重连到主 `main` 工作树的 skill 源目录；仓库文档仍不得记录本机私有路径或 runtime 实时状态。
+- 背景/问题：D-0012 的“稳定 worktree”表述在实施中被理解为 frozen main 快照，导致 runtime 长期使用旧版本、本地 `main` 未随远端 merge 同步、feature 分支在主工作区开发，违背用户真实意图。
+- 替代方案：继续 frozen stable worktree（runtime 长期落后且语义模糊）；让安装器强制 main/worktree 布局（工具责任耦合）；只做口头纠正（后续会话会复发）。
+- 批准证据：用户明确指出“如果他要固定在某个版本，他就copy 安装。手动管理版本和更新。所有的link都是要锚定在最新的main上”，并指示“删除，加文档治理”。
+- 影响：runtime link 语义统一为“跟随最新同步 main”；copy/link 职责清晰；merge 后本地 main 同步成为强制 closeout 步骤；feature 开发回到独立 worktree。
+- 回滚/变更条件：恢复旧文档并重建 frozen main worktree 即可回滚，但这会重新引入语义混乱；任何 runtime link 目标变更仍需当次明确确认。
+
 ## 人工批准记录
 
 | 批准对象 | 批准范围 | 批准人/来源 | 日期 | 证据 | 备注 |
@@ -255,8 +273,9 @@
 | CR-0004 commit 与 SSH push | 当前工作区 CR-0004 本地提交、push `main` 并检查 Actions 实际结果 | 用户 | 2026-11-29 | 用户对本轮两项明确授权问题回复“同意” | 仅当次授权；若 CI 失败需修复后再 push、或需仓库设置/PR/release，仍需另行授权 |
 | CI 环境隔离修复 commit 与 SSH push | `tests/test_reference_scripts.py`、TEST_PLAN、PROJECT_STATUS 的修复提交、push `main` 并检查第二次 Actions 结果 | 用户 | 2026-11-29 | 用户在 CI 修复授权问题中选择“commit 并 push” | 仅当次授权；不包含额外修复、强推、PR/release 或仓库设置 |
 | CR-0005/CR-0006/CR-0007 实施 | governance contract、本仓库版本/安装源治理、PROJECT_STATUS 时间语义重构 | 用户 | 2026-12-03 | 用户回复“批准三个cr” | 仅批准实施范围；commit、push、tag/release、runtime 链接变更、许可证与安装器均需另行授权 |
-| CR-0008 开放问题处置 | 仓库名确认、copy/link 安装器、LGPL-2.1 only、runtime 安装决策框架修正 | 用户 | 2026-12-03 | 用户逐项决策并两次纠正语义框架、补充中文路径约束 | 含分别 commit、CI 全绿后 PR 进 main、去除 AI 署名的流程授权；merge 后切换本机 runtime 链接到稳定 main worktree |
+| CR-0008 开放问题处置 | 仓库名确认、copy/link 安装器、LGPL-2.1 only、runtime 安装决策框架修正 | 用户 | 2026-12-03 | 用户逐项决策并两次纠正语义框架、补充中文路径约束 | 含分别 commit、CI 全绿后 PR 进 main、去除 AI 署名的流程授权；merge 后切换本机 runtime 链接到稳定 main worktree（该实施口径后由 D-0017 澄清并取代） |
 | CR-0009 本地 pre-push 门禁 | check_prepush.py + hook 样板 + 文档流程，根治 commit 不合规 CI 失败复发 | 用户 | 2026-12-03 | 用户指示"cr-0009实施，正好验证之前的变更" | 实施范围授权；commit/push/PR 按当次授权另行确认 |
 | CR-0010 merge commit CI 治理事故修复 | checker 豁免 merge commit、merge 后强制核对流程、branch protection | 用户 | 2026-12-03 | 用户指出事故并指示"开一个分支，修复大问题" | 实施范围授权；branch protection 远端设置单独确认 |
 | CR-0011 协作闭环实施 | 文档一致性清算、编码闭环、文档生命周期检查、协作通道模板；含删除三个已合并滞留远端分支与安装本机 pre-push hook 授权 | 用户 | 2026-12-03 | 用户指示"可以执行cr-0011了"、"执行吧，顺便测一测使用github平台来记录运行状态的实际运转情况" | 用户明确不启用 auto-delete head branches；不含 branch protection、merge queue、runtime 变更 |
 | CR-0012 contract consumer-ready 协议硬化 | canonical hash、reference evaluator/test vectors、coverage artifact、companion 定位语义；contract 1.2.0 | 用户 | 2026-12-03 | 用户阅读 issue #12 分析后回复“同意，按推荐执行” | 仅批准本地实施；push、PR、merge、issue 操作、release/tag、远端设置均需另行授权 |
+| CR-0013 runtime link/main worktree 治理纠正 | copy 固定版本、link 锚定唯一主 main 工作树、feature 独立 worktree、merge 后同步本地 main；含删除 obsolete detached main worktree 与重连 runtime link | 用户 | 2026-12-03 | 用户指出 copy/link 正确语义并指示“删除，加文档治理” | 仅批准本地实施与当次 runtime 纠正；commit、push、PR、merge、release/tag、远端设置均需另行授权 |

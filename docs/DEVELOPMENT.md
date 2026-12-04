@@ -94,18 +94,24 @@ python skill/agents-md-authoring/scripts/check_commit_messages.py --git-range HE
 
 安装器安全性质：中文/Unicode 路径一等支持（`install.ps1` 以 UTF-8 BOM 保存，全程 LiteralPath）；目标已存在非空目录默认拒绝、`-Force`/`--force` 先备份再覆盖；摘除已有 junction/symlink 用非递归方式，绝不顺链接删除源内容；`-WhatIf`/`--dry-run` 预览不写盘。
 
-**本项目自身 runtime 的项目级决策**（D-0012）：本机技能库链接到只跟随 main 的稳定 worktree，因为本项目处于活跃开发期，半成品不应直达 runtime。这是本项目的选择，不是安装器或治理清单对其他项目的要求；稳定 worktree 的更新方式是 fetch 后 fast-forward 到 `origin/main`。
+**本项目自身 runtime 的项目级决策**（D-0017，澄清并取代 D-0012 中“稳定 worktree”的实施口径）：
 
-改变本机 runtime 链接目标不属于普通文档修改，需在当次任务中单独确认。本机当前安装事实属于外部可变状态，不写入仓库文档充当实时事实；需要时现场检查链接目标。
+1. 固定版本使用 `copy` 安装：安装时冻结快照，版本升级/回退由用户手动管理；不得用 link 指向 frozen/detached worktree 来模拟 copy。
+2. 本项目所有 runtime `link` 都必须锚定唯一的主 `main` 工作树中的 skill 源目录；主工作树必须 checkout `main`，并在远端 merge 后及时 fast-forward 到 `origin/main`。
+3. 本项目不再维护单独的 stable/frozen/detached main worktree。feature/fix/docs 等分支开发必须使用独立 worktree 或独立工作区，不得把主 `main` 工作树切到 feature 分支。
+4. runtime link 的语义是“实时消费最新同步后的 main”；feature 分支在独立工作区中的修改不会影响 runtime，直到分支合并进远端 main 且本地 main 完成同步。
+
+这是本项目的选择，不是安装器或治理清单对其他项目的普遍要求。改变本机 runtime 链接目标不属于普通文档修改，需在当次任务中单独确认。本机当前安装事实属于外部可变状态，不写入仓库文档充当实时事实；需要时现场检查链接目标，但不得把本机私有路径写入仓库文档。
 
 
 ### PR merge 流程（CR-0010 补强）
 
 1. merge 前核对 PR 头部 commit 的 checks 全绿（必要不充分）。
 2. merge 后**必须现场核对 main post-merge CI**：merge commit 是 merge 时机器生成的新 commit，它的 CI 只能在 merge 后运行；merge API 返回成功 ≠ 结束，main CI 绿才算结束。
-3. API merge 时建议提供中文 `commit_title`/`commit_message` 作为双保险；checker 默认豁免机器生成的 merge commit，但人工重写合并说明仍是更好实践。
-4. merge 后清场（head branch 处理、issue 关闭、状态更新归属）规则权威在 [GIT_GOVERNANCE](GIT_GOVERNANCE.md) "merge 后清场"一节；执行记录在当次 PR checklist。
-5. branch protection 状态是外部可变事实，不得以"API 返回成功"推断 CI 或保护状态；需要时现场查询。历史观察（2026-12-03）：main 已配置 required status check `checks` 且 strict（要求分支 up-to-date）——behind 的 PR 需先合入最新 main 再 merge。
+3. merge 后必须立即 `git fetch origin` 并将本地 `main` fast-forward 到 `origin/main`；无法 fast-forward 时停止并报告。主 `main` 工作树是 runtime link 来源时，这一步也是 runtime 生效的必要步骤。
+4. API merge 时建议提供中文 `commit_title`/`commit_message` 作为双保险；checker 默认豁免机器生成的 merge commit，但人工重写合并说明仍是更好实践。
+5. merge 后清场（head branch 处理、issue 关闭、状态更新归属）规则权威在 [GIT_GOVERNANCE](GIT_GOVERNANCE.md) "merge 后清场"一节；执行记录在当次 PR checklist。
+6. branch protection 状态是外部可变事实，不得以"API 返回成功"推断 CI 或保护状态；需要时现场查询。历史观察（2026-12-03）：main 已配置 required status check `checks` 且 strict（要求分支 up-to-date）——behind 的 PR 需先合入最新 main 再 merge。
 
 ## 版本与 contract
 
