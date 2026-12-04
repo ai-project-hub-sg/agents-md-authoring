@@ -14,6 +14,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -21,11 +22,27 @@ from pathlib import Path
 SCRIPT_DIR = Path(__file__).resolve().parent
 SKILL_DIR = SCRIPT_DIR.parent
 
+# git hook（如 pre-push）会在环境中注入 GIT_DIR 等变量；若不净化，所有子进程
+# （包括测试里在临时目录创建合成仓库的 git init）都会被重定向到真实仓库，
+# 轻则测试误败，重则污染真实仓库 refs/config（本项目实际发生过）。
+# 只保留网络/认证类变量，其余 GIT_* 一律不传给子进程。
+_GIT_ENV_KEEP_PREFIXES = ("GIT_SSH", "GIT_ASKPASS", "GIT_EXEC_PATH")
+
+
+def sanitized_env() -> dict[str, str]:
+    env = {}
+    for key, value in os.environ.items():
+        if key.startswith("GIT_") and not key.startswith(_GIT_ENV_KEEP_PREFIXES):
+            continue
+        env[key] = value
+    return env
+
 
 def run(cmd: list[str], cwd: Path) -> tuple[int, str]:
     proc = subprocess.run(
         cmd, cwd=str(cwd), text=True, encoding="utf-8", errors="replace",
         stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        env=sanitized_env(),
     )
     return proc.returncode, proc.stdout or ""
 
