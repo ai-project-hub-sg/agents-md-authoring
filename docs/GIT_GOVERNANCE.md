@@ -33,8 +33,9 @@ git -c user.name=notebook -c user.email=ai-project-hub@outlook.com commit ...
 - `允许保留署名推送`
 - `push 前必须剥离署名`
 - `每次单独询问`
+- `本项目不添加 AI 署名`
 
-当前约定：`每次单独询问`
+当前约定：`本项目不添加 AI 署名`
 
 未获用户当次明确同意，不在 commit message 中加入 `Co-Authored-By`、`Generated with`、AI 工具链接、bot 邮箱或表情署名。
 
@@ -113,3 +114,4 @@ merge API 返回成功不等于工作完成。每次 merge 后必须当场完成
 | 2026-12-03 | 新增 merge 后清场一节：规则在本文件、执行记录在当次 PR、外部事实在平台 | CR-0011/D-0015 实施 |
 | 2026-12-03 | 历史观察：main 已配置 branch protection（required check `checks`、strict、enforce_admins），PR #6 merge 被 behind 状态拒绝证实其生效 | API 现场核验；外部可变事实，不代表当前值 |
 | 2026-12-03 | 修正 PR 合并方式为 merge commit；GitHub PR merge commit 作者身份改记为政策未决而非“未来如发生” | CR-0014/D-0018 文档审计；身份政策仍需用户另行决策（Q-0016） |
+| 2026-12-04 | AI 署名约定纠正：首版记录“每次单独询问”与用户真实决策不符，更正为“本项目不添加 AI 署名” | 用户确认“ai署名纠正确定修改。本项目不添加AI署名” |
