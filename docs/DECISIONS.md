@@ -27,13 +27,13 @@
 ### D-0003：首版不提供自动安装器
 
 - 日期：2026-11-27
-- 状态：proposed
+- 状态：superseded
 - 决定：首版只提供 skill 源目录与手动复制/链接说明，暂缓 install.ps1/install.sh。
 - 背景/问题：自动安装器涉及目标目录规范、Windows junction、PowerShell 5.1 编码和覆盖策略，需单独设计验证。
 - 替代方案：复制 author/ai-signature-guard 的安装模式；但当前授权范围主要是 AGENTS 编写指导 skill。
-- 批准证据：无，待用户确认。
-- 影响：安装便利性较低，但首版范围更可控。
-- 回滚/变更条件：用户要求安装器或目标目录明确后立即补齐。
+- 批准证据：无；该 proposed 决策未成为最终批准，已由 D-0012 中用户批准实现 copy/link 安装器的决策取代。
+- 影响：仅作为早期范围假设的历史记录保留；现行安装器决策以 D-0012 为准。
+- 回滚/变更条件：不再回滚到“无安装器”状态；如需改变安装器，按新 CR/决策处理。
 
 
 ### D-0004：将 gh-token-broker 下午复盘暴露的缺口纳入 skill 基线
@@ -191,14 +191,14 @@
 - 日期：2026-12-03
 - 状态：approved
 - 决定：
-  1. `check_commit_messages.py` 在 git-range 模式默认豁免 merge commit（`--no-merges`），透明提示跳过数量，`--include-merges` 保留严格模式；豁免后 range 无人工提交时 vacuously 通过。
+  1. `check_commit_messages.py` 在 git-range 模式默认豁免 merge commit（`--no-merges`），透明提示跳过数量，`--include-merges` 保留严格模式；豁免后 range 无人工提交时 vacuously 通过。（该豁免语义后由 D-0018 澄清为按 Git 结构识别 merge commit，不判断 message 是否机器生成。）
   2. merge 流程补强：merge 后必须现场核对 main post-merge CI，"merge API 成功 ≠ 结束"；建议 API merge 提供中文 commit_title 双保险。
   3. 为 main 配置 branch protection required status check——远端设置变更，按用户当次授权单独执行。
   4. main 上既有两个红色 check 属历史不可变事实，按 incident 记录，不重写历史。
 - 背景/问题：merge commit 全英文机器文本被自家 checker 判失败，main CI 红而无感知；无 branch protection 使 merge 无门槛；merge 后核对缺失。
 - 替代方案：squash merge（破坏分别 commit 结构，违背 D-0012）；checker 放过英文（削弱人工规范）。
 - 批准证据：用户指出事故并指示"开一个分支，修复大问题"。
-- 影响：机器生成集成点不再触发误 FAIL；merge 闭环以 main CI 绿为准。
+- 影响：结构性豁免使 merge 集成点不再触发误 FAIL；merge 闭环以 main CI 绿为准。
 - 回滚/变更条件：revert checker 改动即可。
 
 ### D-0015：CR-0011 协作闭环实施——自我 issue/PR、post-merge 清场、编码写入侧防护与 hook 边界
@@ -255,6 +255,24 @@
 - 影响：runtime link 语义统一为“跟随最新同步 main”；copy/link 职责清晰；merge 后本地 main 同步成为强制 closeout 步骤；feature 开发回到独立 worktree。
 - 回滚/变更条件：恢复旧文档并重建 frozen main worktree 即可回滚，但这会重新引入语义混乱；任何 runtime link 目标变更仍需当次明确确认。
 
+### D-0018：CR-0014 commit message 规范一致性修正
+
+- 日期：2026-12-03
+- 状态：approved
+- 决定：
+  1. 批准 CR-0014 实施：统一 commit message 权威规范、reference、下游模板与 checker 的机器执行口径。
+  2. 首行长度的权威口径为：**完整首行**（含 type、可选 scope、`: ` 和摘要）不超过 72 显示列；Unicode East Asian Wide/Fullwidth 计 2 列，East Asian Ambiguous 在中文项目语境下保守计 2 列，其他字符默认计 1 列，组合符和零宽格式字符计 0 列。该计算是零依赖工程近似，不声称覆盖所有 grapheme cluster/字体排版差异。
+  3. type 语义按主导变化分类并写回权威规范：`docs` 覆盖文档/治理规则语义变化，`chore` 仅覆盖无语义维护杂务，生产检查脚本行为变化按 `feat`/`fix` 而非 `test`。
+  4. `merge` 不加入普通人工 commit type 枚举；`merge(pr): ...` 只是人工定制 merge commit 标题的展示约定。merge commit 默认豁免是按 Git 结构识别，不判断 message 是否机器生成；`--include-merges` 只是诊断严格模式，不是 merge message 合格标准或 CI 门禁。
+  5. 既有机器规则必须写回规范：scope 字符集、摘要最低 4 个 Unicode 字符、正文默认最低 30 个非空白 Unicode 字符、摘要/正文 CJK 检查、`验证：` 行行首/全角冒号/非空格式。
+  6. 修正 TEST_PLAN 重复编号，并让 `check_doc_lifecycle.py` 对已采用的 `T-xxxx` 编号做重复检查；同时只把 DECISIONS 中的 `### D-xxxx` heading 视为已定义决策，检查 D heading 重复与状态枚举，并将滞留 proposed 的 D-0003 标记为被 D-0012 superseded；不强制下游项目采用 T 编号。
+  7. 修正 merge commit“机器生成 message”和 squash/merge commit 的失步表述；澄清 `check_doc_lifecycle.py` 不检查 PR/issue/CI 等外部状态，并补齐 CR-0011 已批准证据；GitHub PR merge commit 作者身份政策仍不在本 CR 中擅自决定。
+- 背景/问题：文档写“摘要 72 字符”，checker 实际按完整首行 Unicode 字符数检查；中文宽字符使字符数偏离终端可读性目标。merge(pr) 展示约定、结构性豁免和严格模式诊断性质未写清，scope/正文/验证行等机器规则也未进入权威文档。审计另发现 type 语义冲突、squash 表述失步、CR-0011 批准证据滞留待批准、doc lifecycle 对 PR 外部状态的示例表述不清、D-0003 已被安装器决策取代却仍挂 proposed、LICENSE 权威来源写成“未来”文件、TEST_PLAN 编号重复，以及 checker 把 DECISIONS 正文偶然提及的 D 编号误当作已定义。
+- 替代方案：继续按 Unicode 字符数（中文显示宽度失真）；只限制摘要不含前缀（长 scope 逃避限制）；引入第三方 wcwidth 依赖（不符合零依赖取向）；把 merge 加入普通 type 枚举（混淆普通提交与集成点）；只修 checker 不补文档（隐藏规则继续存在）。
+- 批准证据：用户明确指示“把上面两个缺口做一个新的cr来修正。摘要使用方案B”，并要求“审计文档，是否还有类似的缺口，一并给修复了”。
+- 影响：新提交按完整首行显示宽度受 72 列约束；type 边界、merge commit 例外、机器检查下限和文档编号/决策状态一致性可审计；下游模板继承一致规则。commit、push、PR、merge、release/tag 和远端设置仍需当次明确授权。
+- 回滚/变更条件：恢复字符数检查、删除新增语义/机器规则说明与 TEST_PLAN 编号检查即可回滚；但会重新引入规范与实现脱节。
+
 ## 人工批准记录
 
 | 批准对象 | 批准范围 | 批准人/来源 | 日期 | 证据 | 备注 |
@@ -279,3 +297,4 @@
 | CR-0011 协作闭环实施 | 文档一致性清算、编码闭环、文档生命周期检查、协作通道模板；含删除三个已合并滞留远端分支与安装本机 pre-push hook 授权 | 用户 | 2026-12-03 | 用户指示"可以执行cr-0011了"、"执行吧，顺便测一测使用github平台来记录运行状态的实际运转情况" | 用户明确不启用 auto-delete head branches；不含 branch protection、merge queue、runtime 变更 |
 | CR-0012 contract consumer-ready 协议硬化 | canonical hash、reference evaluator/test vectors、coverage artifact、companion 定位语义；contract 1.2.0 | 用户 | 2026-12-03 | 用户阅读 issue #12 分析后回复“同意，按推荐执行” | 仅批准本地实施；push、PR、merge、issue 操作、release/tag、远端设置均需另行授权 |
 | CR-0013 runtime link/main worktree 治理纠正 | copy 固定版本、link 锚定唯一主 main 工作树、feature 独立 worktree、merge 后同步本地 main；含删除 obsolete detached main worktree 与重连 runtime link | 用户 | 2026-12-03 | 用户指出 copy/link 正确语义并指示“删除，加文档治理” | 仅批准本地实施与当次 runtime 纠正；commit、push、PR、merge、release/tag、远端设置均需另行授权 |
+| CR-0014 commit message 规范一致性修正 | 完整首行 72 显示列、type/merge 语义边界、机器规则写回规范、TEST_PLAN 编号唯一性；含本地审计与本地实施 | 用户 | 2026-12-03 | 用户指示“把上面两个缺口做一个新的cr来修正。摘要使用方案B”，并要求审计类似缺口一并修复 | 仅批准本地实施；commit、push、PR、merge、release/tag、远端设置与 AGENTS 约束区变更均需另行授权 |

@@ -138,7 +138,7 @@ description: 当需要为新项目编写、为既有项目审计/重构/维护�
 - AI 署名是允许、剥离还是每次询问。
 - 是否禁止直接 push `main`；若禁止，PR/CI 门禁是什么。
 - commit type、语言、正文信息密度、验证记录要求。
-- merge commit、PR squash、GitHub 自动 merge 身份是否例外。
+- merge commit、PR squash/rebase 等合并方式，以及 merge commit message 与 GitHub merge 身份是否例外。
 - 多分支并行时，`origin/main` freshness、文件 ownership、integration queue、open-main-PR gate 和 merged branch cleanup 如何执行。
 
 默认采用 `references/commit-messages.md` 的中文规范，除非项目已有明确且一致的约定。不要把 commit 规范只写“Conventional Commits 英文”就结束；那不足以支持后续回看。

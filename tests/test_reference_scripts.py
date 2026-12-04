@@ -94,6 +94,32 @@ class CommitMessageEncodingTests(unittest.TestCase):
         self.assertIn("缺少必填的 `验证：` 行", invalid.stdout)
 
 
+class CommitMessageDisplayWidthTests(unittest.TestCase):
+    def message_with_subject(self, subject: str) -> str:
+        return (
+            subject + "\n\n"
+            "正文说明为什么修改、修改了什么以及边界影响，长度足够覆盖正文信息密度下限。\n\n"
+            "验证：python tests/test_reference_scripts.py 通过。\n"
+        )
+
+    def test_display_width_counts_wide_and_zero_width_chars(self) -> None:
+        module = load_module("check_commit_messages")
+        self.assertEqual(module.display_width("abc"), 3)
+        self.assertEqual(module.display_width("中文"), 4)
+        self.assertEqual(module.display_width("——"), 4)
+        self.assertEqual(module.display_width("e\u0301"), 1)
+        self.assertEqual(module.display_width("a\u200db"), 2)
+
+    def test_subject_width_limit_uses_display_columns(self) -> None:
+        passing_subject = "fix: " + ("中" * 33) + "x"  # 5 + 66 + 1 = 72 显示列
+        failing_subject = "fix: " + ("中" * 33) + "xy"  # 5 + 66 + 2 = 73 显示列
+        ok = run_script_bytes("check_commit_messages.py", self.message_with_subject(passing_subject).encode("utf-8"), "--stdin")
+        self.assertEqual(ok.returncode, 0, ok.stdout)
+        bad = run_script_bytes("check_commit_messages.py", self.message_with_subject(failing_subject).encode("utf-8"), "--stdin")
+        self.assertEqual(bad.returncode, 1)
+        self.assertIn("完整首行超过 72 显示列", bad.stdout)
+
+
 class DocLifecycleTests(unittest.TestCase):
     def make_repo(self, root: Path, decisions: str, cr_status: str = "approved", extra_docs: dict[str, str] | None = None) -> None:
         (root / "docs" / "changes").mkdir(parents=True)

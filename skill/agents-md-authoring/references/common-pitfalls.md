@@ -248,14 +248,14 @@ hook 只是便利层，CI 仍是最终权威；本地门禁与 CI 步骤须防�
 ## 28. merge 成功就当结束：merge commit 的 CI 只能事后运行，不核对就永远不知道红了
 
 真实案例：本仓库 PR #1/#2 合并后，main 上两个 merge commit 的 CI 均为 failure——GitHub 自动生成的
-`Merge pull request ...` message 全英文、超 72 字符、无验证行，被仓库自己的 commit checker 判失败。
+`Merge pull request ...` message 全英文、超当时的 72 字符规则、无验证行，被仓库自己的 commit checker 判失败。
 PR 头部 commit 的 CI 是真实通过的：失败在 merge 后才产生，因为 merge commit 在 merge 前不存在、无法预检。
 合并执行者只核对了 PR 头部 checks，merge 后未现场核对 main CI，事故多天无人发现，直到用户指出。
 
 教训有三层：(1) merge API 返回成功只代表 git 合并完成，与 CI 无关——无 branch protection 时 merge 无任何
 质量门槛；(2) merge commit 这类"合并时刻才诞生的产物"的验证只能在 merge 后进行，merge 流程必须包含
 post-merge 核对步骤；(3) 写在文档里的原则（外部状态现场核对）不等于被执行，关键流程要把核对步骤嵌进
-操作清单本身。机器可修的层面：checker 默认豁免机器生成的 merge commit；branch protection 给 merge 加门槛。
+操作清单本身。机器可修的层面：checker 默认结构性豁免 merge commit；branch protection 给 merge 加门槛。
 
 ## 29. 用嵌套 shell heredoc 生成含转义序列的代码：反斜杠被层层吃掉，内容静默损坏
 
@@ -313,3 +313,21 @@ B/C/D 已提交 CI 时 B/C 的 merge 和 issue 更新还没做。最终虽一致
 3. feature/fix/docs 分支在独立 worktree 或独立工作区开发，不把主 `main` 工作树切到 feature。
 4. merge 后核对本地 `main` 已同步远端最新版本，再认为 closeout 完成；
    否则 runtime“跟随 main”只是口头成立，实际仍停在旧版本。
+
+## 32. 规范写一套、checker 执行另一套：隐藏规则只在 CI 失败时暴露
+
+真实案例：本仓库 commit 规范写“摘要不超过 72 字符”，checker 实际检查完整首行且按 Unicode 字符数计算；
+scope 字符集、摘要最低长度、正文最低信息密度、`验证：` 行的精确机器格式已经强制执行，却没有写回权威文档。
+历史中使用的 `merge(pr): ...` 也不属于普通 type 枚举，但 merge commit 豁免和严格模式的诊断性质没有说清。
+
+根因是把规范当成自然语言建议，而把 checker 当成实现细节。实际上只要 checker 会拒绝提交， checker 的规则就是项目契约的一部分；
+文档少写一条，用户和 agent 就只能在失败后反向学习。语义近似词（“摘要/首行”“字符/显示列”“机器生成/结构性豁免”）
+在人工阅读时看似差不多，机器执行时却是不同规则。
+
+正确做法：
+
+1. 权威规范、reference、下游模板和 checker 同步演进；每次修改 checker 行为都反问“文档是否写明了这条拒绝规则”。
+2. 对机器可检查项写清精确口径：检查对象是完整首行还是摘要、宽度按字符/字节/显示列、必填行如何识别、默认值能否配置。
+3. 对无法机器证明的语义（例如 type 选择是否符合主导变化）明确标注“人工判断”，不要假装 checker 能保证。
+4. merge commit 这类结构性例外要说清豁免依据和严格模式用途；展示约定（如 `merge(pr)`）不得悄悄混入普通 type 枚举。
+5. 文档中的编号/状态/引用也要机器检查唯一性和存在性：TEST_PLAN 编号重复会失去索引价值；DECISIONS 正文偶然提到 D 编号不等于该决策已定义，只有 `### D-xxxx` heading 才能作为定义点。
