@@ -7,10 +7,12 @@
 | 场景 | 允许身份 | 处理方式 |
 |---|---|---|
 | 本地普通提交 | `notebook <ai-project-hub@outlook.com>` | 提交前检查 author/committer |
-| GitHub PR merge commit | 政策未决 | 历史中已出现；存在不等于批准，需用户确认后写入允许身份 |
+| GitHub PR merge commit | 不适用（平台集成点，非贡献者创作） | 不适用作者身份政策；见下方说明 |
 | 其他身份 | 无默认允许 | 暂停并询问用户 |
 
 说明：用户指定使用 “github-ai” 身份。结合既有项目，本仓库将其解释为：GitHub 侧账号/组织 `ai-project-hub-sg`，SSH host 别名 `git@github-ai`，本地提交作者 `notebook <ai-project-hub@outlook.com>`。
+
+平台 merge commit 不适用作者身份政策（D-0021）：点击 merge 按钮是 GitHub 服务端创建集成 commit，不经过任何本地 push 通道，其 author 仅是"谁点击了按钮"的记录，不构成贡献者创作行为。控制"谁能 merge"的正确旋钮是 repo write 权限与 branch protection，而非 commit author 字符串；任何 write 账号在禁止 direct push 的保护下天然处于"可 merge、不可 push"状态。因此作者身份政策只约束本地创作提交；平台 merge commit 的身份字段不需要豁免名单，也不做 CI 强制扫描。
 
 本仓库不假设全局 git 身份正确。agent 执行提交时应显式使用：
 
@@ -115,3 +117,4 @@ merge API 返回成功不等于工作完成。每次 merge 后必须当场完成
 | 2026-12-03 | 历史观察：main 已配置 branch protection（required check `checks`、strict、enforce_admins），PR #6 merge 被 behind 状态拒绝证实其生效 | API 现场核验；外部可变事实，不代表当前值 |
 | 2026-12-03 | 修正 PR 合并方式为 merge commit；GitHub PR merge commit 作者身份改记为政策未决而非“未来如发生” | CR-0014/D-0018 文档审计；身份政策仍需用户另行决策（Q-0016） |
 | 2026-12-04 | AI 署名约定纠正：首版记录“每次单独询问”与用户真实决策不符，更正为“本项目不添加 AI 署名” | 用户确认“ai署名纠正确定修改。本项目不添加AI署名” |
+| 2026-12-04 | GitHub PR merge commit 身份政策确立：不适用例外（平台集成点非贡献者创作） | D-0021；用户审阅 CR-0016 分析后指示“cr-0016按推荐执行” |

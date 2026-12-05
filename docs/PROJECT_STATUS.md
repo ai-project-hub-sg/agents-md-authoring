@@ -55,7 +55,7 @@
 | Q-0013 | 是否授权 CR-0012 commit/push/PR，以及后续 issue #12 评论/关闭 | 远端同步、人工审核和 issue 收尾 | 用户已按顺序授权 commit/push/PR/merge/issue 评论与关闭；执行结果以 GitHub 平台现场查询为准 | resolved |
 | Q-0014 | 是否授权 CR-0013 commit/push/PR/merge | 文档治理变更同步远端 | 用户指示"分别提交，按规则尝试合并入main"；PR #14 已合并，post-merge CI 绿 | resolved |
 | Q-0015 | 是否授权 CR-0014 commit/push/PR/merge；CR-0013/0014 当前同处一个 feature worktree，commit/PR 如何拆分与排序 | commit message 规范修正同步远端；避免两个批准范围在提交/PR 中混淆 | 用户指示 CR-0014 拆两个 fix；PR #15 已合并（3 个独立提交，含计划外 fix(prepush)），post-merge CI 绿 | resolved |
-| Q-0016 | GitHub PR merge commit 的 author/committer 身份政策如何定义 | GIT_GOVERNANCE 作者身份表完整性；未来 merge/push 前身份扫描口径 | 用户显式指定允许身份或将平台集成 commit 列为不适用例外；存在历史事实不等于批准 | open |
+| Q-0016 | GitHub PR merge commit 的 author/committer 身份政策如何定义 | GIT_GOVERNANCE 作者身份表完整性；未来 merge/push 前身份扫描口径 | 用户决策选项 A：平台 merge commit 不适用作者身份政策（D-0021，CR-0016） | resolved |
 | Q-0017 | 是否把文档生命周期一致性（CR/D heading、状态、引用、TEST_PLAN 编号）纳入 governance contract 新 item | companion/consumer 是否能动态枚举该治理要求；contract version/hash 需要 MINOR 演进 | 用户指示新开 CR 实施；CR-0015 已本地实施（contract 1.3.0，14 项） | resolved |
 
 ## 验证快照（历史观察）
