@@ -12,11 +12,11 @@
 
 | 字段 | 当前值 | 证据/链接 | 更新时间 |
 |---|---|---|---|
-| 当前阶段 | CR-0015 本地实施待审核：文档生命周期一致性已纳入 governance contract 1.3.0，尚未 commit/push；CR-0013/CR-0014 已 merge 进 main（PR #14/#15） | [CR-0015](changes/CR-0015.md)、[D-0019](DECISIONS.md) | 2026-12-04 |
-| 当前目标 | 完成 CR-0015 本地实施人工审核；commit、push、PR、merge 与 release/tag 均需当次明确授权 | CR-0015、D-0019 | 2026-12-04 |
-| 最近明确批准 | 用户指示"完成cr-0014后新开一个cr来做q-0017"；批准范围限 CR-0015 创建与本地实施 | 本轮用户指示、D-0019 | 2026-12-04 |
+| 当前阶段 | CR-0016/CR-0017 已本地实施：平台 merge commit 身份不适用例外政策确立、prepush 事故追溯登记；CR-0015 已 merge 进 main（PR #17） | [CR-0016](changes/CR-0016.md)、[CR-0017](changes/CR-0017.md)、[D-0021](DECISIONS.md)、[D-0022](DECISIONS.md) | 2026-12-04 |
+| 当前目标 | 完成 CR-0016/CR-0017 的 commit/push/PR/merge 流程（用户已在本批指令中授权） | 本批用户指示 | 2026-12-04 |
+| 最近明确批准 | 用户指示“cr-0015可以推荐到合并到main”“cr-0016按推荐执行”“建立cr记录，这值得被登记” | 本轮用户指示、D-0021、D-0022 | 2026-12-04 |
 | 本地验证状态 | CR-0015 实施后完整本地验证通过；结果见本文件验证快照（历史观察） | 本文件验证快照 | 2026-12-04 |
-| 下一审核门 | CR-0015 本地实施审核；获当次明确授权后才可 commit/push/PR/merge | 本文件 | 2026-12-04 |
+| 下一审核门 | 本批流程完成后回到常规逐次授权；release/tag 与远端设置变更仍需当次明确授权 | 本文件 | 2026-12-04 |
 
 ## 外部可变事实索引
 
@@ -35,6 +35,7 @@
 | 时间 | 事故 | 处置 | 状态 |
 |---|---|---|---|
 | 2026-12-03 发现 | main 上 PR #1/#2 两个 merge commit 的 CI 为 failure：GitHub 机器生成 merge message 被自家 commit checker 判失败；merge 后未核对 post-merge CI，无 branch protection，事故无提示 | CR-0010 已合并：checker 豁免 merge commit、merge 后强制核对流程；post-merge 清场规则与协作通道已落地（PR #8）；实施中发现 main 实际已配置 strict required check（PR #6 merge 曾被 behind 拒绝，平台强制生效实证）；三个滞留分支已删（D-0015）；历史 SHA 上红色 check 不可变，不重写历史 | 已清场（CR-0011 实施完成） |
+| 2026-12-04 发现 | pre-push hook 注入的 `GIT_DIR` 等环境变量泄漏进门禁测试子进程：合成仓库的 git init/branch/commit 被重定向到真实仓库，分支 ref 被垃圾提交覆盖、共享 config 被写入 bare 与 tester 身份、HEAD 被移到合成分支 | push 被门禁中止，远端零污染；经 reflog/备份完整恢复，零数据损失；根因修复 `fix(prepush)`（子进程统一净化 GIT_*）+ 独立回归测试已随 PR #15 合并；追溯登记见 CR-0017 | 已修复并登记（CR-0017） |
 
 ## 未决问题
 
