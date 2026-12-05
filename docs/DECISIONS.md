@@ -297,6 +297,27 @@
 - 影响：本项目提交不再逐次询问署名事项，一律不添加 AI 署名；约束区变更已在 commit message 显式声明。
 - 回滚/变更条件：用户重新明确选择其他署名枚举并同步修改约束区与本文件。
 
+### D-0021：GitHub PR merge commit 身份政策——不适用例外
+
+- 日期：2026-12-04
+- 状态：approved
+- 决定：平台 merge commit 列为不适用作者身份政策的例外：它是 GitHub 服务端创建的集成点而非贡献者创作；不维护豁免名单、不做 CI 强制扫描；控制"谁能 merge"依靠 repo write 权限与 branch protection。
+- 背景/问题：历史 merge commit author（如 russell-helen）不在本地批准身份名单内，原文案"未来如发生时再定"与事实失步（Q-0016）。分析确认：平台 merge 不经过 push 通道，任何 write 账号在禁止 direct push 保护下天然"可 merge、不可 push"。
+- 替代方案：白名单特定身份（需维护且平台层无法预防）；CI 强制扫描（只有审计价值无预防价值）。
+- 批准证据：用户审阅 CR-0016 分析后指示"cr-0016按推荐执行"（推荐选项 A）。
+- 影响：作者身份政策只约束本地创作提交；GIT_GOVERNANCE 身份表与说明段更新。push、PR、merge 仍需当次明确授权。
+- 回滚/变更条件：改选白名单或强制扫描政策并同步 GIT_GOVERNANCE 即可变更。
+
+### D-0022：补建 CR-0017——prepush 环境泄漏事故与修复登记
+
+- 日期：2026-12-04
+- 状态：approved
+- 决定：批准补建 CR-0017，追溯登记 2026-12-04 pre-push hook GIT_* 环境变量泄漏污染真实仓库的事故、处置与根因修复（fix(prepush)，已随 PR #15 合并）。
+- 背景/问题：该修复属计划外紧急根因修复，实施时未建 CR；用户认为事故教训值得正式登记。
+- 批准证据：用户指示"建立cr记录，这值得被登记"。
+- 影响：事故与修复获得正式追溯记录；不改动已合并代码，仅补文档。
+- 回滚/变更条件：不适用（纯登记）。
+
 ## 人工批准记录
 
 | 批准对象 | 批准范围 | 批准人/来源 | 日期 | 证据 | 备注 |
@@ -323,3 +344,5 @@
 | CR-0013 runtime link/main worktree 治理纠正 | copy 固定版本、link 锚定唯一主 main 工作树、feature 独立 worktree、merge 后同步本地 main；含删除 obsolete detached main worktree 与重连 runtime link | 用户 | 2026-12-03 | 用户指出 copy/link 正确语义并指示“删除，加文档治理” | 仅批准本地实施与当次 runtime 纠正；commit、push、PR、merge、release/tag、远端设置均需另行授权 |
 | CR-0014 commit message 规范一致性修正 | 完整首行 72 显示列、type/merge 语义边界、机器规则写回规范、TEST_PLAN 编号唯一性；含本地审计与本地实施 | 用户 | 2026-12-03 | 用户指示“把上面两个缺口做一个新的cr来修正。摘要使用方案B”，并要求审计类似缺口一并修复 | 仅批准本地实施；commit、push、PR、merge、release/tag、远端设置与 AGENTS 约束区变更均需另行授权 |
 | CR-0015 文档生命周期纳入 contract | contract 新增 docs.lifecycle-consistency item 并升至 1.3.0；含本地实施 | 用户 | 2026-12-04 | 用户指示“完成cr-0014后新开一个cr来做q-0017” | 仅批准本地实施；commit、push、PR、merge、release/tag、远端设置均需另行授权 |
+| CR-0016 平台 merge 身份政策 | 选项 A 不适用例外及 GIT_GOVERNANCE 文档实施 | 用户 | 2026-12-04 | 用户指示“cr-0016按推荐执行” | 含 commit/push/PR/merge 流程授权（按本批指令） |
+| CR-0017 prepush 事故登记 | 追溯登记文档，不改代码 | 用户 | 2026-12-04 | 用户指示“建立cr记录，这值得被登记” | 同上流程授权 |
