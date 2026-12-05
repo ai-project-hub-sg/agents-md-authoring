@@ -1,5 +1,5 @@
 {
-  "contract_version": "1.2.0",
+  "contract_version": "1.3.0",
   "skill": "agents-md-authoring",
   "description": "机器可读治理契约。companion/consumer skill 逐项枚举 items，不允许用硬编码清单替代。人类可理解的解释、裁剪原则和失败后果以 references/required-files.md 为权威；两者冲突时不得自行选择，必须标记冲突并走变更控制。语义细节见 references/governance-contract.md。",
   "levels": {
@@ -81,19 +81,53 @@
       "requirement": "core",
       "docs_section": "A. 核心必备",
       "required_evidence": [
-        { "type": "target_path", "value": "AGENTS.md" },
-        { "type": "target_path", "value": "README.md" },
-        { "type": "target_path", "value": "docs/PRD.md" },
-        { "type": "target_path", "value": "docs/ARCHITECTURE.md" },
-        { "type": "target_path", "value": "docs/DEVELOPMENT.md" },
-        { "type": "target_path", "value": "docs/TEST_PLAN.md" },
-        { "type": "target_path", "value": "docs/PROJECT_DISCOVERY.md" },
-        { "type": "target_path", "value": "docs/PROJECT_STATUS.md" },
-        { "type": "target_path", "value": "docs/DECISIONS.md" }
+        {
+          "type": "target_path",
+          "value": "AGENTS.md"
+        },
+        {
+          "type": "target_path",
+          "value": "README.md"
+        },
+        {
+          "type": "target_path",
+          "value": "docs/PRD.md"
+        },
+        {
+          "type": "target_path",
+          "value": "docs/ARCHITECTURE.md"
+        },
+        {
+          "type": "target_path",
+          "value": "docs/DEVELOPMENT.md"
+        },
+        {
+          "type": "target_path",
+          "value": "docs/TEST_PLAN.md"
+        },
+        {
+          "type": "target_path",
+          "value": "docs/PROJECT_DISCOVERY.md"
+        },
+        {
+          "type": "target_path",
+          "value": "docs/PROJECT_STATUS.md"
+        },
+        {
+          "type": "target_path",
+          "value": "docs/DECISIONS.md"
+        }
       ],
       "provided_assets": {
-        "references": ["references/required-files.md", "references/principles.md"],
-        "templates": ["assets/AGENTS.template.md", "assets/PROJECT_STATUS.template.md", "assets/DECISIONS.template.md"],
+        "references": [
+          "references/required-files.md",
+          "references/principles.md"
+        ],
+        "templates": [
+          "assets/AGENTS.template.md",
+          "assets/PROJECT_STATUS.template.md",
+          "assets/DECISIONS.template.md"
+        ],
         "scripts": []
       },
       "notes": "小项目可合并部分内容，但不能没有归属；裁剪必须是显式决策。"
@@ -102,49 +136,104 @@
       "id": "git.commit-governance",
       "title": "Git 协作与 commit 治理",
       "requirement": "conditional",
-      "applies_when": { "all": ["uses_git"] },
+      "applies_when": {
+        "all": [
+          "uses_git"
+        ]
+      },
       "docs_section": "B. Git 协作必备",
       "required_evidence": [
-        { "type": "target_path", "value": "docs/GIT_GOVERNANCE.md" },
-        { "type": "target_path", "value": "docs/COMMIT_MESSAGES.md" },
-        { "type": "decision", "value": "本地作者身份、AI 署名、push/merge 授权边界与远端传输（SSH-first/HTTP 例外）决策" }
+        {
+          "type": "target_path",
+          "value": "docs/GIT_GOVERNANCE.md"
+        },
+        {
+          "type": "target_path",
+          "value": "docs/COMMIT_MESSAGES.md"
+        },
+        {
+          "type": "decision",
+          "value": "本地作者身份、AI 署名、push/merge 授权边界与远端传输（SSH-first/HTTP 例外）决策"
+        }
       ],
       "provided_assets": {
-        "references": ["references/commit-messages.md", "references/git-identity-and-remote-transport.md"],
-        "templates": ["assets/GIT_GOVERNANCE.template.md", "assets/COMMIT_MESSAGES.template.md"],
-        "scripts": ["scripts/check_git_policy.py", "scripts/check_commit_messages.py"]
+        "references": [
+          "references/commit-messages.md",
+          "references/git-identity-and-remote-transport.md"
+        ],
+        "templates": [
+          "assets/GIT_GOVERNANCE.template.md",
+          "assets/COMMIT_MESSAGES.template.md"
+        ],
+        "scripts": [
+          "scripts/check_git_policy.py",
+          "scripts/check_commit_messages.py"
+        ]
       }
     },
     {
       "id": "info.single-authority",
       "title": "信息权威来源与防漂移 registry",
       "requirement": "recommended",
-      "applies_when": { "any": ["long_lived_project", "multi_doc"] },
+      "applies_when": {
+        "any": [
+          "long_lived_project",
+          "multi_doc"
+        ]
+      },
       "docs_section": "C. 多文档或长期项目强烈推荐",
       "required_evidence": [
-        { "type": "target_path", "value": "docs/INFORMATION_AUTHORITY.md" },
-        { "type": "target_path", "value": "docs/authority-registry.json" }
+        {
+          "type": "target_path",
+          "value": "docs/INFORMATION_AUTHORITY.md"
+        },
+        {
+          "type": "target_path",
+          "value": "docs/authority-registry.json"
+        }
       ],
       "provided_assets": {
-        "references": ["references/principles.md"],
-        "templates": ["assets/authority-registry.template.json"],
-        "scripts": ["scripts/check_doc_authority.py"]
+        "references": [
+          "references/principles.md"
+        ],
+        "templates": [
+          "assets/authority-registry.template.json"
+        ],
+        "scripts": [
+          "scripts/check_doc_authority.py"
+        ]
       }
     },
     {
       "id": "agents.constraint-mutation-guard",
       "title": "AGENTS 约束区 mutation 授权与 guard",
       "requirement": "conditional",
-      "applies_when": { "all": ["uses_agents_constraints"] },
+      "applies_when": {
+        "all": [
+          "uses_agents_constraints"
+        ]
+      },
       "docs_section": "AGENTS 约束治理与分层",
       "required_evidence": [
-        { "type": "decision", "value": "约束区 mutation 授权标准（什么构成授权、模糊指令如何处理）" },
-        { "type": "target_path", "value": "scripts/check_agents_mutation.py" }
+        {
+          "type": "decision",
+          "value": "约束区 mutation 授权标准（什么构成授权、模糊指令如何处理）"
+        },
+        {
+          "type": "target_path",
+          "value": "scripts/check_agents_mutation.py"
+        }
       ],
       "provided_assets": {
-        "references": ["references/agents-mutation-guard.md"],
-        "templates": ["assets/AGENTS.template.md"],
-        "scripts": ["scripts/check_agents_mutation.py"]
+        "references": [
+          "references/agents-mutation-guard.md"
+        ],
+        "templates": [
+          "assets/AGENTS.template.md"
+        ],
+        "scripts": [
+          "scripts/check_agents_mutation.py"
+        ]
       },
       "notes": "scripts/check_agents_mutation.py 是复制进目标项目的参考实现；目标项目可按实际调整路径与豁免。"
     },
@@ -152,14 +241,25 @@
       "id": "agents.domain-rules",
       "title": "领域规则分层（多领域/多模块）",
       "requirement": "conditional",
-      "applies_when": { "all": ["multi_domain"] },
+      "applies_when": {
+        "all": [
+          "multi_domain"
+        ]
+      },
       "docs_section": "AGENTS 约束治理与分层",
       "required_evidence": [
-        { "type": "target_path", "value": "docs/agent-rules/<domain>.md" }
+        {
+          "type": "target_path",
+          "value": "docs/agent-rules/<domain>.md"
+        }
       ],
       "provided_assets": {
-        "references": ["references/agents-mutation-guard.md"],
-        "templates": ["assets/agent-rules.domain.template.md"],
+        "references": [
+          "references/agents-mutation-guard.md"
+        ],
+        "templates": [
+          "assets/agent-rules.domain.template.md"
+        ],
         "scripts": []
       },
       "notes": "docs/agent-rules/<domain>.md 是模式路径；目标项目按实际领域命名。"
@@ -168,16 +268,31 @@
       "id": "ci.quality-policy",
       "title": "CI/CD 政策与边界",
       "requirement": "conditional",
-      "applies_when": { "all": ["uses_ci_or_release"] },
+      "applies_when": {
+        "all": [
+          "uses_ci_or_release"
+        ]
+      },
       "docs_section": "CI/CD、发布、部署",
       "required_evidence": [
-        { "type": "target_path", "value": "docs/CI_CD.md" },
-        { "type": "external_query", "value": "CI 实际运行结果与远端配置必须现场查询 CI 系统/平台，不得用仓库内静态文本充当实时状态" }
+        {
+          "type": "target_path",
+          "value": "docs/CI_CD.md"
+        },
+        {
+          "type": "external_query",
+          "value": "CI 实际运行结果与远端配置必须现场查询 CI 系统/平台，不得用仓库内静态文本充当实时状态"
+        }
       ],
       "provided_assets": {
-        "references": ["references/principles.md"],
+        "references": [
+          "references/principles.md"
+        ],
         "templates": [],
-        "scripts": ["scripts/check_project_status.py", "scripts/check_external_status.py"]
+        "scripts": [
+          "scripts/check_project_status.py",
+          "scripts/check_external_status.py"
+        ]
       },
       "notes": "政策文件存在不代表远端 CI/分支保护已配置；必须用状态/决策文档区分政策、配置、结果。"
     },
@@ -195,28 +310,55 @@
       },
       "docs_section": "CI/CD、发布、部署",
       "required_evidence": [
-        { "type": "target_path", "value": "VERSION" },
-        { "type": "target_path", "value": "docs/VERSIONING.md" },
-        { "type": "target_path", "value": "CHANGELOG.md" },
-        { "type": "decision", "value": "release/tag 授权边界" }
+        {
+          "type": "target_path",
+          "value": "VERSION"
+        },
+        {
+          "type": "target_path",
+          "value": "docs/VERSIONING.md"
+        },
+        {
+          "type": "target_path",
+          "value": "CHANGELOG.md"
+        },
+        {
+          "type": "decision",
+          "value": "release/tag 授权边界"
+        }
       ],
       "provided_assets": {
-        "references": ["references/required-files.md"],
-        "templates": ["assets/VERSIONING.template.md"],
-        "scripts": ["scripts/check_version.py"]
+        "references": [
+          "references/required-files.md"
+        ],
+        "templates": [
+          "assets/VERSIONING.template.md"
+        ],
+        "scripts": [
+          "scripts/check_version.py"
+        ]
       }
     },
     {
       "id": "runtime.install-source",
       "title": "运行时安装方式与来源的显式决策",
       "requirement": "conditional",
-      "applies_when": { "all": ["installed_runtime_asset"] },
+      "applies_when": {
+        "all": [
+          "installed_runtime_asset"
+        ]
+      },
       "docs_section": "运行时安装来源",
       "required_evidence": [
-        { "type": "decision", "value": "runtime 安装方式（copy 冻结快照 / link 即时生效）与来源的显式决策记录" }
+        {
+          "type": "decision",
+          "value": "runtime 安装方式（copy 冻结快照 / link 即时生效）与来源的显式决策记录"
+        }
       ],
       "provided_assets": {
-        "references": ["references/required-files.md"],
+        "references": [
+          "references/required-files.md"
+        ],
         "templates": [],
         "scripts": []
       },
@@ -226,17 +368,38 @@
       "id": "branch.parallel-governance",
       "title": "多分支并行开发门禁",
       "requirement": "conditional",
-      "applies_when": { "all": ["multi_branch_parallel"] },
+      "applies_when": {
+        "all": [
+          "multi_branch_parallel"
+        ]
+      },
       "docs_section": "多分支并行开发",
       "required_evidence": [
-        { "type": "target_path", "value": "docs/BRANCHING.md" },
-        { "type": "target_path", "value": "docs/branch-ownership.json" },
-        { "type": "target_path", "value": "docs/INTEGRATION_QUEUE.md" }
+        {
+          "type": "target_path",
+          "value": "docs/BRANCHING.md"
+        },
+        {
+          "type": "target_path",
+          "value": "docs/branch-ownership.json"
+        },
+        {
+          "type": "target_path",
+          "value": "docs/INTEGRATION_QUEUE.md"
+        }
       ],
       "provided_assets": {
-        "references": ["references/branching-and-pr-gates.md"],
-        "templates": ["assets/BRANCHING.template.md", "assets/branch-ownership.template.json"],
-        "scripts": ["scripts/check_branch_ownership.py", "scripts/check_main_pr_gate.py"]
+        "references": [
+          "references/branching-and-pr-gates.md"
+        ],
+        "templates": [
+          "assets/BRANCHING.template.md",
+          "assets/branch-ownership.template.json"
+        ],
+        "scripts": [
+          "scripts/check_branch_ownership.py",
+          "scripts/check_main_pr_gate.py"
+        ]
       },
       "notes": "docs/INTEGRATION_QUEUE.md 可纳入 PROJECT_STATUS 而不是独立文件；consumer 验证时应读取实际归属。"
     },
@@ -244,15 +407,33 @@
       "id": "license.distribution",
       "title": "许可证与分发合规",
       "requirement": "conditional",
-      "applies_when": { "all": ["public_or_distributed"] },
+      "applies_when": {
+        "all": [
+          "public_or_distributed"
+        ]
+      },
       "docs_section": "许可证与分发合规",
       "required_evidence": [
-        { "type": "target_path", "any_of": ["LICENSE", "COPYING"] },
-        { "type": "decision", "value": "许可证选择（含 why、only/or-later 等关键点和用户批准证据）" },
-        { "type": "human_review", "value": "LICENSE、README 与 package metadata 许可证声明一致" }
+        {
+          "type": "target_path",
+          "any_of": [
+            "LICENSE",
+            "COPYING"
+          ]
+        },
+        {
+          "type": "decision",
+          "value": "许可证选择（含 why、only/or-later 等关键点和用户批准证据）"
+        },
+        {
+          "type": "human_review",
+          "value": "LICENSE、README 与 package metadata 许可证声明一致"
+        }
       ],
       "provided_assets": {
-        "references": ["references/required-files.md"],
+        "references": [
+          "references/required-files.md"
+        ],
         "templates": [],
         "scripts": []
       }
@@ -261,16 +442,33 @@
       "id": "security.secrets-hygiene",
       "title": "安全/secrets 边界",
       "requirement": "conditional",
-      "applies_when": { "all": ["security_sensitive"] },
+      "applies_when": {
+        "all": [
+          "security_sensitive"
+        ]
+      },
       "docs_section": "安全敏感或有凭据/外部服务",
       "required_evidence": [
-        { "type": "target_path", "any_of": ["SECURITY.md", "docs/THREAT_MODEL.md"] },
-        { "type": "target_path", "value": ".gitignore" }
+        {
+          "type": "target_path",
+          "any_of": [
+            "SECURITY.md",
+            "docs/THREAT_MODEL.md"
+          ]
+        },
+        {
+          "type": "target_path",
+          "value": ".gitignore"
+        }
       ],
       "provided_assets": {
-        "references": ["references/common-pitfalls.md"],
+        "references": [
+          "references/common-pitfalls.md"
+        ],
         "templates": [],
-        "scripts": ["scripts/check_secrets.py"]
+        "scripts": [
+          "scripts/check_secrets.py"
+        ]
       },
       "notes": "docs/GITIGNORE_POLICY.md 推荐给需要解释 .gitignore 修改时机的项目；纯文档且确无凭据的项目可显式标记不适用并写明理由。"
     },
@@ -278,18 +476,44 @@
       "id": "ui.review-materials",
       "title": "UI 审核材料与变更控制",
       "requirement": "conditional",
-      "applies_when": { "all": ["has_ui"] },
+      "applies_when": {
+        "all": [
+          "has_ui"
+        ]
+      },
       "docs_section": "UI/产品项目",
       "required_evidence": [
-        { "type": "target_path", "value": "docs/WIREFRAMES.md" },
-        { "type": "target_path", "value": "docs/DESIGN_SPEC.md" },
-        { "type": "target_path", "value": "docs/PRODUCT_BASELINE.md" },
-        { "type": "target_path", "any_of": ["docs/REVIEW_GUIDE.md", "design/**/walkthrough.html"] },
-        { "type": "target_path", "value": "docs/changes/CR-*.md" }
+        {
+          "type": "target_path",
+          "value": "docs/WIREFRAMES.md"
+        },
+        {
+          "type": "target_path",
+          "value": "docs/DESIGN_SPEC.md"
+        },
+        {
+          "type": "target_path",
+          "value": "docs/PRODUCT_BASELINE.md"
+        },
+        {
+          "type": "target_path",
+          "any_of": [
+            "docs/REVIEW_GUIDE.md",
+            "design/**/walkthrough.html"
+          ]
+        },
+        {
+          "type": "target_path",
+          "value": "docs/changes/CR-*.md"
+        }
       ],
       "provided_assets": {
-        "references": ["references/principles.md"],
-        "templates": ["assets/REVIEW_GUIDE.template.md"],
+        "references": [
+          "references/principles.md"
+        ],
+        "templates": [
+          "assets/REVIEW_GUIDE.template.md"
+        ],
         "scripts": []
       },
       "notes": "docs/changes/CR-*.md 是模式路径；审核材料必须让非专业用户理解批准对象、边界和接受/拒绝后果。"
@@ -298,15 +522,51 @@
       "id": "deploy.deployment",
       "title": "部署边界",
       "requirement": "conditional",
-      "applies_when": { "all": ["has_deployment"] },
+      "applies_when": {
+        "all": [
+          "has_deployment"
+        ]
+      },
       "docs_section": "CI/CD、发布、部署",
       "required_evidence": [
-        { "type": "target_path", "value": "docs/DEPLOYMENT.md" }
+        {
+          "type": "target_path",
+          "value": "docs/DEPLOYMENT.md"
+        }
       ],
       "provided_assets": {
-        "references": ["references/required-files.md"],
+        "references": [
+          "references/required-files.md"
+        ],
         "templates": [],
         "scripts": []
+      }
+    },
+    {
+      "id": "docs.lifecycle-consistency",
+      "title": "文档生命周期一致性（CR/决策/测试编号）",
+      "requirement": "recommended",
+      "applies_when": {
+        "any": [
+          "long_lived_project",
+          "multi_doc"
+        ]
+      },
+      "docs_section": "C. 多文档或长期项目强烈推荐",
+      "required_evidence": [
+        {
+          "type": "target_path",
+          "value": "docs/DECISIONS.md"
+        },
+        {
+          "type": "decision",
+          "value": "CR 与决策编号唯一定义、状态枚举合法、测试编号不重复，并由机器检查强制"
+        }
+      ],
+      "provided_assets": {
+        "scripts": [
+          "scripts/check_doc_lifecycle.py"
+        ]
       }
     }
   ]

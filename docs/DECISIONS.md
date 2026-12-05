@@ -273,6 +273,20 @@
 - 影响：新提交按完整首行显示宽度受 72 列约束；type 边界、merge commit 例外、机器检查下限和文档编号/决策状态一致性可审计；下游模板继承一致规则。commit、push、PR、merge、release/tag 和远端设置仍需当次明确授权。
 - 回滚/变更条件：恢复字符数检查、删除新增语义/机器规则说明与 TEST_PLAN 编号检查即可回滚；但会重新引入规范与实现脱节。
 
+### D-0019：CR-0015 文档生命周期一致性纳入 governance contract
+
+- 日期：2026-12-04
+- 状态：approved
+- 决定：
+  1. 批准 CR-0015 实施：contract 新增 `docs.lifecycle-consistency` item（recommended，适用于 long_lived_project/multi_doc），覆盖 CR/决策编号唯一定义、状态枚举合法、测试编号不重复的机器强制。
+  2. `contract_version` 从 `1.2.0` 升至 `1.3.0`（MINOR，additive 兼容演进）；根 `VERSION` 不变。
+  3. 不修改 ai-project-discovery consumer；consumer 对齐在对应项目另行实施。
+- 背景/问题：CR-0014 强化的文档生命周期检查只存在于本地，contract 13 个 item 未覆盖；consumer 无法枚举该治理要求，检查被删或坏掉无漂移报警（Q-0017）。
+- 替代方案：不纳入（治理盲区保留）；设为 core/conditional（对无 CR/D 体系的小项目过度强制）；MAJOR 2.0.0（无破坏性变化）。
+- 批准证据：用户指示“完成cr-0014后新开一个cr来做q-0017”。
+- 影响：contract v1.3.0 共 14 个治理项，hash 变化，consumer 需重新对齐；commit、push、PR、merge、release/tag 仍需当次明确授权。
+- 回滚/变更条件：删除 item 并降回 1.2.0 即可回滚，但重新引入治理盲区。
+
 ### D-0020：AI 署名约定纠正——本项目不添加 AI 署名
 
 - 日期：2026-12-04
@@ -308,3 +322,4 @@
 | CR-0012 contract consumer-ready 协议硬化 | canonical hash、reference evaluator/test vectors、coverage artifact、companion 定位语义；contract 1.2.0 | 用户 | 2026-12-03 | 用户阅读 issue #12 分析后回复“同意，按推荐执行” | 仅批准本地实施；push、PR、merge、issue 操作、release/tag、远端设置均需另行授权 |
 | CR-0013 runtime link/main worktree 治理纠正 | copy 固定版本、link 锚定唯一主 main 工作树、feature 独立 worktree、merge 后同步本地 main；含删除 obsolete detached main worktree 与重连 runtime link | 用户 | 2026-12-03 | 用户指出 copy/link 正确语义并指示“删除，加文档治理” | 仅批准本地实施与当次 runtime 纠正；commit、push、PR、merge、release/tag、远端设置均需另行授权 |
 | CR-0014 commit message 规范一致性修正 | 完整首行 72 显示列、type/merge 语义边界、机器规则写回规范、TEST_PLAN 编号唯一性；含本地审计与本地实施 | 用户 | 2026-12-03 | 用户指示“把上面两个缺口做一个新的cr来修正。摘要使用方案B”，并要求审计类似缺口一并修复 | 仅批准本地实施；commit、push、PR、merge、release/tag、远端设置与 AGENTS 约束区变更均需另行授权 |
+| CR-0015 文档生命周期纳入 contract | contract 新增 docs.lifecycle-consistency item 并升至 1.3.0；含本地实施 | 用户 | 2026-12-04 | 用户指示“完成cr-0014后新开一个cr来做q-0017” | 仅批准本地实施；commit、push、PR、merge、release/tag、远端设置均需另行授权 |

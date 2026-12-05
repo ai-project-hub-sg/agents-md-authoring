@@ -25,3 +25,4 @@
 - `check_commit_messages.py` 默认豁免 merge commit（`--include-merges` 可强制）：修复 GitHub 默认 merge commit message 误触 CI 失败（CR-0010）。
 - 本项目自身 runtime link/main worktree 治理纠正（CR-0013）：固定版本使用 copy 并手动管理；所有 link 锚定唯一主 `main` 工作树；feature 开发使用独立 worktree；merge 后必须 fast-forward 本地 `main`。`references/common-pitfalls.md` 新增 link+frozen worktree 语义混淆复盘。
 - commit message 规范一致性修正（CR-0014）：完整首行按 72 显示列检查，补齐 type/merge 语义边界和既有机器规则说明；`check_doc_lifecycle.py` 增加 TEST_PLAN `T-xxxx` 编号重复检查、D heading 唯一定义与状态枚举检查，`references/common-pitfalls.md` 新增规范/checker 漂移复盘。
+- governance contract 新增 `docs.lifecycle-consistency` 治理项并升至 `1.3.0`（CR-0015）：CR/决策编号唯一定义、状态枚举与测试编号一致性成为 consumer 可枚举的机器治理要求。

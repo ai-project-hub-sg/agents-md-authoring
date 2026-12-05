@@ -34,6 +34,7 @@
 | `docs/INFORMATION_AUTHORITY.md` | 定义“事实/政策/状态/决策”的唯一权威位置 | 文档超过 5 份，或已经出现同一事实多处复制 |
 | `docs/authority-registry.json` | 机器可读 registry，供脚本扫描 stale phrase/归属 | 需要 CI 强制文档一致性 |
 | `scripts/check_doc_authority.py` | 检查文档地图完整性、过期短语、权威归属 | 多分支并行或长期维护 |
+| `scripts/check_doc_lifecycle.py` | 检查 CR/决策编号唯一定义、状态枚举合法、测试编号不重复 | 使用 CR/决策记录或编号化测试计划的项目 |
 
 ## D. 条件必备
 
