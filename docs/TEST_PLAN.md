@@ -43,6 +43,8 @@
 | T-026 | governance coverage artifact | `python tests/test_reference_scripts.py` 校验 `references/governance-coverage.example.json` 正例，以及缺 item、额外 item、重复 item、waived 无证据、unknown 但 complete、hash 不一致、not applicable 缺理由/滥用 waived 负例 | example 通过；各类不一致失败并指明原因 |
 | T-027 | commit 首行 72 显示列 | `python tests/test_reference_scripts.py` 直接测试 display width，并用中文宽字符构造 72/73 显示列 stdin 样例 | Wide/Fullwidth 按 2 列，Ambiguous 在中文语境下保守按 2 列；组合符/零宽格式字符按 0 列；72 列通过、73 列失败并提示显示列 |
 | T-028 | 文档编号与决策状态一致性 | `python tests/test_reference_scripts.py` 合成重复/唯一 `T-xxxx` 编号、重复/非法状态 D heading、仅在 DECISIONS 正文提及但未定义的 D 引用 | 重复 T 编号失败；唯一编号通过；重复/非法 D heading 失败；只有 heading 才算已定义决策；未采用 T 编号不强制 |
+| T-029 | commit 验证 section 宽容语法 | `python tests/test_reference_scripts.py` 直接测试 section 拆分，并用 stdin 构造同行冒号后空白、自由多行、项目符号多行+`Refs:`、空 section、仅空白、直接 `Refs:`、长验证内容冒充正文密度样例 | 同行/多行合法写法通过；空验证失败且诊断含合法示例；验证 section 不计入正文最小信息密度（CR-0018） |
+| T-030 | commit-msg hook 样板 | `python tests/test_reference_scripts.py` 静态检查 `hooks/commit-msg` 将 message 文件接入 checker，在有 `sh` 时执行 `sh -n` 语法检查，并在合成仓库实测坏 message 阻止 commit、合格多行验证 section 放行 | hook 引用 checker、失败时说明 commit 未创建且强调 CI 最终权威；Unix/macOS 安装说明包含 `chmod +x`；shell 语法有效；坏 commit 不生成、好 commit 创建（CR-0018） |
 
 ## 验收边界
 

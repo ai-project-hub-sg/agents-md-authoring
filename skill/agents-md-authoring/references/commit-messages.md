@@ -112,11 +112,11 @@ docs: 明确 AGENTS 状态与权威来源边界
 验证：python scripts/check_commit_messages.py --stdin 通过；Markdown 链接人工抽查通过
 ```
 
-参考实现的默认机器下限是：排除 `验证：` 行后至少 30 个非空白 Unicode 字符，并能检出 CJK 字符。该下限可用 `--min-body-chars` 调整；它只是防空洞兜底，不代表正文质量合格。
+参考实现的默认机器下限是：排除 `验证：` section 后至少 30 个非空白 Unicode 字符，并能检出 CJK 字符。该下限可用 `--min-body-chars` 调整；它只是防空洞兜底，不代表正文质量合格。
 
-## 验证行的写法
+## 验证 section 的写法
 
-必须具体，不写空话。机器可识别格式是：`验证：` 位于行首，使用全角冒号，冒号后立即有非空白内容。
+必须具体，不写空话。机器可识别的最低要求是：`验证：` 位于行首并使用全角冒号；验证内容可以写在同行（冒号后可有可选空白），也可以从下一行开始写一行或多行。验证 section 延伸到可选的 `Refs:` 行或 message 末尾，去除空白后必须有内容。项目符号和缩进只是推荐排版，不是机器门禁。
 
 差：
 
@@ -126,12 +126,22 @@ docs: 明确 AGENTS 状态与权威来源边界
 验证：本地通过
 ```
 
-好：
+好（同行）：
 
 ```text
 验证：python -m py_compile scripts/check_commit_messages.py 通过；未运行 shell 测试（本机无 bash 环境）
-验证：未运行（纯文档变更，无行为影响）；已执行 Markdown 链接检查 scripts/check_markdown_links.py
 ```
+
+好（多行）：
+
+```text
+验证：
+- python -m py_compile scripts/check_commit_messages.py — 通过
+- python scripts/check_markdown_links.py . — 通过
+- 未运行 shell 测试（本机无 bash 环境）
+```
+
+推荐把验证 section 放在正文末尾、`Refs:` 前。机器只检查 section 存在且非空；验证是否真实、具体、足够覆盖风险，仍是提交者和审核者的责任。
 
 ## merge commit 边界
 
@@ -161,7 +171,7 @@ docs: 明确 AGENTS 状态与权威来源边界
 - subject 非空且不是禁用低信息词。
 - 摘要和正文能检出 CJK 字符（中文强制项目）。
 - 正文存在且达到最小信息密度下限。
-- 包含行首、全角冒号、非空的 `验证：` 行。
+- 包含行首、全角冒号、非空的 `验证：` section；验证内容可以在冒号后同行，也可以从下一行开始自由多行书写，section 延伸到可选 `Refs:` 行或 message 末尾。
 - 不含 AI 署名模式（按项目政策）。
 - 不泄露 token/private key。
 - stdin/管道输入不依赖 Windows 控制台编码：读取原始字节后优先按 UTF-8/UTF-8 BOM 解码，失败时回退到 stdin 声明编码、系统 locale 和 GBK；诊断输出统一按 UTF-8 写入。
@@ -169,5 +179,7 @@ docs: 明确 AGENTS 状态与权威来源边界
 - 中文强制项目应检查摘要/正文含 CJK 字符：实测 Git for Windows 将非法字节按 Latin-1 转码为合法 UTF-8 mojibake（无 CJK），PowerShell 管道损坏产物为 ASCII `?`，两者只能靠 CJK 检查兜底。
 
 写入侧 invariant（中文强制项目）：禁止经 PowerShell/cmd 管道（`echo 中文 | git commit -F -`）写入中文 commit message——PowerShell 5.1 向原生进程管道默认 ASCII 编码，中文在到达 git 前已丢失且事后不可检测。安全路径：`git commit -m`（宽字符命令行）、UTF-8 文件 + `git commit -F`、Git Bash heredoc。预防是唯一可靠防线，`?` 类损坏无法从结果反推。
+
+检查时机建议：低价值格式错误应尽量在 commit 创建前失败。可提供 `commit-msg` hook 样板调用 checker；agent 未安装 hook 时应先把拟定 message 写入 UTF-8 文件，运行 `check_commit_messages.py --file`，通过后再 `git commit -F`。hook 只是本地便利层，可被 `--no-verify` 绕过；pre-push 是第二层，CI 仍是最终权威。
 
 可参考 `scripts/check_commit_messages.py`。

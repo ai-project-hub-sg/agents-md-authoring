@@ -91,7 +91,7 @@ class CommitMessageEncodingTests(unittest.TestCase):
             self.assertIn("[OK]", result.stdout)
         invalid = run_script_bytes("check_commit_messages.py", "fix: bad\n".encode("utf-8"), "--stdin")
         self.assertEqual(invalid.returncode, 1)
-        self.assertIn("缺少必填的 `验证：` 行", invalid.stdout)
+        self.assertIn("缺少必填的 `验证：` section", invalid.stdout)
 
 
 class CommitMessageDisplayWidthTests(unittest.TestCase):
@@ -118,6 +118,141 @@ class CommitMessageDisplayWidthTests(unittest.TestCase):
         bad = run_script_bytes("check_commit_messages.py", self.message_with_subject(failing_subject).encode("utf-8"), "--stdin")
         self.assertEqual(bad.returncode, 1)
         self.assertIn("完整首行超过 72 显示列", bad.stdout)
+
+
+class CommitMessageValidationSectionTests(unittest.TestCase):
+    def make_message(self, validation: str, body: str | None = None) -> str:
+        if body is None:
+            body = "正文说明为什么修改、修改了什么以及边界影响，长度足够覆盖正文信息密度下限。"
+        return (
+            "fix(commit): 调整验证 section 解析\n"
+            "\n"
+            f"{body}\n"
+            "\n"
+            f"{validation}\n"
+        )
+
+    def run_stdin(self, message: str) -> subprocess.CompletedProcess[str]:
+        return run_script_bytes("check_commit_messages.py", message.encode("utf-8"), "--stdin")
+
+    def test_split_validation_section_ends_at_refs(self) -> None:
+        module = load_module("check_commit_messages")
+        body = "正文。\n\n验证：\npython a 通过\npython b 通过\nRefs: CR-0018\n"
+        without, section = module.split_validation_section(body)
+        self.assertEqual(without, "正文。\n\nRefs: CR-0018")
+        self.assertEqual(section, "验证：\npython a 通过\npython b 通过")
+        self.assertEqual(module.validation_section_text(section), "python a 通过\npython b 通过")
+
+    def test_inline_space_and_freeform_multiline_pass(self) -> None:
+        inline = self.run_stdin(self.make_message("验证： python tests/test_reference_scripts.py 通过。"))
+        self.assertEqual(inline.returncode, 0, inline.stdout)
+
+        multiline = self.run_stdin(self.make_message(
+            "验证：\n"
+            "python tests/test_reference_scripts.py 通过\n"
+            "未运行 shell 测试（本机无 bash 环境）"
+        ))
+        self.assertEqual(multiline.returncode, 0, multiline.stdout)
+
+    def test_bullet_multiline_with_refs_passes(self) -> None:
+        result = self.run_stdin(self.make_message(
+            "验证：\n"
+            "- python tests/test_reference_scripts.py — 通过\n"
+            "- python skill/agents-md-authoring/scripts/check_prepush.py --repo . — 通过\n"
+            "Refs: CR-0018"
+        ))
+        self.assertEqual(result.returncode, 0, result.stdout)
+
+    def test_empty_or_refs_only_validation_fails_with_examples(self) -> None:
+        cases = [
+            "验证：",
+            "验证：   \nRefs: CR-0018",
+            "验证：\nRefs: CR-0018",
+        ]
+        for validation in cases:
+            with self.subTest(validation=validation):
+                result = self.run_stdin(self.make_message(validation))
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("缺少必填的 `验证：` section", result.stdout)
+                self.assertIn("合法示例", result.stdout)
+                self.assertIn("另起一行或多行", result.stdout)
+
+    def test_validation_section_does_not_count_toward_body_density(self) -> None:
+        long_validation = "验证：" + "验证内容很长" * 12 + "。"
+        result = self.run_stdin(self.make_message(long_validation, body="正文太短。"))
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("正文过短", result.stdout)
+
+
+class CommitMsgHookTests(unittest.TestCase):
+    hook = ROOT / "hooks" / "commit-msg"
+
+    def test_hook_wires_commit_msg_file_to_checker(self) -> None:
+        self.assertTrue(self.hook.exists())
+        text = self.hook.read_text(encoding="utf-8")
+        self.assertIn("check_commit_messages.py", text)
+        self.assertIn("--file", text)
+        self.assertIn("commit 未创建", text)
+        self.assertIn("CI 仍是最终权威", text)
+        self.assertIn("chmod +x", text)
+
+    def test_hook_shell_syntax(self) -> None:
+        sh = shutil.which("sh")
+        if sh is None:
+            self.skipTest("sh not available on this platform")
+        proc = subprocess.run(
+            [sh, "-n", str(self.hook)],
+            text=True, encoding="utf-8", errors="replace",
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stdout)
+
+    def test_hook_blocks_bad_commit_and_allows_good_commit(self) -> None:
+        if shutil.which("sh") is None:
+            self.skipTest("sh not available on this platform")
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            env = script_env()
+            env["PYTHONIOENCODING"] = "utf-8"
+
+            def git(*args: str) -> subprocess.CompletedProcess[str]:
+                return subprocess.run(
+                    ["git", *args], cwd=repo, env=env,
+                    text=True, encoding="utf-8", errors="replace",
+                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                )
+
+            self.assertEqual(git("init", "-b", "main").returncode, 0)
+            self.assertEqual(git("config", "user.name", "tester").returncode, 0)
+            self.assertEqual(git("config", "user.email", "tester@example.com").returncode, 0)
+            script_dir = repo / "skill" / "agents-md-authoring" / "scripts"
+            script_dir.mkdir(parents=True)
+            shutil.copy(SCRIPTS / "check_commit_messages.py", script_dir / "check_commit_messages.py")
+            hook_target = repo / ".git" / "hooks" / "commit-msg"
+            shutil.copy(self.hook, hook_target)
+            hook_target.chmod(0o755)
+
+            (repo / "file.txt").write_text("x\n", encoding="utf-8")
+            self.assertEqual(git("add", "file.txt").returncode, 0)
+            (repo / "bad.msg").write_text(
+                "fix(commit): 构造坏提交\n\n正文说明为什么修改、修改了什么以及边界影响，长度足够覆盖正文信息密度下限。\n",
+                encoding="utf-8",
+            )
+            bad = git("commit", "-q", "-F", "bad.msg")
+            self.assertNotEqual(bad.returncode, 0, bad.stdout)
+            self.assertIn("commit 未创建", bad.stdout)
+            self.assertIn("验证：", bad.stdout)
+            self.assertNotEqual(git("rev-parse", "--verify", "HEAD").returncode, 0)
+
+            (repo / "good.msg").write_text(
+                "fix(commit): 构造好提交\n\n"
+                "正文说明为什么修改、修改了什么以及边界影响，长度足够覆盖正文信息密度下限。\n\n"
+                "验证：\npython tests/test_reference_scripts.py 通过\n",
+                encoding="utf-8",
+            )
+            good = git("commit", "-q", "-F", "good.msg")
+            self.assertEqual(good.returncode, 0, good.stdout)
+            self.assertEqual(git("rev-parse", "--verify", "HEAD").returncode, 0)
 
 
 class DocLifecycleTests(unittest.TestCase):

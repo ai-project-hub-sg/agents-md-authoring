@@ -1,0 +1,23 @@
+#!/bin/sh
+# commit-msg hook 样板：commit 创建前检查 message，避免坏 commit 生成后再 amend。
+# 安装：cp hooks/commit-msg .git/hooks/commit-msg；Unix/macOS 再执行 chmod +x .git/hooks/commit-msg
+# 注意：hook 可用 --no-verify 绕过，只是便利层；CI 仍是最终权威。
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+SCRIPT="$REPO_ROOT/skill/agents-md-authoring/scripts/check_commit_messages.py"
+MESSAGE_FILE="$1"
+
+if [ ! -f "$SCRIPT" ]; then
+    echo "commit-msg: 未找到 check_commit_messages.py，跳过本地检查（CI 仍会检查）" >&2
+    exit 0
+fi
+
+if [ -z "$MESSAGE_FILE" ] || [ ! -f "$MESSAGE_FILE" ]; then
+    echo "commit-msg: 未收到有效 commit message 文件，拒绝提交" >&2
+    exit 1
+fi
+
+python "$SCRIPT" --file "$MESSAGE_FILE" || {
+    echo "commit-msg: commit message 检查失败，commit 未创建；修正 message 后重试。" >&2
+    exit 1
+}

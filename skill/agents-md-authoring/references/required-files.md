@@ -25,7 +25,7 @@
 | `docs/GIT_GOVERNANCE.md` | 作者身份显式确认、AI 署名、push/merge 权限、主分支保护、远端传输（SSH-first/HTTP 例外）与凭据边界 | 首次提交才临时确定身份；push 前才发现署名/作者问题；误推 main；HTTPS fallback/token-in-URL；远端状态不明 |
 | `docs/COMMIT_MESSAGES.md` | commit type、语言、正文结构、验证记录、机器检查 | `update/fix/misc` 无信息量，后续无法回看 |
 
-`AGENTS.md` 顶部只放这两个文档的关键硬约束摘要；细节不要复制到根文件。`scripts/check_git_policy.py` 是推荐复制的机器检查，用于验证 remote transport、SSH alias、token-in-URL 和可选 repo-local identity。
+`AGENTS.md` 顶部只放这两个文档的关键硬约束摘要；细节不要复制到根文件。`scripts/check_git_policy.py` 是推荐复制的机器检查，用于验证 remote transport、SSH alias、token-in-URL 和可选 repo-local identity。`scripts/check_commit_messages.py` 是推荐复制的 commit message 机器检查；低价值格式错误应尽量在 commit 创建前（commit-msg hook 或 checked-commit 流程）失败，pre-push 是第二层，CI 是最终权威。
 
 ## C. 多文档或长期项目强烈推荐
 

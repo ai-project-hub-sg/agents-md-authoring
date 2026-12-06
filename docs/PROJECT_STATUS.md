@@ -12,11 +12,11 @@
 
 | 字段 | 当前值 | 证据/链接 | 更新时间 |
 |---|---|---|---|
-| 当前阶段 | CR-0016/CR-0017 已本地实施：平台 merge commit 身份不适用例外政策确立、prepush 事故追溯登记；CR-0015 已 merge 进 main（PR #17） | [CR-0016](changes/CR-0016.md)、[CR-0017](changes/CR-0017.md)、[D-0021](DECISIONS.md)、[D-0022](DECISIONS.md) | 2026-12-04 |
-| 当前目标 | 完成 CR-0016/CR-0017 的 commit/push/PR/merge 流程（用户已在本批指令中授权） | 本批用户指示 | 2026-12-04 |
-| 最近明确批准 | 用户指示“cr-0015可以推荐到合并到main”“cr-0016按推荐执行”“建立cr记录，这值得被登记” | 本轮用户指示、D-0021、D-0022 | 2026-12-04 |
-| 本地验证状态 | CR-0015 实施后完整本地验证通过；结果见本文件验证快照（历史观察） | 本文件验证快照 | 2026-12-04 |
-| 下一审核门 | 本批流程完成后回到常规逐次授权；release/tag 与远端设置变更仍需当次明确授权 | 本文件 | 2026-12-04 |
+| 当前阶段 | CR-0018 本地实施完成：验证行宽容化、commit-msg 样板、诊断/测试与文档同步已落地，待 diff 审查与 commit 授权 | [CR-0018](changes/CR-0018.md)、[D-0023](DECISIONS.md) | 2026-12-06 |
+| 当前目标 | 审查 CR-0018 implementation diff；未获当次授权前不 commit/push | 本轮用户指示 | 2026-12-06 |
+| 最近明确批准 | 用户指示“批准执行cr-0018,同意使用cr的建议” | 本轮用户指示、D-0023 | 2026-12-06 |
+| 本地验证状态 | CR-0018 实施后完整本地验证通过；结果见本文件验证快照（历史观察） | 本文件验证快照 | 2026-12-06 |
+| 下一审核门 | 用户审查 diff 并决定是否授权 commit；push、PR、merge、release/tag 与远端设置变更均需当次明确授权 | 本文件 | 2026-12-06 |
 
 ## 外部可变事实索引
 
@@ -58,6 +58,7 @@
 | Q-0015 | 是否授权 CR-0014 commit/push/PR/merge；CR-0013/0014 当前同处一个 feature worktree，commit/PR 如何拆分与排序 | commit message 规范修正同步远端；避免两个批准范围在提交/PR 中混淆 | 用户指示 CR-0014 拆两个 fix；PR #15 已合并（3 个独立提交，含计划外 fix(prepush)），post-merge CI 绿 | resolved |
 | Q-0016 | GitHub PR merge commit 的 author/committer 身份政策如何定义 | GIT_GOVERNANCE 作者身份表完整性；未来 merge/push 前身份扫描口径 | 用户决策选项 A：平台 merge commit 不适用作者身份政策（D-0021，CR-0016） | resolved |
 | Q-0017 | 是否把文档生命周期一致性（CR/D heading、状态、引用、TEST_PLAN 编号）纳入 governance contract 新 item | companion/consumer 是否能动态枚举该治理要求；contract version/hash 需要 MINOR 演进 | 用户指示新开 CR 实施；CR-0015 已本地实施（contract 1.3.0，14 项） | resolved |
+| Q-0018 | 是否批准 CR-0018 实施：验证行宽容化、commit-msg 创建前门禁与诊断改善 | checker/reference/template/hook 实施范围 | 用户指示“批准执行cr-0018,同意使用cr的建议”（D-0023） | resolved |
 
 ## 验证快照（历史观察）
 
@@ -126,6 +127,8 @@
 | 2026-12-03 | CR-0013 文档治理实施后完整本地验证：`python skill/agents-md-authoring/scripts/check_prepush.py --repo .` + `git diff --check` | pass | 写入本行前首次执行；最终文档编辑后复跑亦通过，覆盖当前 feature worktree；0 个 outgoing 提交，未 commit/push；CI 未真实运行 |
 | 2026-12-03 | CR-0014 commit message/doc lifecycle 治理实施后完整本地验证：`python skill/agents-md-authoring/scripts/check_prepush.py --repo .` + `git diff --check`；`python tests/test_reference_scripts.py` 54 项通过 | pass | 写入本行前执行，覆盖当前 feature worktree；0 个 outgoing 提交，commit message 检查 vacuously 通过；未 commit/push，CI 未真实运行 |
 | 2026-12-04 | CR-0015 contract 1.3.0 实施后：`validate_governance_contract.py`（14 项）、`validate_governance_coverage.py`、`check_doc_lifecycle.py` 均通过；完整 prepush 见下行补记 | pass | 验证在写入本行前执行，覆盖当前 feature worktree；未 commit/push，CI 未真实运行 |
+| 2026-12-06 | CR-0018 创建与状态登记后：`check_doc_lifecycle.py --root .`、`check_markdown_links.py . --exclude 'skill/agents-md-authoring/assets/**'`、`check_project_status.py --require-sections`、`check_prepush.py --repo .`、`git diff --check`、CR-0018/PROJECT_STATUS 行尾空白检查 | pass | 验证在写入本行前执行，覆盖除本行外的当前工作树；0 个 outgoing 提交，未 commit/push，CI 未真实运行；`git diff --check` 不覆盖 untracked CR 文件，已用行尾空白检查补充 |
+| 2026-12-06 | CR-0018 实施后完整本地验证：`python skill/agents-md-authoring/scripts/check_prepush.py --repo .`（含 reference/installer/prepush env tests、templates、contract、doc lifecycle 等）、`git diff --check`、14 个变更文本文件行尾空白/末尾换行检查 | pass | 写入本行前首次执行；最终编辑后复跑亦通过，覆盖当前 feature worktree；0 个 outgoing 提交，未 commit/push，CI 未真实运行；`git diff --check` 不覆盖 untracked CR/hook，已用变更文本检查补充 |
 
 ## 裁剪/不适用项
 

@@ -103,6 +103,42 @@ def display_width(text: str) -> int:
     return width
 
 
+def split_validation_section(body: str) -> tuple[str, str | None]:
+    """拆分正文与验证 section。
+
+    `验证：` 位于行首时开启验证 section；section 延伸到后续第一个行首
+    `Refs:` 或正文末尾。该边界刻意宽容：验证说明允许同行或多行自由排版，
+    低价值格式检查宁可少报，也不得因排版细节误伤正常提交。
+    """
+    lines = body.splitlines()
+    start = None
+    for index, line in enumerate(lines):
+        if line.startswith("验证："):
+            start = index
+            break
+    if start is None:
+        return body, None
+
+    end = len(lines)
+    for index in range(start + 1, len(lines)):
+        if lines[index].startswith("Refs:"):
+            end = index
+            break
+    section = "\n".join(lines[start:end])
+    remaining = "\n".join(lines[:start] + lines[end:])
+    return remaining, section
+
+
+def validation_section_text(section: str) -> str:
+    """返回验证 section 中去除 `验证：` 标签后的内容。"""
+    lines = section.splitlines()
+    if not lines:
+        return ""
+    first = lines[0]
+    inline = first[len("验证："):] if first.startswith("验证：") else first
+    return "\n".join([inline, *lines[1:]]).strip()
+
+
 def check_message(text: str, allow_ai: bool = False, min_body_chars: int = 30) -> list[str]:
     errors: list[str] = []
     subject, body = split_message(text)
@@ -118,16 +154,20 @@ def check_message(text: str, allow_ai: bool = False, min_body_chars: int = 30) -
     subject_width = display_width(subject)
     if subject_width > 72:
         errors.append(f"完整首行超过 72 显示列（当前 {subject_width} 列）")
+    validation_section = None
     if not body:
         errors.append("正文为空；必须说明为什么改、改了什么、边界/影响")
     else:
-        body_without_verify = re.sub(r"^验证：.*$", "", body, flags=re.M)
+        body_without_verify, validation_section = split_validation_section(body)
         if not re.search(r"[一-鿿]", body_without_verify):
             errors.append("正文未检出中文字符；默认要求中文正文")
         if visible_len(body_without_verify) < min_body_chars:
-            errors.append(f"正文过短（去空白和验证行后少于 {min_body_chars} 字符）")
-    if not re.search(r"^验证：\S", body, re.M):
-        errors.append("缺少必填的 `验证：` 行，或该行内容为空")
+            errors.append(f"正文过短（去空白和验证 section 后少于 {min_body_chars} 字符）")
+    if validation_section is None or not validation_section_text(validation_section):
+        errors.append(
+            "缺少必填的 `验证：` section，或验证内容为空；合法示例："
+            "`验证：python tests/test_reference_scripts.py 通过`；也可在 `验证：` 后另起一行或多行写验证命令与结果"
+        )
     if not allow_ai:
         for pattern in AI_PATTERNS:
             if pattern.search(text):
