@@ -39,6 +39,13 @@ python skill/agents-md-authoring/scripts/check_prepush.py --repo .
 `cp hooks/pre-push .git/hooks/pre-push` 后 git push 自动触发（可用 --no-verify 绕过，CI 仍是最终权威）。
 基准引用自动解析：upstream > origin/main > main；0 个 outgoing 提交时 commit 检查 vacuously 通过。
 
+### commit 创建前检查（CR-0018）
+
+低价值格式错误应尽量在 commit 对象创建前失败。推荐至少使用一层本地防线：
+
+1. 可选 hook：`cp hooks/commit-msg .git/hooks/commit-msg`（Unix/macOS 再执行 `chmod +x .git/hooks/commit-msg`）后，git 在创建 commit 前自动运行 `check_commit_messages.py --file`；hook 可被 `--no-verify` 绕过，且不会随 clone 自动安装，CI 仍是最终权威。
+2. agent/人工手动流程：先把拟定 message 写入 UTF-8 文件，运行 `python skill/agents-md-authoring/scripts/check_commit_messages.py --file <message-file>`，通过后再 `git commit -F <message-file>`。这能在未安装 hook 时也避免坏 commit 对象生成。
+
 检查单条或全部 commit message：
 
 ```bash

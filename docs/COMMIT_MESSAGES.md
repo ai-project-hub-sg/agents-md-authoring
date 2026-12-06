@@ -71,23 +71,44 @@ fix(commit): 阻止空正文提交进入检查通过状态
 2. 改了什么关键行为/契约/文档归属。
 3. 不改什么、兼容影响、风险或后续事项。
 
-机器检查的最低下限是：排除 `验证：` 行后，正文至少 30 个非空白 Unicode 字符，并能检出 CJK 字符。该下限可用 checker 的 `--min-body-chars` 调整；通过下限不代表正文质量合格。
+机器检查的最低下限是：排除 `验证：` section 后，正文至少 30 个非空白 Unicode 字符，并能检出 CJK 字符。该下限可用 checker 的 `--min-body-chars` 调整；通过下限不代表正文质量合格。
 
-`验证：` 行必须位于行首，使用全角冒号，且冒号后立即有非空白内容，例如：
+`验证：` 是必填 section 起点，必须位于行首并使用全角冒号。验证内容可以写在同行（冒号后可有可选空白），也可以从下一行开始写一行或多行；项目符号和缩进只是推荐排版，不是机器门禁。验证 section 延伸到可选的 `Refs:` 行或 message 末尾，且必须有非空内容。推荐把验证 section 放在正文末尾、`Refs:` 前。
+
+两种写法都合法：
 
 ```text
 验证：python tests/test_reference_scripts.py 通过
 ```
 
+```text
+验证：
+- python tests/test_reference_scripts.py — 通过
+- python skill/agents-md-authoring/scripts/check_prepush.py --repo . — 通过
+```
+
+低信息内容（如 `验证：已测试`、`验证：没问题`）仍属质量不合格；机器只检查 section 存在且非空，不能证明验证真实或具体。
+
 ## AI 署名
 
-当前政策见 [GIT_GOVERNANCE](GIT_GOVERNANCE.md)：每次单独询问。未获用户当次明确同意，不得加入 `Co-Authored-By`、`Generated with`、AI 工具链接或 bot 邮箱。
+当前政策以 [GIT_GOVERNANCE](GIT_GOVERNANCE.md) 的 AI 署名一节为唯一权威；本文件不复制当前枚举值。未获该政策允许，不得加入 `Co-Authored-By`、`Generated with`、AI 工具链接或 bot 邮箱。
 
 ## 机器检查
+
+检查最近一条提交：
 
 ```bash
 git log --format=%B -n 1 | python skill/agents-md-authoring/scripts/check_commit_messages.py --stdin
 ```
+
+commit 创建前推荐先把拟定 message 写入 UTF-8 文件，检查通过后再提交：
+
+```bash
+python skill/agents-md-authoring/scripts/check_commit_messages.py --file <message-file>
+git commit -F <message-file>
+```
+
+本仓库提供 `hooks/commit-msg` 样板，可复制为 `.git/hooks/commit-msg`（Unix/macOS 复制后需 `chmod +x`）后在 commit 创建前自动检查；hook 只是本地便利层，可被 `--no-verify` 绕过，CI 仍是最终权威。
 
 ## 写入侧编码 invariant（中文必须经安全通道写入 git）
 

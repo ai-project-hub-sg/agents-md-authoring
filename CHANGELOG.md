@@ -14,6 +14,7 @@
 - 外部状态检查脚本 `check_project_status.py` 与 `check_external_status.py`：PROJECT_STATUS 当前快照禁止写入 CI/远端实时状态，外部事实改为现场查询（CR-0007）。
 - 本仓库自身版本治理基线：`VERSION`、`docs/VERSIONING.md`、本 CHANGELOG 与 CI version 检查（CR-0006）。
 - GitHub Actions quality CI：编译、链接、模板、secrets、authority、git policy、reference tests、commit messages、diff whitespace、mutation guard（CR-0004）。
+- `hooks/commit-msg` 样板：commit 创建前运行 commit message checker，尽量让低价值格式错误在 commit 对象生成前失败；hook 是本地便利层，CI 仍是最终权威（CR-0018）。
 
 ### Changed
 
@@ -28,3 +29,4 @@
 - governance contract 新增 `docs.lifecycle-consistency` 治理项并升至 `1.3.0`（CR-0015）：CR/决策编号唯一定义、状态枚举与测试编号一致性成为 consumer 可枚举的机器治理要求。
 - GitHub PR merge commit 身份政策确立（CR-0016/D-0021）：平台 merge commit 属不适用例外（集成点而非贡献者创作）；作者身份政策只约束本地创作提交，不维护豁免名单、不做 CI 强制扫描。
 - pre-push hook GIT_* 环境泄漏事故追溯登记（CR-0017）：事故复盘、处置与教训永久记录于 `docs/changes/CR-0017.md`；根因修复已先行随 PR #15 合并。
+- commit message `验证：` 语法宽容化（CR-0018/D-0023）：验证 section 允许同行、冒号后空白和自由多行写法，延伸到可选 `Refs:` 或 message 末尾；机器只强制 section 存在且非空，不再把首条内容必须同行作为门禁，减少 amend/rebase/force-push 类无效返工。
