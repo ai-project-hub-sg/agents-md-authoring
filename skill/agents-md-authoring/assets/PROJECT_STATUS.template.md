@@ -10,7 +10,7 @@
 2. CR/大型工作的执行意图、中断交接和 closeout：查对应 tracking issue。
 3. 本地执行事实：现场运行 `git status`、`git branch`、`git log`、`git worktree list`。
 4. push/PR/merge/CI 状态：现场查 GitHub PR、Checks、Actions 或平台等价对象。
-5. 需要外部事实时，使用只读现场查询命令或平台页面；查询结果是查询瞬间事实，不得原样写回本文件。
+5. 需要一览视图时，运行只读现场报告脚本（如 `report_project_status.py`）；报告是查询瞬间事实，不得原样写回本文件。
 
 ## 人工控制基线
 

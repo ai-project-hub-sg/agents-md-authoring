@@ -11,15 +11,16 @@
 - 通用检查脚本：Markdown 链接、模板实例化、secrets、文档权威、commit messages、git transport policy、分支 ownership/freshness、open-main-PR gate、AGENTS mutation guard、version/tag 一致性。
 - 机器可读治理契约 `governance-contract.json` 与校验脚本 `validate_governance_contract.py`：companion/consumer skill 可动态枚举治理项，不再硬编码第二份治理清单（CR-0005）。
 - governance contract consumer-ready 协议（CR-0012，contract `1.2.0`）：canonical hash 定义为原始字节 SHA-256；新增零依赖 reference evaluator `evaluate_governance_contract.py`、跨语言 test vectors、推荐 coverage artifact schema/example 与 `validate_governance_coverage.py`，并明确 companion 定位的 fail-closed 语义。
-- 外部状态检查脚本 `check_project_status.py` 与 `check_external_status.py`：PROJECT_STATUS 当前快照禁止写入 CI/远端实时状态，外部事实改为现场查询（CR-0007）。
+- 外部状态检查脚本 `check_project_status.py` 与 `check_external_status.py`：PROJECT_STATUS 禁止写入 CI/远端实时状态，外部事实改为现场查询（CR-0007；CR-0020 进一步取消例行验证快照）。
 - 本仓库自身版本治理基线：`VERSION`、`docs/VERSIONING.md`、本 CHANGELOG 与 CI version 检查（CR-0006）。
 - GitHub Actions quality CI：编译、链接、模板、secrets、authority、git policy、reference tests、commit messages、diff whitespace、mutation guard（CR-0004）。
 - `hooks/commit-msg` 样板：commit 创建前运行 commit message checker，尽量让低价值格式错误在 commit 对象生成前失败；hook 是本地便利层，CI 仍是最终权威（CR-0018）。
 - `docs/GITHUB_OPERATIONS.md` GitHub 操作 runbook：统一 issue/PR/merge/push/pull/fetch 的操作路径、项目身份绑定、SSH/API 通道语义、Windows credential 使用边界与失败停止点；本项目不使用 `gh`（CR-0019）。
+- 只读现场状态报告脚本 `report_project_status.py` v1：聚合本地 git 事实、CR/决策 artifact 概览、CR `执行追踪` 字段扫描、仓库内可证明 missing-tracking 子集和外部查询入口；可选 `--check-github` 只读环境 token，不读取本机凭据库（CR-0020）。
 
 ### Changed
 
-- `PROJECT_STATUS` 模板与本仓库状态文档重构为三层时间语义：仓库/人工控制状态、外部可变事实索引、历史观察快照；禁止把 CI/远端实时值写入当前快照（CR-0007）。
+- `PROJECT_STATUS` 模板与本仓库状态文档先重构为三层时间语义（CR-0007），随后由 CR-0020 进一步改为活状态权威模型：只保留状态使用规则、长期人工控制基线、外部事实索引、验证证据入口、未决问题和事故记录；取消例行验证快照，禁止过渡执行状态入库。
 - `references/required-files.md` 建立运行时安装方式与来源的显式决策要求：copy/link 为语义平等的一等选择（copy=冻结快照+独立副本互不影响；link=即时生效+共享同源一改全改），治理要求是显式决策并理解语义，不强制特定来源（CR-0005/CR-0006 初建，CR-0008 修正框架）。
 - 新增 `install.ps1`/`install.sh` 安装器：copy 默认、link 显式、中文/Unicode 路径一等支持、非空目标拒绝覆盖、force 先备份、非递归摘除 junction/symlink、dry-run；配套行为测试 `tests/test_installer.py`（CR-0008）。
 - 新增 `LICENSE`：LGPL-2.1 only（CR-0008）。
@@ -31,3 +32,4 @@
 - GitHub PR merge commit 身份政策确立（CR-0016/D-0021）：平台 merge commit 属不适用例外（集成点而非贡献者创作）；作者身份政策只约束本地创作提交，不维护豁免名单、不做 CI 强制扫描。
 - pre-push hook GIT_* 环境泄漏事故追溯登记（CR-0017）：事故复盘、处置与教训永久记录于 `docs/changes/CR-0017.md`；根因修复已先行随 PR #15 合并。
 - commit message `验证：` 语法宽容化（CR-0018/D-0023）：验证 section 允许同行、冒号后空白和自由多行写法，延伸到可选 `Refs:` 或 message 末尾；机器只强制 section 存在且非空，不再把首条内容必须同行作为门禁，减少 amend/rebase/force-push 类无效返工。
+- execution tracking 协议（CR-0020/D-0025）：CR proposal 进入正式批准流程前建立 `[tracking] CR-xxxx:` issue，CR 文件记录 `执行追踪` 字段；T1 后实施 commit 使用组合 `Refs:`，PR 创建时声明执行追踪，issue closeout 记录结局；机器检查采用分层 reconciliation，不做自动 tracking context 硬推断。
