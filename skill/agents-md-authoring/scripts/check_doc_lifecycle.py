@@ -30,6 +30,65 @@ TEST_ID_ROW_RE = re.compile(r"^\|\s*(T-\d{4})\s*\|", re.M)
 TRACKING_FIELD_RE = re.compile(r"^-\s*执行追踪：\s*(.*)$", re.M)
 TRACKING_ISSUE_RE = re.compile(r"#\d+\b")
 
+CR_TYPE_ENUM = {"feature", "fix", "process", "docs", "refactor", "incident-followup"}
+CR_REQUIRED_METADATA = ["状态", "类型", "关联决策", "创建日期", "执行追踪"]
+CR_SECTION_ORDER = {
+    "摘要": 10,
+    "背景与问题": 20,
+    "外部先例": 25,
+    "目标": 30,
+    "非目标": 40,
+    "提案": 50,
+    "设计细节": 55,
+    "实施计划": 56,
+    "范围": 60,
+    "下游传播": 70,
+    "影响、风险与回滚": 80,
+    "替代方案": 90,
+    "未决问题": 95,
+    "验证": 100,
+    "附录": 110,
+}
+CR_REQUIRED_SECTIONS = ["摘要", "背景与问题", "目标", "非目标", "提案", "范围", "下游传播", "影响、风险与回滚", "替代方案", "验证"]
+CR_HEADING_RE = re.compile(r"^##\s+(.+?)\s*$", re.M)
+CHECKBOX_LINE_RE = re.compile(r"^\s*[-*]\s+\[[ xX]\]", re.M)
+
+
+def check_cr_format(text: str, rel: Path) -> list[str]:
+    """检查新格式 CR 的机器可证明结构，不判断条件必备 section 的触发条件。"""
+    errors: list[str] = []
+    metadata_pos: list[int] = []
+    for field in CR_REQUIRED_METADATA:
+        match = re.search(rf"^-\s*{re.escape(field)}[：:]\s*(.*)$", text, re.M)
+        if match is None:
+            errors.append(f"{rel}: 新格式 CR 缺少 metadata `- {field}：`")
+        else:
+            metadata_pos.append(match.start())
+            value = match.group(1).strip()
+            if field == "类型" and value not in CR_TYPE_ENUM:
+                errors.append(f"{rel}: 类型 {value!r} 不在枚举 {sorted(CR_TYPE_ENUM)}")
+            if field == "创建日期" and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+                errors.append(f"{rel}: 创建日期必须是 YYYY-MM-DD")
+    if len(metadata_pos) == len(CR_REQUIRED_METADATA) and metadata_pos != sorted(metadata_pos):
+        errors.append(f"{rel}: metadata 必备字段顺序必须是 {'/'.join(CR_REQUIRED_METADATA)}")
+
+    headings = [(m.group(1).strip(), m.start(), m.end()) for m in CR_HEADING_RE.finditer(text)]
+    by_name = {name: (start, end) for name, start, end in headings if name in CR_SECTION_ORDER}
+    for section in CR_REQUIRED_SECTIONS:
+        if section not in by_name:
+            errors.append(f"{rel}: 新格式 CR 缺少必备 section `## {section}`")
+    ordered = sorted((start, name) for name, (start, _end) in by_name.items())
+    ranks = [CR_SECTION_ORDER[name] for _start, name in ordered]
+    if ranks != sorted(ranks):
+        errors.append(f"{rel}: CR section 相对顺序不符合模板")
+    if "实施计划" in by_name:
+        start, end = by_name["实施计划"]
+        following = [pos for _name, pos, _end in headings if pos > end]
+        section_text = text[end:(min(following) if following else len(text))]
+        if CHECKBOX_LINE_RE.search(section_text):
+            errors.append(f"{rel}: `## 实施计划` 不得使用 Markdown checkbox")
+    return errors
+
 
 def decision_sections(decisions_text: str) -> list[tuple[str, str]]:
     matches = list(DECISION_HEADING_RE.finditer(decisions_text))
@@ -44,7 +103,7 @@ def collect_defined_decisions(decisions_text: str) -> set[str]:
     return {decision_id for decision_id, _section in decision_sections(decisions_text)}
 
 
-def check_repo(root: Path) -> list[str]:
+def check_repo(root: Path, cr_format_start: int | None = None) -> list[str]:
     errors: list[str] = []
     docs = root / "docs"
     changes = docs / "changes"
@@ -95,6 +154,10 @@ def check_repo(root: Path) -> list[str]:
                     f"{rel}: 写“待建 D-{match.group(1)}”但该决策已存在于 DECISIONS.md——交叉引用失步"
                 )
 
+        cr_match_for_format = CR_FILE_RE.match(cr_file.name)
+        if cr_format_start is not None and cr_match_for_format and int(cr_match_for_format.group(1)) >= cr_format_start:
+            errors.extend(check_cr_format(text, rel))
+
         # CR-0020 起 execution tracking 使用仓库内稳定字段。只硬检查 CR 编号 > 0020
         # 的新建 CR：该字段可在进入正式批准流程前向前修改，不需要改写 commit 历史。
         cr_match = CR_FILE_RE.match(cr_file.name)
@@ -137,9 +200,10 @@ def check_repo(root: Path) -> list[str]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", default=".", help="仓库根目录")
+    parser.add_argument("--cr-format-start", type=int, default=None, help="从该 CR 编号起启用新格式结构检查；未配置时不启用")
     args = parser.parse_args()
     root = Path(args.root).resolve()
-    errors = check_repo(root)
+    errors = check_repo(root, cr_format_start=args.cr_format_start)
     if errors:
         for error in errors:
             print(f"[FAIL] {error}")

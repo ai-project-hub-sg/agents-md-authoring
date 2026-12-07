@@ -1,5 +1,5 @@
 {
-  "contract_version": "1.3.0",
+  "contract_version": "1.4.0",
   "skill": "agents-md-authoring",
   "description": "机器可读治理契约。companion/consumer skill 逐项枚举 items，不允许用硬编码清单替代。人类可理解的解释、裁剪原则和失败后果以 references/required-files.md 为权威；两者冲突时不得自行选择，必须标记冲突并走变更控制。语义细节见 references/governance-contract.md。",
   "levels": {
@@ -566,6 +566,9 @@
       "provided_assets": {
         "scripts": [
           "scripts/check_doc_lifecycle.py"
+        ],
+        "templates": [
+          "assets/CR.template.md"
         ]
       }
     }
