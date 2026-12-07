@@ -14,7 +14,7 @@
 
 判断一条信息是否适合写进 `AGENTS.md`，先问：它是否会在普通开发过程中频繁变化？
 
-- 会变化：放 `docs/PROJECT_STATUS.md` 或对应专门文档。
+- 会变化但由仓库/人工控制：放 `docs/PROJECT_STATUS.md` 的长期基线、未决问题或事故记录；执行实时状态放 git/GitHub/tracking issue 等事实源。
 - 不怎么变化且每次都要遵守：放 `AGENTS.md`。
 - 很长、很细、只对特定任务相关：放专门文档，由 AGENTS 链接。
 
@@ -55,13 +55,14 @@
 - **配置**：实际怎样，如“GitHub branch protection 已启用 required check X”。
 - **结果**：本轮实际验证/CI 结果。
 
-政策可以写进治理文档；配置属于 `.github/workflows`、分支保护、registry 或脚本；结果属于 PROJECT_STATUS 或外部 CI。尤其不能倒过来用“仓库里写了政策”证明“远端已配置”。
+政策可以写进治理文档；配置属于 `.github/workflows`、分支保护、registry 或脚本；结果属于 commit message、PR body、外部 CI 或事故/未决问题。尤其不能倒过来用“仓库里写了政策”证明“远端已配置”。
 
 外部可变事实还要再分一层：CI 运行结果、远端 SHA、分支保护当前配置、open PR 数量、runtime 安装状态的权威在仓库**之外**。一个提交不可能记录该提交自身的 CI 结果；把这些“当前值”写进 PROJECT_STATUS，写入的一刻就已经过期。正确做法是三层分离：
 
-1. 仓库/人工控制状态（阶段、审核门、批准范围）可以写当前值。
+1. 长期、人工可控、不会因一次 push/merge 自动失效的基线可以写当前值。
 2. 外部可变事实只写权威来源、查询方式和何时必须核对；需要时现场查询（`git ls-remote`、CI 系统、平台 API）。
-3. 带时间戳的历史观察可以保留（“某日观察到某 run success”），但必须明确它是历史事实，不代表当前 HEAD。
+3. 过渡执行状态（待 commit/push/PR/merge、分支/worktree 当前状态、CI 当前结果）不得入库；执行意图和中断交接放 tracking issue。
+4. 例行验证成功不做 PROJECT_STATUS 流水账：commit 前验证写 commit message，PR 级验证写 PR body，merge 后机器验证看 CI Checks；只有失败、flake、环境事故或需后续处置的问题才写事故/未决问题。
 
 ## 5. 机器能检查的规则必须机器化
 
@@ -103,8 +104,8 @@
 “已批准”“已验证”“CI 通过”“远端已配置”都必须有证据位置：
 
 - 用户批准写 DECISIONS（谁、何时、批准对象、范围）。
-- 本地验证快照写 PROJECT_STATUS（命令、结果、限制），并明确标注为“某时间、某工作树”的历史观察。
-- CI 结果以 CI 系统为准，不把“成功”作为自指事实写回仓库；PROJECT_STATUS 只放查询入口和带时间戳的历史 incident/run 记录。
+- commit 创建前本地验证写对应 commit message 的 `验证：` section；PR/branch 级验证写 PR body。
+- CI 结果以 CI 系统为准，不把“成功”作为自指事实写回仓库；PROJECT_STATUS 只放查询入口和带时间戳的事故/incident 记录。
 - 远端配置以实际远端/API/平台截图或命令结果为证据；核对行为发生在当次会话，结论不冒充实时状态。
 
 ## 10. 不因为项目小而完全没有治理

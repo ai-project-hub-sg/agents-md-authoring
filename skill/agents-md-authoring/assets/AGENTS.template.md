@@ -11,7 +11,7 @@
 > 详细记录、检查流程和变更日志见 [GIT_GOVERNANCE](docs/GIT_GOVERNANCE.md)。
 <!-- CONSTRAINTS:END -->
 
-本文件只保存稳定约束、必读入口和文档地图。当前阶段、验证结果、批准状态、未决事项和临时工作范围不写在本文，统一读写 [PROJECT_STATUS](docs/PROJECT_STATUS.md)。
+本文件只保存稳定约束、必读入口和文档地图。长期基线、未决事项、事故记录和外部事实索引统一读写 [PROJECT_STATUS](docs/PROJECT_STATUS.md)；执行状态、验证证据和外部实时事实按事实源查询，不写死在本文。
 
 ## 每次任务开始时的最低阅读
 
@@ -34,19 +34,19 @@
 
 | 目的/任务 | 先读 | 修改后记录到哪里 |
 |---|---|---|
-| 当前状态、验证结果、未决事项 | [PROJECT_STATUS](docs/PROJECT_STATUS.md) | [PROJECT_STATUS](docs/PROJECT_STATUS.md) |
+| 状态索引、未决事项、事故记录 | [PROJECT_STATUS](docs/PROJECT_STATUS.md) | [PROJECT_STATUS](docs/PROJECT_STATUS.md) |
 | 项目目标、范围、验收标准 | [PRD](docs/PRD.md) | 批准后实质变化先建 `docs/changes/CR-<id>.md` |
 | 调研证据、初始化事实 | [PROJECT_DISCOVERY](docs/PROJECT_DISCOVERY.md) | 新证据写入该文件；形成选择后同步 [DECISIONS](docs/DECISIONS.md) |
 | 架构、模块边界、数据流 | [ARCHITECTURE](docs/ARCHITECTURE.md) | 结构变化时更新 |
-| 开发命令、环境、维护流程 | [DEVELOPMENT](docs/DEVELOPMENT.md) | 命令或流程变化时更新，验证快照写 PROJECT_STATUS |
-| 测试策略与验收设计 | [TEST_PLAN](docs/TEST_PLAN.md) | 测试策略变化时更新，实际结果写 PROJECT_STATUS |
+| 开发命令、环境、维护流程 | [DEVELOPMENT](docs/DEVELOPMENT.md) | 命令或流程变化时更新；commit/PR/CI 验证证据分别写 commit message、PR body 和 Checks |
+| 测试策略与验收设计 | [TEST_PLAN](docs/TEST_PLAN.md) | 测试策略变化时更新；失败/事故写 PROJECT_STATUS，例行结果不写流水 |
 | 决策、批准证据、替代方案 | [DECISIONS](docs/DECISIONS.md) | 新决策或批准立即更新 |
 | AI 署名、作者身份、push/merge 权限、远端传输与凭据边界 | [GIT_GOVERNANCE](docs/GIT_GOVERNANCE.md) | 政策和证据变化时更新 |
 | commit message 规范 | [COMMIT_MESSAGES](docs/COMMIT_MESSAGES.md) | 规范变化时更新 |
 | <可选：领域规则> | `docs/agent-rules/<domain>.md` | 领域约束/经验沉淀变化时更新；上升为全局约束需用户批准 |
 | <可选：CI/CD> | [CI_CD](docs/CI_CD.md) | CI 政策变化时更新；实际配置证据写 STATUS/DECISIONS |
 | <可选：多分支并行> | [BRANCHING](docs/BRANCHING.md)、`docs/branch-ownership.json` | ownership、integration queue、freshness、open-main-PR gate 变化时更新 |
-| <可选：版本/发布> | [VERSIONING](docs/VERSIONING.md)、`VERSION` | 版本策略变化时更新；当前验证/发布状态写 PROJECT_STATUS |
+| <可选：版本/发布> | [VERSIONING](docs/VERSIONING.md)、`VERSION` | 版本策略变化时更新；release 证据写对应 release issue/PR/验收材料 |
 | <可选：安全> | [THREAT_MODEL](docs/THREAT_MODEL.md) | 资产/边界/敏感数据处理变化时更新 |
 
 <!-- CONSTRAINTS:BEGIN -->
@@ -76,7 +76,7 @@
 ## 编码与验证
 
 - 格式化、lint、类型检查、测试、启动命令的权威细节见 [DEVELOPMENT](docs/DEVELOPMENT.md)。
-- 未运行不宣称通过；验证快照写 [PROJECT_STATUS](docs/PROJECT_STATUS.md)。
+- 未运行不宣称通过；commit 前验证写 commit message，PR 级验证写 PR body，CI 结果以 Checks 现场查询为准。
 - CI 政策与实际配置分离；不要把“写了政策”当作“远端已配置”。
 
 ## 变更控制

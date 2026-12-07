@@ -11,7 +11,7 @@
 | 正式发布事件 | Git tag `vX.Y.Z` | tag 是发布事件；release 时 tag 版本必须与 `VERSION` 一致 |
 | 用户可见变化记录 | `CHANGELOG.md` | 只记录已批准的用户可见变化，不替代 release 事件 |
 | 实际 CI/发布门禁 | `.github/workflows/` 或实际 CI 配置 | 写了政策不等于已配置 |
-| 当前验证/发布状态 | [PROJECT_STATUS](PROJECT_STATUS.md) | 不在本文维护易漂移快照 |
+| release/专项验证证据 | 对应 release issue/PR/验收材料 | 不在本文或 PROJECT_STATUS 维护易漂移快照 |
 | governance contract 接口版本 | `skill/agents-md-authoring/governance-contract.json` 的 `contract_version` | 与本文件管理的项目版本相互独立，不得混用 |
 
 ## 2. 版本号规则

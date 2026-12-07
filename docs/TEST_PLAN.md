@@ -37,7 +37,7 @@
 | T-020 | GitHub Actions quality workflow | push 后查看 Actions 实际运行；本地仅解析 workflow YAML | workflow 能触发；各步骤通过或失败必须如实记录；未运行前不得宣称 CI 通过 |
 | T-021 | 本仓库 version 检查 | `python skill/agents-md-authoring/scripts/check_version.py --repo-root .`；tag 模拟用 `--tag` 参数 | `0.1.0-dev` 合法通过；`-dev` 不得作为 release tag；tag 与 VERSION 不一致失败 |
 | T-022 | governance contract 校验 | `python tests/test_reference_scripts.py` 合成 skill root：合法契约、重复 id、未知谓词、缺失资产、非法版本、双向漂移；另验证真实 contract | 合法通过；各类违规失败并指明原因；真实 contract 始终有效 |
-| T-023 | PROJECT_STATUS 时间语义 | `python tests/test_reference_scripts.py` 合成状态文件：干净快照、快照内 SHA/CI 断言、验证快照区历史 SHA、缺三层结构 | 干净与历史观察通过；当前快照写入外部实时值失败；`--require-sections` 缺结构失败 |
+| T-023 | PROJECT_STATUS 活状态语义 | `python tests/test_reference_scripts.py` 合成状态文件：干净人工控制基线、基线内 SHA/CI/过渡执行状态断言、旧版当前快照/验证快照 section、例行验证流水表、缺必备结构 | 干净基线通过；外部实时值、过渡执行状态、旧版 section 和例行验证流水失败；`--require-sections` 缺结构失败 |
 | T-024 | external status 现场查询 | `python tests/test_reference_scripts.py` 合成 git 仓库：slug 解析、离线模式、本地路径 remote 往返、mock GitHub API、token 不打印 | slug 解析正确含 SSH alias resolver；离线只输出本地事实；remote SHA 与本地一致性能识别；API 403/成功均如实报告；token 从不出现在输出 |
 | T-025 | governance contract evaluator 与 test vectors | `python tests/test_reference_scripts.py` 执行 `references/governance-contract-test-vectors.json`：raw-bytes hash、`any/all/not` 嵌套、三态传播、unknown、unsupported MAJOR、未注册 predicate、MINOR 新 item 枚举；另测 CLI JSON 与 `--strict` | 所有向量得到期望结果；CLI 输出机器可读 JSON；事实 unknown 时 `evaluation.status=blocked`，strict 非零 |
 | T-026 | governance coverage artifact | `python tests/test_reference_scripts.py` 校验 `references/governance-coverage.example.json` 正例，以及缺 item、额外 item、重复 item、waived 无证据、unknown 但 complete、hash 不一致、not applicable 缺理由/滥用 waived 负例 | example 通过；各类不一致失败并指明原因 |
@@ -45,6 +45,7 @@
 | T-028 | 文档编号与决策状态一致性 | `python tests/test_reference_scripts.py` 合成重复/唯一 `T-xxxx` 编号、重复/非法状态 D heading、仅在 DECISIONS 正文提及但未定义的 D 引用 | 重复 T 编号失败；唯一编号通过；重复/非法 D heading 失败；只有 heading 才算已定义决策；未采用 T 编号不强制 |
 | T-029 | commit 验证 section 宽容语法 | `python tests/test_reference_scripts.py` 直接测试 section 拆分，并用 stdin 构造同行冒号后空白、自由多行、项目符号多行+`Refs:`、空 section、仅空白、直接 `Refs:`、长验证内容冒充正文密度样例 | 同行/多行合法写法通过；空验证失败且诊断含合法示例；验证 section 不计入正文最小信息密度（CR-0018） |
 | T-030 | commit-msg hook 样板 | `python tests/test_reference_scripts.py` 静态检查 `hooks/commit-msg` 将 message 文件接入 checker，在有 `sh` 时执行 `sh -n` 语法检查，并在合成仓库实测坏 message 阻止 commit、合格多行验证 section 放行 | hook 引用 checker、失败时说明 commit 未创建且强调 CI 最终权威；Unix/macOS 安装说明包含 `chmod +x`；shell 语法有效；坏 commit 不生成、好 commit 创建（CR-0018） |
+
 
 ## 验收边界
 
@@ -55,4 +56,4 @@
 
 ## 结果记录
 
-实际执行结果写 [PROJECT_STATUS](PROJECT_STATUS.md) 的验证快照，不在本文件维护运行日志。
+实际执行结果不在本文件或 PROJECT_STATUS 维护例行运行日志：commit 创建前本地验证写对应 commit message 的 `验证：` section，PR 级验证写 PR body，CI 结果以 Checks/Actions 现场查询为准；失败、flake、环境事故或需后续处置的问题写 PROJECT_STATUS 事故记录/未决问题。

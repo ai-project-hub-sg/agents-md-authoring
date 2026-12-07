@@ -56,7 +56,7 @@ skill/agents-md-authoring/SKILL.md
 本仓库自身也按该技能的原则维护：
 
 - 根 `AGENTS.md` 只放稳定约束与文档地图。
-- 当前状态和未决事项在 `docs/PROJECT_STATUS.md`；CI/远端等外部可变状态不写“当前值”，需要时现场查询。
+- 状态索引、长期基线、未决事项和事故记录在 `docs/PROJECT_STATUS.md`；执行状态、CI/远端等外部可变事实不写“当前值”，需要时现场查询。
 - 决策与批准证据在 `docs/DECISIONS.md`。
 - commit message 规范在 `docs/COMMIT_MESSAGES.md`。
 - Git 署名、作者身份和远端传输政策在 `docs/GIT_GOVERNANCE.md`。

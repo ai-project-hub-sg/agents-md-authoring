@@ -49,7 +49,7 @@ jobs:
         shell: bash
         run: python skill/agents-md-authoring/scripts/validate_governance_contract.py
 
-      - name: Check PROJECT_STATUS time semantics
+      - name: Check PROJECT_STATUS live-state semantics
         shell: bash
         run: python skill/agents-md-authoring/scripts/check_project_status.py --file docs/PROJECT_STATUS.md --require-sections
 

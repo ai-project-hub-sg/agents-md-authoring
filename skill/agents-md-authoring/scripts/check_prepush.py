@@ -126,7 +126,7 @@ def main() -> int:
         check("version", [py, str(scripts / "check_version.py")])
     if (SKILL_DIR / "governance-contract.json").exists():
         check("governance contract", [py, str(scripts / "validate_governance_contract.py")])
-    check("project status 时间语义", [py, str(scripts / "check_project_status.py")])
+    check("project status 活状态语义", [py, str(scripts / "check_project_status.py"), "--require-sections"])
     if (repo / "docs" / "DECISIONS.md").exists():
         check("doc lifecycle", [py, str(scripts / "check_doc_lifecycle.py"), "--root", str(repo)])
     if base:
