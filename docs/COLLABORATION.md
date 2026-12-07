@@ -110,6 +110,8 @@ tracking issue 正文必须自包含，包含 CR/D 编号和标题、非 CR slug
 
 comment 只在关键检查点书写：implementation start、每个阶段 PR 创建、每个阶段 PR merge、post-merge CI 确认、计划外修复、handoff、recovery、blocked、closeout。不得最后一杆到底补叙事。comment 是自然语言交接，不固定逐字模板，不用 checkbox 手工镜像平台已经能追踪的 PR 状态；每条必须足以让新会话恢复上下文。
 
+引用单一形式：同一手工 comment 对同一 PR/issue 只引用一次；仓库内优先 `#N`，不要再并列同一对象完整 URL。不在 issue 自己的 comment 中写指向该 issue 的 `Refs:` 或 `#N` 自引用。PR body 的 `Tracking issue`/`Refs:` 是机器声明，不适用该限制；GitHub 自动 cross-reference 是平台事实，不靠手工格式消除。CI 不读取 issue comment 自引用。
+
 ### commit 与 PR 链接规则
 
 1. T1 后 tracked work 的实施 commit 使用项目已有的行首 `Refs:`；CR 工作写 `Refs: CR-xxxx, #N`，有对应决策时继续并列 `D-xxxx`；非 CR 工作写 `Refs: #N`。
@@ -177,7 +179,7 @@ API/token/network/rate limit 不可用时报告 unavailable；unavailable 本身
 
 ## merge 后清场与进度追踪
 
-规则权威来源是 [GIT_GOVERNANCE](GIT_GOVERNANCE.md) 的 merge 后清场一节；每个 PR 的执行记录在 PR 模板的 checklist 里当场勾选。本文不重复规则内容，只强调协作视角的两个要点：
+规则权威来源是 [GIT_GOVERNANCE](GIT_GOVERNANCE.md) 的 merge 后清场一节；每个 PR 的执行记录统一写 merged PR 的 `post-merge closeout：` comment。本文不重复规则内容，只强调协作视角的两个要点：
 
 1. **用链接关键字而不是手工镜像**：PR 正文写 `Refs: #N`，GitHub 自动在 issue 页面显示关联 PR 和状态。不要在 issue 里手工维护 PR 进度 checkbox——手工同步必然滞后（实测教训：merge 很久后才补更新，会话中断即失真）。
 2. **当场写记录**：merge 的完成态 = main CI 绿 + 清场记录当场写完。先写记录再开下一件工作，不批量补记。
