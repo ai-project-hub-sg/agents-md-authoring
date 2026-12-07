@@ -28,6 +28,8 @@ CI 运行结果、远端 SHA、分支保护配置的权威在仓库之外的系�
 | checkout | `actions/checkout@v4`，`fetch-depth: 0` |
 | 并发 | 同一 workflow/ref 的新运行取消旧运行 |
 
+`quality.yml` 不手工复制各检查命令；它只完成 checkout、Python 环境和 diff base 解析，然后调用 `skill/agents-md-authoring/scripts/check_prepush.py --mode ci`。该脚本是本地 pre-push 与 CI 共享的 quality gate 单一事实源；CI-only 差异（如 `--allow-https-remote origin`）必须显式传参。
+
 质量检查至少包括：
 
 1. Python 脚本和测试编译。

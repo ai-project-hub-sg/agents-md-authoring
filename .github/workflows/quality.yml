@@ -29,52 +29,6 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Compile Python scripts
-        shell: bash
-        run: python -m py_compile skill/agents-md-authoring/scripts/*.py tests/test_reference_scripts.py tests/test_installer.py
-
-      - name: Check Markdown links
-        shell: bash
-        run: python skill/agents-md-authoring/scripts/check_markdown_links.py . --exclude 'skill/agents-md-authoring/assets/**'
-
-      - name: Validate templates
-        shell: bash
-        run: python skill/agents-md-authoring/scripts/validate_templates.py
-
-      - name: Check VERSION and tag consistency
-        shell: bash
-        run: python skill/agents-md-authoring/scripts/check_version.py --repo-root .
-
-      - name: Validate governance contract
-        shell: bash
-        run: python skill/agents-md-authoring/scripts/validate_governance_contract.py
-
-      - name: Check PROJECT_STATUS live-state semantics
-        shell: bash
-        run: python skill/agents-md-authoring/scripts/check_project_status.py --file docs/PROJECT_STATUS.md --require-sections
-
-      - name: Check doc lifecycle consistency
-        shell: bash
-        run: python skill/agents-md-authoring/scripts/check_doc_lifecycle.py --root .
-
-      - name: Scan secrets
-        shell: bash
-        run: python skill/agents-md-authoring/scripts/check_secrets.py .
-
-      - name: Check documentation authority
-        shell: bash
-        run: python skill/agents-md-authoring/scripts/check_doc_authority.py --root . --registry docs/authority-registry.json
-
-      - name: Check git transport policy
-        shell: bash
-        run: python skill/agents-md-authoring/scripts/check_git_policy.py --repo-root . --allow-https-remote origin
-
-      - name: Run reference tests
-        shell: bash
-        run: python tests/test_reference_scripts.py
-      - name: installer tests
-        run: python tests/test_installer.py
-
       - name: Resolve diff base
         id: diffbase
         shell: bash
@@ -93,33 +47,16 @@ jobs:
           fi
           echo "ref=$base" >> "$GITHUB_OUTPUT"
 
-      - name: Check commit messages
+      - name: Run shared quality gate
         shell: bash
         env:
           DIFF_BASE: ${{ steps.diffbase.outputs.ref }}
         run: |
           set -euo pipefail
+          args=(--repo . --mode ci --allow-https-remote origin)
           if [ -n "$DIFF_BASE" ]; then
-            python skill/agents-md-authoring/scripts/check_commit_messages.py --git-range "$DIFF_BASE..HEAD" --repo .
+            args+=(--base "$DIFF_BASE")
           else
-            python skill/agents-md-authoring/scripts/check_commit_messages.py --git-range HEAD --repo .
+            args+=(--single-commit)
           fi
-
-      - name: Check diff whitespace
-        shell: bash
-        env:
-          DIFF_BASE: ${{ steps.diffbase.outputs.ref }}
-        run: |
-          set -euo pipefail
-          if [ -n "$DIFF_BASE" ]; then
-            git diff --check "$DIFF_BASE...HEAD"
-          else
-            echo "No diff base available; skipping diff whitespace check"
-          fi
-
-      - name: Check AGENTS mutation guard
-        if: ${{ steps.diffbase.outputs.ref != '' }}
-        shell: bash
-        env:
-          DIFF_BASE: ${{ steps.diffbase.outputs.ref }}
-        run: python skill/agents-md-authoring/scripts/check_agents_mutation.py --repo-root . --base-ref "$DIFF_BASE"
+          python skill/agents-md-authoring/scripts/check_prepush.py "${args[@]}"

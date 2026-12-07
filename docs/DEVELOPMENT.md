@@ -46,7 +46,7 @@ python skill/agents-md-authoring/scripts/check_prepush.py --repo .
 ```
 
 任一失败即不得 push——门禁的设计目标是让"本地全绿 == CI 全绿"成为可依赖不变量，
-避免"commit 不合规 push 后 CI 失败、被迫改写历史"的复发事故。可选便利层：
+避免"commit 不合规 push 后 CI 失败、被迫改写历史"的复发事故。`check_prepush.py` 同时是本地入口和 CI 共享 quality gate；CI 使用 `--mode ci` 并显式传入平台参数，不维护第二份检查清单。可选便利层：
 `cp hooks/pre-push .git/hooks/pre-push` 后 git push 自动触发（可用 --no-verify 绕过，CI 仍是最终权威）。
 基准引用自动解析：upstream > origin/main > main；0 个 outgoing 提交时 commit 检查 vacuously 通过。GitHub issue/PR/merge/push/pull/fetch 的操作通道、项目身份与凭据边界见 [GITHUB_OPERATIONS](GITHUB_OPERATIONS.md)。
 
@@ -66,7 +66,7 @@ python skill/agents-md-authoring/scripts/check_commit_messages.py --git-range HE
 
 `check_agents_mutation.py` 是 AGENTS 约束区 mutation tripwire 参考实现；本仓库 AGENTS.md 已启用分区标记作为示范。`check_git_policy.py` 检查 remote transport、SSH alias、token-in-URL 与 URL rewrite；本仓库 `origin` 已配置为 `git@github-ai:ai-project-hub-sg/agents-md-authoring.git`，因此可检查 SSH alias 与 rewrite，但它不证明 GitHub Actions 已配置。`check_branch_ownership.py` 与 `check_main_pr_gate.py` 是给多分支项目复制的参考实现；本仓库当前未启用多分支并行开发，因此不把它们作为仓库常规门禁。它们的行为验证方式见 [TEST_PLAN](TEST_PLAN.md)。
 
-本仓库 CI policy 见 [CI_CD](CI_CD.md)，可执行配置为 `.github/workflows/quality.yml`。CI 中 `actions/checkout` 使用 D-0008 批准的 CI-only HTTP(S) 例外，因此 git policy 步骤显式传入 `--allow-https-remote origin`；这不改变本机/agent SSH-first 规则。
+本仓库 CI policy 见 [CI_CD](CI_CD.md)，可执行配置为 `.github/workflows/quality.yml`。CI 中 `actions/checkout` 使用 D-0008 批准的 CI-only HTTP(S) 例外，因此共享 quality gate 显式传入 `--allow-https-remote origin`；这不改变本机/agent SSH-first 规则。
 
 ## 编辑约定
 
