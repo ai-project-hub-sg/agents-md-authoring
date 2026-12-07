@@ -5,8 +5,8 @@
   "companion": {
     "name": "agents-md-authoring",
     "status": "available",
-    "contract_version": "1.3.0",
-    "contract_sha256": "d5ebfaba5d352e7f078c0b2532fed55323cf47b3a7f21aed93a16ad959e622d2"
+    "contract_version": "1.4.0",
+    "contract_sha256": "e493580d5f802ce0aa975e27457fd216643e8a97ad4e32bc6cf8c71de0c47408"
   },
   "predicates": {
     "long_lived_project": {

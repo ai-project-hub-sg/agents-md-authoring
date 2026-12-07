@@ -18,6 +18,7 @@ TEMPLATE_MAP = {
     "AGENTS.template.md": "AGENTS.md",
     "PROJECT_STATUS.template.md": "docs/PROJECT_STATUS.md",
     "DECISIONS.template.md": "docs/DECISIONS.md",
+    "CR.template.md": "docs/changes/CR-0001.md",
     "GIT_GOVERNANCE.template.md": "docs/GIT_GOVERNANCE.md",
     "COMMIT_MESSAGES.template.md": "docs/COMMIT_MESSAGES.md",
     "BRANCHING.template.md": "docs/BRANCHING.md",

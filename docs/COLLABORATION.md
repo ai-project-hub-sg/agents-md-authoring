@@ -100,6 +100,10 @@ issue 正文必须自包含、脱敏：
 - CR 状态枚举不变：`proposed / approved / rejected / superseded`。实施完成不是 CR 状态；执行完成由 merge 记录、post-merge CI、closeout comment 和手工 close 共同承载。
 - 硬检查边界：`CR 编号 > 0020` 的新建 CR 在进入正式批准流程前必须有可解析字段；编号 `<= 0020` 的历史 CR grandfathered，重新进入实施时按 needs-review，不 retroactively 硬失败。
 
+### CR 格式与 artifact 边界
+
+新 CR 使用 `skill/agents-md-authoring/assets/CR.template.md` 的结构：必备 metadata、必备 section 和 `## 下游传播` 不得省略；条件必备 section 按模板和 CR-0031 的触发规范判断。CR 是设计 artifact，不维护 PR/CI/issue 实时状态；`## 实施计划` 只表达阶段/依赖/手工操作，不使用 checkbox 充当进度板。批准证据唯一权威是 DECISIONS，CR 通过 `关联决策` 链接，不复制完整批准原文。incident/postmortem 承载事故事实；事故后的预防性基线修复才形成 `incident-followup` CR。
+
 ### issue 正文与 comment 纪律
 
 tracking issue 正文必须自包含，包含 CR/D 编号和标题、非 CR slug 或 umbrella 范围、批准状态/证据入口、范围和非目标、预期 worktree/branch/PR 策略、非 PR 手工操作项、已知风险和当前执行者/会话入口（若有）。

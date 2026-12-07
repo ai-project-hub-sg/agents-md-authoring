@@ -139,7 +139,7 @@ def main() -> int:
         check("governance contract", [py, str(scripts / "validate_governance_contract.py")])
     check("project status 活状态语义", [py, str(scripts / "check_project_status.py"), "--file", str(repo / "docs" / "PROJECT_STATUS.md"), "--require-sections"])
     if (repo / "docs" / "DECISIONS.md").exists():
-        check("doc lifecycle", [py, str(scripts / "check_doc_lifecycle.py"), "--root", str(repo)])
+        check("doc lifecycle", [py, str(scripts / "check_doc_lifecycle.py"), "--root", str(repo), "--cr-format-start", "0031"])
     if base:
         check("agents mutation guard",
               [py, str(scripts / "check_agents_mutation.py"), "--repo-root", str(repo), "--base-ref", base])

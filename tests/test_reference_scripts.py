@@ -1400,6 +1400,28 @@ class ExecutionTrackingTests(unittest.TestCase):
             cr.write_text("# CR-0021：测试\n\n- 状态：proposed\n- 关联决策：待建 D-0002\n- 执行追踪：用户豁免（示例批准证据）\n", encoding="utf-8")
             self.assertEqual(run_script("check_doc_lifecycle.py", "--root", str(root)).returncode, 0)
 
+    def test_cr_format_start_checks_new_structure_and_checkbox(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs" / "changes").mkdir(parents=True)
+            (root / "docs" / "DECISIONS.md").write_text("### D-0001：测试决策\n- 状态：approved\n", encoding="utf-8")
+            def body(extra: str = "", metadata: str = "- 状态：proposed\n- 类型：process\n- 关联决策：待建 D-0002\n- 创建日期：2026-12-07\n- 执行追踪：#42\n") -> str:
+                sections = "\n\n".join(f"## {name}\n\n内容。" for name in ["摘要","背景与问题","目标","非目标","提案","范围","下游传播","影响、风险与回滚","替代方案","验证"])
+                return f"# CR-0031：测试\n\n{metadata}\n\n{extra}{sections}\n"
+            cr = root / "docs" / "changes" / "CR-0031.md"
+            cr.write_text(body(), encoding="utf-8")
+            args = ("--root", str(root), "--cr-format-start", "0031")
+            self.assertEqual(run_script("check_doc_lifecycle.py", *args).returncode, 0)
+            cr.write_text(body(metadata="- 状态：proposed\n- 类型：unknown\n- 关联决策：待建 D-0002\n- 创建日期：2026-12-07\n- 执行追踪：#42\n"), encoding="utf-8")
+            bad_type = run_script("check_doc_lifecycle.py", *args)
+            self.assertEqual(bad_type.returncode, 1)
+            self.assertIn("类型", bad_type.stdout)
+            cr.write_text(body(extra="## 实施计划\n\n- [ ] 第一步\n\n"), encoding="utf-8")
+            checkbox = run_script("check_doc_lifecycle.py", *args)
+            self.assertEqual(checkbox.returncode, 1)
+            self.assertIn("checkbox", checkbox.stdout)
+            self.assertEqual(run_script("check_doc_lifecycle.py", "--root", str(root)).returncode, 0, "未配置 start 时不启用新格式硬检查")
+
 
 class SkillMetadataTests(unittest.TestCase):
     def test_skill_frontmatter_metadata_matches_project_version(self) -> None:

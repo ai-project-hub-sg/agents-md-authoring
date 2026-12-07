@@ -48,6 +48,8 @@
 | `docs/REVIEW_GUIDE.md` 或 `design/**/walkthrough.html` | 面向人工审核的逐项讲解、术语解释、边界情况和接受/拒绝后果 |
 | `docs/changes/CR-*.md` | 已批准基线实质变化的变更控制 |
 
+采用 CR 协议的项目可使用 `assets/CR.template.md` 作为新 CR 起点。CR 是“对已批准基线的实质变更提案与记录”；feature 可以是 CR，commit type 与 CR 类型是正交维度。第一版类型枚举为 `feature/fix/process/docs/refactor/incident-followup`。新 CR 必须显式写明下游传播影响；无影响也写“无下游传播影响”。CR 记录设计、范围、替代方案和验证计划，不维护 PR/CI/issue 实时状态；实施计划可使用普通列表表达阶段，但不得用 checkbox 充当进度板。批准证据唯一权威是 DECISIONS，CR 通过 `关联决策` 链接，不复制完整批准原文。格式硬检查必须项目化启用（如 `--cr-format-start`），不得把上游编号阈值当作所有下游默认。
+
 如果采用三阶段人工审核（粗图→高保真→Demo），AGENTS 只写原则和入口；当前批准状态写 PROJECT_STATUS/DECISIONS。审核材料不能只给图和术语；必须让非专业用户理解自己正在批准什么，必要时应提供 walkthrough、场景示例和接受/拒绝后果。
 
 ### CI/CD、发布、部署

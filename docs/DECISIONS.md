@@ -496,6 +496,17 @@
 - 影响：只更新 governance-contract reference、CR-0030 与本决策；不修改 contract schema、版本、hash、evaluator、测试向量、coverage artifact、SKILL.md 或脚本行为。覆盖该 CR 的 commit/push/PR/CI 绿后 merge，不覆盖分支删除或后续 CR 实施。
 - 回滚/变更条件：删除新增关系说明即可回滚，但会重新产生架构误读和重复评估成本。
 
+### D-0037：CR 模板、类型边界与实施计划格式
+
+- 日期：2026-12-07
+- 状态：approved
+- 决定：批准实施 CR-0031。建立 CR template、类型枚举、必备 metadata/section（含下游传播）、条件必备 section 规范、无 checkbox 的实施计划和项目化启用的机器格式检查；未来 CR 批准证据唯一权威为 DECISIONS，CR 通过关联决策链接。
+- 背景/问题：CR-0001 至 CR-0031 存在 metadata/section 多代漂移，feature/process/docs/incident 边界不清，tasks/checkbox 易变成第二执行状态源。
+- 替代方案：只加可选 tasks 段、只写建议、照搬 OpenSpec checkbox、改名 RFC、批量回填历史 CR、继续双写批准证据。均不采纳，理由见 CR-0031。
+- 批准证据：用户指示“review cr-0031和cr-0032通过。执行到这两个合并入main.然后下一个cr需要review”。
+- 影响：新增 CR template，更新 required-files/DECISIONS template/COLLABORATION，扩展 check_doc_lifecycle 与测试，并按既有双向防漂移要求将 template 登记入 contract 1.4.0；`--cr-format-start` 未配置时不启用新格式硬检查，上游 prepush 显式从 CR-0031 起启用。覆盖该 CR 的 commit/push/PR/CI 绿后 merge，不覆盖分支删除或后续 CR 实施。
+- 回滚/变更条件：删除 template、格式检查和文档规则即可回滚，但会重新出现格式漂移。
+
 ## 人工批准记录
 
 | 批准对象 | 批准范围 | 批准人/来源 | 日期 | 证据 | 备注 |
@@ -540,3 +551,4 @@
 | CR-0028 CODEOWNERS 关系说明 | 本地实施、commit、push、创建 PR、CI 绿后 merge；tracking issue #40 | 用户 | 2026-12-07 | 用户指示“批准实施到下一个cr草案” | 不覆盖分支删除或后续 CR 实施 |
 | CR-0029 PR tracking reconciliation | 本地实施、commit、push、创建 PR、CI 绿后 merge；tracking issue #42 | 用户 | 2026-12-07 | 用户指示“批准草案成为正式cr”“unavailable 实施保守方案”，并在确认完整实施边界后回复“同意” | 不覆盖分支删除或后续 CR 实施 |
 | CR-0030 contract 政策生态关系说明 | 本地实施、commit、push、创建 PR、CI 绿后 merge；tracking issue #44 | 用户 | 2026-12-07 | 用户指示“批准实施，开发到下一个cr的review” | 不覆盖分支删除或后续 CR 实施 |
+| CR-0031 CR 模板、类型边界与实施计划格式 | 本地实施、commit、push、创建 PR、CI 绿后 merge；tracking issue #46 | 用户 | 2026-12-07 | 用户指示“review cr-0031和cr-0032通过。执行到这两个合并入main.然后下一个cr需要review” | 不覆盖分支删除或后续 CR 实施 |
