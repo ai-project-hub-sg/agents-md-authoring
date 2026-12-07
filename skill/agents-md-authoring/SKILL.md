@@ -1,6 +1,10 @@
 ---
 name: agents-md-authoring
 description: 当需要为新项目编写、为既有项目审计/重构/维护根目录 AGENTS.md 时使用。目标是把 AGENTS.md 写成稳定、可续接、可验证的项目操作入口：稳定规则与易变状态分离、事实单一权威来源、文档地图明确读写归属、Git/commit/CI/CD/分支/秘密信息/审批/变更控制有固定归属，并用脚本或 CI 尽量机器强制，避免每个项目反复遗漏同类治理问题。
+license: LGPL-2.1-only
+compatibility: 核心 Markdown 指导宿主中立；scripts 需要 Python 3.10+ 标准库环境，仓库检查还需要 git。
+metadata:
+  version: 0.1.0-dev
 ---
 
 # AGENTS.md Authoring

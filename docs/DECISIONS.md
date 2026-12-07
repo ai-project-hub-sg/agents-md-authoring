@@ -429,6 +429,17 @@
 - 影响：更新 check_prepush.py、quality.yml、CI_CD、DEVELOPMENT 与测试。CR-0024 由 umbrella issue #32 跟踪；本批准覆盖该 CR 的 commit/push/PR/CI 绿后 merge 流程，不覆盖分支删除。
 - 回滚/变更条件：恢复 quality.yml 分步清单与旧 prepush 实现即可回滚，但会重新引入漏跑和语义漂移。
 
+### D-0031：SKILL.md 规范 metadata 与版本一致性
+
+- 日期：2026-12-07
+- 状态：approved
+- 决定：批准实施 CR-0025。SKILL frontmatter 增加 `license: LGPL-2.1-only`、`compatibility` 与 `metadata.version`；根 `VERSION` 仍是唯一项目版本权威，`metadata.version` 只是分发型派生副本，必须由测试断言一致；contract version 与项目版本保持独立。
+- 背景/问题：skill 目录独立复制/链接时许可证、版本和运行环境要求不可机器发现；但新增版本副本必须有机器一致性检查，避免第二事实源漂移。
+- 替代方案：只保留根 VERSION（独立分发不可见）；构建生成 frontmatter（成本过高）；引入 YAML 依赖（不符合零依赖取向）。
+- 批准证据：用户指示“同意，逐个cr实施，逐个cr完整走完合并入main流程后进入下一个cr。”
+- 影响：更新 SKILL.md、reference tests、DEVELOPMENT、CR-0025 与本决策。CR-0025 由 umbrella issue #32 跟踪；本批准覆盖该 CR 的 commit/push/PR/CI 绿后 merge 流程，不覆盖分支删除。
+- 回滚/变更条件：移除新增 frontmatter 字段和测试即可回滚，但会失去独立分发时的机器可读许可证/版本信息。
+
 ## 人工批准记录
 
 | 批准对象 | 批准范围 | 批准人/来源 | 日期 | 证据 | 备注 |
@@ -467,3 +478,4 @@
 | CR-0023 execution tracking umbrella 协议 | 本地实施 CR-0023、创建 issue #31 并写 implementation start comment、创建 umbrella issue #32 供 external-solutions-review CR 批组使用 | 用户 | 2026-12-07 | 用户指出一个 issue 可对应多个 CR 并指示“按推荐执行” | 不覆盖 commit、push、创建/合并 PR，也不表示 CR-0024/0025/0026 内容已获实施批准 |
 | 外部方案评审第一批 CR 草案 | 起草 CR-0024/0025/0026、记录 R5/R6/R8 暂不采纳原因与重新评估条件；不合并 research 分支 | 用户 | 2026-12-07 | 用户逐项指示第一批 CR 范围和 R5/R6/R8 处理边界 | 仅授权本地草案与决策记录；各 CR 内容实施、commit、push、PR、merge 均需另行授权 |
 | CR-0024 quality gate 单一事实源 | 本地实施、commit、push、创建 PR、CI 绿后 merge；tracking 使用 umbrella issue #32 | 用户 | 2026-12-07 | 用户指示“同意，逐个cr实施，逐个cr完整走完合并入main流程后进入下一个cr。” | 不覆盖分支删除、release/tag、远端设置或后续 CR 实施 |
+| CR-0025 SKILL metadata | 本地实施、commit、push、创建 PR、CI 绿后 merge；tracking 使用 umbrella issue #32 | 用户 | 2026-12-07 | 用户指示“同意，逐个cr实施，逐个cr完整走完合并入main流程后进入下一个cr。” | 不覆盖分支删除、release/tag、远端设置或后续 CR 实施 |
