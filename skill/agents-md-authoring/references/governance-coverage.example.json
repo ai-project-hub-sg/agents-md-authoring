@@ -6,7 +6,7 @@
     "name": "agents-md-authoring",
     "status": "available",
     "contract_version": "1.4.0",
-    "contract_sha256": "535169f580d1393f322f8b7872bf046ff8daf3ad816a77428a6358f3aae3593d"
+    "contract_sha256": "e493580d5f802ce0aa975e27457fd216643e8a97ad4e32bc6cf8c71de0c47408"
   },
   "predicates": {
     "long_lived_project": {
