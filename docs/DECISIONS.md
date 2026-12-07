@@ -107,7 +107,7 @@
 - 日期：2026-12-03
 - 状态：approved
 - 决定：
-  1. 新增 `skill/agents-md-authoring/governance-contract.json` 作为 companion/consumer skill 可消费的机器可读治理契约；消费者逐项枚举，不得硬编码第二份治理清单。
+  1. 新增 `skills/agents-md-authoring/governance-contract.json` 作为 companion/consumer skill 可消费的机器可读治理契约；消费者逐项枚举，不得硬编码第二份治理清单。
   2. contract 拥有机器枚举事实（治理项 ID、必备级别、适用条件、证据类型、资产清单）；`references/required-files.md` 继续拥有人类解释、裁剪原则与失败后果；冲突时标记并走变更控制，不得自行选择。
   3. 必备级别定义为 `core`（无条件必备、无 applies_when）、`conditional`（applies_when true 时必备）、`recommended`（缺失须显式记录裁剪/暂缓）。
   4. `applies_when` 使用显式 `any`/`all`/`not` 组合；谓词必须在注册表登记；谓词三态求值，unknown 一律 `blocks_completion`。
@@ -533,7 +533,7 @@
 
 - 日期：2026-12-07
 - 状态：approved
-- 决定：批准实施 CR-0034。`skill/agents-md-authoring/scripts/` 全部 CLI 入口脚本自身 stdout/stderr 统一为 UTF-8 + replacement；新增同目录内部 `_console_output.py` helper，并在 `main()` 内尽早调用；不执行 `chcp`、不修改用户环境、不引入第三方依赖。
+- 决定：批准实施 CR-0034。`skills/agents-md-authoring/scripts/` 全部 CLI 入口脚本自身 stdout/stderr 统一为 UTF-8 + replacement；新增同目录内部 `_console_output.py` helper，并在 `main()` 内尽早调用；不执行 `chcp`、不修改用户环境、不引入第三方依赖。
 - 背景/问题：Windows/CP936 capture 环境中多个 checker 退出码正确但中文输出乱码；只有个别脚本有局部 UTF-8 修正，`check_prepush.py` 只避免崩溃而不保证 UTF-8 bytes，脚本间行为漂移。
 - 替代方案：保持现状、只做 errors replacement、要求用户设置 PYTHONUTF8/PYTHONIOENCODING、执行 chcp、全部改英文/ASCII、每脚本复制同一函数、引入 rich/colorama。均不采纳，理由见 CR-0034。
 - 批准证据：用户确认“1.接受 2覆盖全部”，随后指示“执行到合并入main”。

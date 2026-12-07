@@ -37,8 +37,8 @@
       ],
       "allowedIn": [
         "docs/COMMIT_MESSAGES.md",
-        "skill/agents-md-authoring/references/commit-messages.md",
-        "skill/agents-md-authoring/assets/COMMIT_MESSAGES.template.md"
+        "skills/agents-md-authoring/references/commit-messages.md",
+        "skills/agents-md-authoring/assets/COMMIT_MESSAGES.template.md"
       ]
     },
     {
@@ -68,10 +68,10 @@
     {
       "id": "governance-contract",
       "description": "机器可读治理契约与 companion 接口语义；人类解释权威为 required-files.md",
-      "authority": "skill/agents-md-authoring/references/governance-contract.md",
+      "authority": "skills/agents-md-authoring/references/governance-contract.md",
       "forbiddenElsewhere": [],
       "allowedIn": [
-        "skill/agents-md-authoring/references/governance-contract.md",
+        "skills/agents-md-authoring/references/governance-contract.md",
         "docs/ARCHITECTURE.md",
         "docs/INFORMATION_AUTHORITY.md",
         "README.md"
@@ -80,13 +80,13 @@
     {
       "id": "governance-coverage-artifact",
       "description": "governance coverage artifact schema/example 与 contract evaluator 跨语言 test vectors",
-      "authority": "skill/agents-md-authoring/references/governance-coverage.schema.json",
+      "authority": "skills/agents-md-authoring/references/governance-coverage.schema.json",
       "forbiddenElsewhere": [],
       "allowedIn": [
-        "skill/agents-md-authoring/references/governance-coverage.schema.json",
-        "skill/agents-md-authoring/references/governance-coverage.example.json",
-        "skill/agents-md-authoring/references/governance-contract-test-vectors.json",
-        "skill/agents-md-authoring/references/governance-contract.md",
+        "skills/agents-md-authoring/references/governance-coverage.schema.json",
+        "skills/agents-md-authoring/references/governance-coverage.example.json",
+        "skills/agents-md-authoring/references/governance-contract-test-vectors.json",
+        "skills/agents-md-authoring/references/governance-contract.md",
         "docs/ARCHITECTURE.md",
         "docs/INFORMATION_AUTHORITY.md",
         "docs/DEVELOPMENT.md",
@@ -155,7 +155,7 @@
     ],
     "exclude": [
       "docs/changes/**",
-      "skill/**"
+      "skills/**"
     ]
   }
 }

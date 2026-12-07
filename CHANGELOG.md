@@ -17,6 +17,8 @@
 - `hooks/commit-msg` 样板：commit 创建前运行 commit message checker，尽量让低价值格式错误在 commit 对象生成前失败；hook 是本地便利层，CI 仍是最终权威（CR-0018）。
 - `docs/GITHUB_OPERATIONS.md` GitHub 操作 runbook：统一 issue/PR/merge/push/pull/fetch 的操作路径、项目身份绑定、SSH/API 通道语义、Windows credential 使用边界与失败停止点；本项目不使用 `gh`（CR-0019）。
 - 只读现场状态报告脚本 `report_project_status.py` v1：聚合本地 git 事实、CR/决策 artifact 概览、CR `执行追踪` 字段扫描、仓库内可证明 missing-tracking 子集和外部查询入口；可选 `--check-github` 只读环境 token，不读取本机凭据库（CR-0020）。
+- governance contract 新增谓词 `ships_agent_skills` 与条件治理项 `skill.repo-layout`，contract_version 升至 `1.5.0`：skill 源仓库分发侧技能容器必须命名为复数 `skills/`，MINOR 升级使 consumer 覆盖矩阵自动纳入（CR-0035）。
+- 通用检查脚本 `check_skill_repo_layout.py`：机械扫描分发侧 `SKILL.md` 布局（单数 `skill/`、自定义容器名、root-is-skill 均失败），已接入 `check_prepush.py`；`references/required-files.md` 新增「skill 源仓库布局」权威小节，`references/common-pitfalls.md` 新增复盘条目（CR-0035）。
 
 ### Changed
 
@@ -34,3 +36,4 @@
 - commit message `验证：` 语法宽容化（CR-0018/D-0023）：验证 section 允许同行、冒号后空白和自由多行写法，延伸到可选 `Refs:` 或 message 末尾；机器只强制 section 存在且非空，不再把首条内容必须同行作为门禁，减少 amend/rebase/force-push 类无效返工。
 - execution tracking 协议（CR-0020/D-0025）：CR proposal 进入正式批准流程前建立 `[tracking] CR-xxxx:` issue，CR 文件记录 `执行追踪` 字段；T1 后实施 commit 使用组合 `Refs:`，PR 创建时声明执行追踪，issue closeout 记录结局；机器检查采用分层 reconciliation，不做自动 tracking context 硬推断。
 - checker/validator/report/prepush 等 scripts CLI 自身 stdout/stderr 统一为 UTF-8 + replacement，并新增同目录内部 `_console_output.py` helper；Windows/CP936 capture 中中文诊断按 UTF-8 bytes 输出，复制 scripts 时需连同所需 helper 或显式项目化等效实现（CR-0034）。
+- skill 源仓库技能目录从单数 `skill/` 更名为复数 `skills/`，对齐生态事实标准布局（runtime 发现路径、bare skills 仓库、plugin 规范、跨 agent 安装器），仓库引用同步原子更新（CR-0035）。

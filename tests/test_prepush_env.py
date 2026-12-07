@@ -14,7 +14,7 @@ from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS = ROOT / "skill" / "agents-md-authoring" / "scripts"
+SCRIPTS = ROOT / "skills" / "agents-md-authoring" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 
 import check_prepush  # noqa: E402

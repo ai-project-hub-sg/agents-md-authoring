@@ -1,5 +1,5 @@
 {
-  "contract_version": "1.4.0",
+  "contract_version": "1.5.0",
   "skill": "agents-md-authoring",
   "description": "机器可读治理契约。companion/consumer skill 逐项枚举 items，不允许用硬编码清单替代。人类可理解的解释、裁剪原则和失败后果以 references/required-files.md 为权威；两者冲突时不得自行选择，必须标记冲突并走变更控制。语义细节见 references/governance-contract.md。",
   "levels": {
@@ -32,6 +32,11 @@
       "type": "boolean",
       "unknown": "blocks_completion",
       "question": "项目是否是库、CLI 或 skill，被其他项目或用户作为依赖消费？"
+    },
+    "ships_agent_skills": {
+      "type": "boolean",
+      "unknown": "blocks_completion",
+      "question": "项目是否产出并分发一个或多个 agent skill（含 SKILL.md 的技能目录）作为产物？仅在项目内使用 runtime 技能位置（如 .devin/skills/）消费 skill 不算。"
     },
     "has_ui": {
       "type": "boolean",
@@ -363,6 +368,34 @@
         "scripts": []
       },
       "notes": "copy 与 link 是无优劣之分的一等选择：copy=冻结快照+多份独立副本互不影响（适合多项目独立版本）；link=即时生效+一改全改（适合多 runtime 同步与活跃开发）。治理要求是显式决策并理解两个维度的语义，不是强制稳定来源；链接源指向哪里是用户决策，工具不得把来源政策编码进去（责任耦合）。项目可为自己的 runtime 选择更严格来源，属项目级决策。"
+    },
+    {
+      "id": "skill.repo-layout",
+      "title": "skill 源仓库技能容器布局为复数 skills/",
+      "requirement": "conditional",
+      "applies_when": {
+        "all": [
+          "ships_agent_skills"
+        ]
+      },
+      "docs_section": "skill 源仓库布局",
+      "required_evidence": [
+        {
+          "type": "target_path",
+          "value": "skills/<name>/SKILL.md"
+        }
+      ],
+      "provided_assets": {
+        "references": [
+          "references/required-files.md",
+          "references/common-pitfalls.md"
+        ],
+        "templates": [],
+        "scripts": [
+          "scripts/check_skill_repo_layout.py"
+        ]
+      },
+      "notes": "分发侧每个 SKILL.md 的祖父目录必须命名为复数 skills（形态 <任意前缀>/skills/<name>/SKILL.md）：顶层 skills/<name>/ 与 monorepo plugin 内 plugins/<p>/skills/<name>/ 均合规；单数 skill/ 或自定义容器名不合规。runtime/项目本地消费位置（.devin/skills/ 等点目录）不适用本项。仓库根级 SKILL.md（root-is-skill 模式）按不合规处理，刻意选择须显式项目化豁免。机器检查见 scripts/check_skill_repo_layout.py；证据为必要非充分。"
     },
     {
       "id": "branch.parallel-governance",

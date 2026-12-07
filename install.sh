@@ -19,7 +19,7 @@ usage() {
 用法: install.sh --target <技能目录> [--source <skill 源目录>] [--mode copy|link] [--force] [--dry-run]
 
   --target   必填。安装目标，例如 ~/.claude/skills/agents-md-authoring
-  --source   可选。skill 源目录，默认取脚本所在仓库的 skill/agents-md-authoring
+  --source   可选。skill 源目录，默认取脚本所在仓库的 skills/agents-md-authoring
   --mode     copy（默认，冻结快照）或 link（符号链接，即时生效，需显式指定）
   --force    目标已存在非空目录时允许覆盖（先备份为带时间戳的旁路目录）
   --dry-run  只打印将执行的操作，不写盘
@@ -58,7 +58,7 @@ done
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 if [ -z "$SOURCE" ]; then
-    SOURCE="$SCRIPT_DIR/skill/agents-md-authoring"
+    SOURCE="$SCRIPT_DIR/skills/agents-md-authoring"
 fi
 
 [ -d "$SOURCE" ] || die "源目录不存在: $SOURCE"

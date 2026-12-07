@@ -625,6 +625,75 @@
       },
       "supported_major": 1,
       "expected_error_contains": "必须是 true/false 布尔或"
+    },
+    {
+      "id": "minor-new-predicate-missing-fact-unknown",
+      "contract": {
+        "contract_version": "1.1.0",
+        "skill": "vector-skill",
+        "predicates": {
+          "uses_git": {
+            "type": "boolean",
+            "unknown": "blocks_completion",
+            "question": "项目是否使用 git？"
+          },
+          "ships_agent_skills": {
+            "type": "boolean",
+            "unknown": "blocks_completion",
+            "question": "项目是否产出并分发 agent skill？"
+          }
+        },
+        "items": [
+          {
+            "id": "git.commit-governance",
+            "title": "git.commit-governance",
+            "requirement": "conditional",
+            "docs_section": "vectors",
+            "required_evidence": [],
+            "provided_assets": {
+              "references": [],
+              "templates": [],
+              "scripts": []
+            },
+            "applies_when": {
+              "all": [
+                "uses_git"
+              ]
+            }
+          },
+          {
+            "id": "skill.repo-layout",
+            "title": "skill.repo-layout",
+            "requirement": "conditional",
+            "docs_section": "vectors",
+            "required_evidence": [],
+            "provided_assets": {
+              "references": [],
+              "templates": [],
+              "scripts": []
+            },
+            "applies_when": {
+              "all": [
+                "ships_agent_skills"
+              ]
+            }
+          }
+        ]
+      },
+      "facts": {
+        "uses_git": true
+      },
+      "supported_major": 1,
+      "expected": {
+        "evaluation_status": "blocked",
+        "applicability": {
+          "git.commit-governance": "applicable",
+          "skill.repo-layout": "unknown"
+        },
+        "unknown_item_ids": [
+          "skill.repo-layout"
+        ]
+      }
     }
   ],
   "coverage_semantics_vectors": [

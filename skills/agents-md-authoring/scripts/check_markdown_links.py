@@ -70,7 +70,7 @@ def main() -> int:
     configure_stdio_utf8()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", nargs="?", default=".")
-    parser.add_argument("--exclude", action="append", default=[], help="排除的 glob，例如 skill/*/assets/**；可重复")
+    parser.add_argument("--exclude", action="append", default=[], help="排除的 glob，例如 skills/*/assets/**；可重复")
     args = parser.parse_args()
     root = Path(args.root).resolve()
     errors = scan(root, args.exclude)

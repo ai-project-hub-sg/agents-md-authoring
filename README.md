@@ -25,7 +25,7 @@
 
 ## 快速使用
 
-把本仓库中的 `skill/agents-md-authoring/` 作为技能目录链接或复制到你的 agent 技能库，然后在需要编写/重构 `AGENTS.md` 时调用：
+把本仓库中的 `skills/agents-md-authoring/` 作为技能目录链接或复制到你的 agent 技能库，然后在需要编写/重构 `AGENTS.md` 时调用：
 
 ```text
 使用 agents-md-authoring 审计这个项目并重构 AGENTS.md
@@ -34,22 +34,22 @@
 技能正文入口：
 
 ```text
-skill/agents-md-authoring/SKILL.md
+skills/agents-md-authoring/SKILL.md
 ```
 
 推荐先阅读：
 
-1. `skill/agents-md-authoring/references/principles.md`
-2. `skill/agents-md-authoring/references/required-files.md`
-3. `skill/agents-md-authoring/references/common-pitfalls.md`
-4. `skill/agents-md-authoring/references/commit-messages.md`
-5. `skill/agents-md-authoring/references/git-identity-and-remote-transport.md`
+1. `skills/agents-md-authoring/references/principles.md`
+2. `skills/agents-md-authoring/references/required-files.md`
+3. `skills/agents-md-authoring/references/common-pitfalls.md`
+4. `skills/agents-md-authoring/references/commit-messages.md`
+5. `skills/agents-md-authoring/references/git-identity-and-remote-transport.md`
 
-模板在 `skill/agents-md-authoring/assets/`，通用检查脚本在 `skill/agents-md-authoring/scripts/`；其中包括 commit、文档权威、git remote transport/SSH alias、分支 ownership/freshness 与 open-main-PR gate 等参考实现。
+模板在 `skills/agents-md-authoring/assets/`，通用检查脚本在 `skills/agents-md-authoring/scripts/`；其中包括 commit、文档权威、git remote transport/SSH alias、分支 ownership/freshness 与 open-main-PR gate 等参考实现。
 
 ## 作为治理依赖（companion contract）
 
-其他 skill 可以把本 skill 作为治理层依赖：读取 `skill/agents-md-authoring/governance-contract.json` 并逐项枚举治理项，而不是硬编码第二份治理清单。契约语义、谓词三态求值、unknown fail-closed、canonical hash、companion 定位与版本兼容规则见 `skill/agents-md-authoring/references/governance-contract.md`。仓库同时提供零依赖参考求值器 `scripts/evaluate_governance_contract.py`、跨语言 test vectors，以及推荐的 machine-readable coverage artifact schema/example/validator，帮助 consumer 用一致方式实现协议。
+其他 skill 可以把本 skill 作为治理层依赖：读取 `skills/agents-md-authoring/governance-contract.json` 并逐项枚举治理项，而不是硬编码第二份治理清单。契约语义、谓词三态求值、unknown fail-closed、canonical hash、companion 定位与版本兼容规则见 `skills/agents-md-authoring/references/governance-contract.md`。仓库同时提供零依赖参考求值器 `scripts/evaluate_governance_contract.py`、跨语言 test vectors，以及推荐的 machine-readable coverage artifact schema/example/validator，帮助 consumer 用一致方式实现协议。
 
 ## 本仓库的自我约束
 

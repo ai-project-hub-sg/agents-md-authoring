@@ -70,7 +70,7 @@ function Remove-LinkOnly([string]$Path) {
 try {
     $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
     if (-not $Source) {
-        $Source = Join-Path $scriptDir 'skill/agents-md-authoring'
+        $Source = Join-Path $scriptDir 'skills/agents-md-authoring'
     }
 
     if (-not (Test-Path -LiteralPath $Source -PathType Container)) {

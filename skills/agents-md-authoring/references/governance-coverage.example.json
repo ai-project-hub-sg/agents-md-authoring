@@ -5,8 +5,8 @@
   "companion": {
     "name": "agents-md-authoring",
     "status": "available",
-    "contract_version": "1.4.0",
-    "contract_sha256": "e493580d5f802ce0aa975e27457fd216643e8a97ad4e32bc6cf8c71de0c47408"
+    "contract_version": "1.5.0",
+    "contract_sha256": "2f304598d794eaecc9fa00db763637a51ac5b7cb20bd27fa7a4cdab24b716718"
   },
   "predicates": {
     "long_lived_project": {
@@ -33,6 +33,11 @@
       "value": "true",
       "source": "repo_evidence",
       "evidence": "示例项目是 skill，被其他项目作为 companion 消费"
+    },
+    "ships_agent_skills": {
+      "value": "true",
+      "source": "repo_evidence",
+      "evidence": "示例项目仓库内存在 skills/agents-md-authoring/SKILL.md，作为 skill 源仓库分发"
     },
     "has_ui": {
       "value": "false",
@@ -203,6 +208,17 @@
         {
           "type": "target_path",
           "value": "docs/DEVELOPMENT.md"
+        }
+      ]
+    },
+    {
+      "id": "skill.repo-layout",
+      "applicability": "applicable",
+      "status": "covered",
+      "evidence": [
+        {
+          "type": "target_path",
+          "value": "skills/agents-md-authoring/SKILL.md"
         }
       ]
     },

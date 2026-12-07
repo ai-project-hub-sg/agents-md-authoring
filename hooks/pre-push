@@ -4,7 +4,7 @@
 # 注意：hook 可用 --no-verify 绕过，只是便利层；CI 仍是最终权威。
 
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-SCRIPT="$REPO_ROOT/skill/agents-md-authoring/scripts/check_prepush.py"
+SCRIPT="$REPO_ROOT/skills/agents-md-authoring/scripts/check_prepush.py"
 
 if [ ! -f "$SCRIPT" ]; then
     echo "pre-push: 未找到 check_prepush.py，跳过本地门禁（CI 仍会检查）" >&2

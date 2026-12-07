@@ -11,18 +11,19 @@
 在仓库根目录执行：
 
 ```bash
-python -m py_compile skill/agents-md-authoring/scripts/*.py
-python skill/agents-md-authoring/scripts/check_markdown_links.py . --exclude 'skill/agents-md-authoring/assets/**'
-python skill/agents-md-authoring/scripts/check_secrets.py .
-python skill/agents-md-authoring/scripts/check_doc_authority.py --root . --registry docs/authority-registry.json
-python skill/agents-md-authoring/scripts/check_git_policy.py --repo-root .
-python skill/agents-md-authoring/scripts/validate_templates.py
-python skill/agents-md-authoring/scripts/check_version.py --repo-root .
-python skill/agents-md-authoring/scripts/validate_governance_contract.py
-python skill/agents-md-authoring/scripts/evaluate_governance_contract.py --supported-major 1
-python skill/agents-md-authoring/scripts/validate_governance_coverage.py skill/agents-md-authoring/references/governance-coverage.example.json
-python skill/agents-md-authoring/scripts/check_project_status.py --file docs/PROJECT_STATUS.md --require-sections
-python skill/agents-md-authoring/scripts/report_project_status.py --repo-root .
+python -m py_compile skills/agents-md-authoring/scripts/*.py
+python skills/agents-md-authoring/scripts/check_markdown_links.py . --exclude 'skills/agents-md-authoring/assets/**'
+python skills/agents-md-authoring/scripts/check_secrets.py .
+python skills/agents-md-authoring/scripts/check_doc_authority.py --root . --registry docs/authority-registry.json
+python skills/agents-md-authoring/scripts/check_git_policy.py --repo-root .
+python skills/agents-md-authoring/scripts/validate_templates.py
+python skills/agents-md-authoring/scripts/check_version.py --repo-root .
+python skills/agents-md-authoring/scripts/check_skill_repo_layout.py --repo .
+python skills/agents-md-authoring/scripts/validate_governance_contract.py
+python skills/agents-md-authoring/scripts/evaluate_governance_contract.py --supported-major 1
+python skills/agents-md-authoring/scripts/validate_governance_coverage.py skills/agents-md-authoring/references/governance-coverage.example.json
+python skills/agents-md-authoring/scripts/check_project_status.py --file docs/PROJECT_STATUS.md --require-sections
+python skills/agents-md-authoring/scripts/report_project_status.py --repo-root .
 python tests/test_reference_scripts.py
 python tests/test_installer.py
 ```
@@ -32,7 +33,7 @@ python tests/test_installer.py
 `report_project_status.py` 是只读、按需执行的现场状态聚合入口，不写回仓库，也不替代 git/GitHub/Checks 的权威：
 
 ```bash
-python skill/agents-md-authoring/scripts/report_project_status.py --repo-root .
+python skills/agents-md-authoring/scripts/report_project_status.py --repo-root .
 ```
 
 默认只使用本地 git 和仓库内 artifact；加 `--check-github` 时才尝试 GitHub API。脚本只从运行环境变量 `GITHUB_TOKEN`/`GH_TOKEN` 读取 token，不读取 Windows Credential Manager、不打印或落盘 token；无 token、网络或权限时报告 unavailable，不作为门禁失败。
@@ -42,7 +43,7 @@ python skill/agents-md-authoring/scripts/report_project_status.py --repo-root .
 **push 前必须运行**，一键镜像 CI 全部检查（含 outgoing 提交的 commit message、diff whitespace、secrets、mutation guard、version/contract/status、行为测试）：
 
 ```
-python skill/agents-md-authoring/scripts/check_prepush.py --repo .
+python skills/agents-md-authoring/scripts/check_prepush.py --repo .
 ```
 
 任一失败即不得 push——门禁的设计目标是让"本地全绿 == CI 全绿"成为可依赖不变量，
@@ -55,13 +56,13 @@ python skill/agents-md-authoring/scripts/check_prepush.py --repo .
 低价值格式错误应尽量在 commit 对象创建前失败。推荐至少使用一层本地防线：
 
 1. 可选 hook：`cp hooks/commit-msg .git/hooks/commit-msg`（Unix/macOS 再执行 `chmod +x .git/hooks/commit-msg`）后，git 在创建 commit 前自动运行 `check_commit_messages.py --file`；hook 可被 `--no-verify` 绕过，且不会随 clone 自动安装，CI 仍是最终权威。
-2. agent/人工手动流程：先把拟定 message 写入 UTF-8 文件，运行 `python skill/agents-md-authoring/scripts/check_commit_messages.py --file <message-file>`，通过后再 `git commit -F <message-file>`。这能在未安装 hook 时也避免坏 commit 对象生成。
+2. agent/人工手动流程：先把拟定 message 写入 UTF-8 文件，运行 `python skills/agents-md-authoring/scripts/check_commit_messages.py --file <message-file>`，通过后再 `git commit -F <message-file>`。这能在未安装 hook 时也避免坏 commit 对象生成。
 
 检查单条或全部 commit message：
 
 ```bash
-git log --format=%B -n 1 | python skill/agents-md-authoring/scripts/check_commit_messages.py --stdin
-python skill/agents-md-authoring/scripts/check_commit_messages.py --git-range HEAD --repo .
+git log --format=%B -n 1 | python skills/agents-md-authoring/scripts/check_commit_messages.py --stdin
+python skills/agents-md-authoring/scripts/check_commit_messages.py --git-range HEAD --repo .
 ```
 
 `tests/test_reference_scripts.py` 还包含 SKILL frontmatter metadata 回归检查：`license` 固定为 LGPL-2.1-only，`metadata.version` 必须等于根 `VERSION`，`compatibility` 不超过规范长度；项目版本与 governance contract version 不得混用。
@@ -139,6 +140,6 @@ python skill/agents-md-authoring/scripts/check_commit_messages.py --git-range HE
 ## 版本与 contract
 
 - 项目版本政策见 [VERSIONING](VERSIONING.md)；当前开发目标版本见根 `VERSION`；用户可见变化记 `CHANGELOG.md`。
-- `skill/agents-md-authoring/governance-contract.json` 的 `contract_version` 与项目版本独立演进；修改 contract 结构或治理项时，按 `references/governance-contract.md` 的兼容规则升级 contract version 并运行 `validate_governance_contract.py`。
+- `skills/agents-md-authoring/governance-contract.json` 的 `contract_version` 与项目版本独立演进；修改 contract 结构或治理项时，按 `references/governance-contract.md` 的兼容规则升级 contract version 并运行 `validate_governance_contract.py`。
 - canonical hash 是 contract 文件原始字节 SHA-256；修改 `governance-contract.json` 后，必须同步更新 `references/governance-coverage.example.json` 中的 `companion.contract_version` 与 `companion.contract_sha256`（如版本/字节变化），并运行 coverage validator 与 reference tests。
 - `evaluate_governance_contract.py` 是协议求值参考，不是完整 consumer；`validate_governance_coverage.py` 依赖同目录 evaluator，复制脚本时两者必须一起复制或显式项目化依赖。
