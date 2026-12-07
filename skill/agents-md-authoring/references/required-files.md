@@ -151,4 +151,3 @@ docs/COMMIT_MESSAGES.md
 ## 检查工具边界（推荐说明）
 
 项目使用本仓库参考脚本时，应明确其定位：`check_secrets.py` 是零依赖、高置信度、教学/参考实现，不替代专业 secrets 扫描器；生产敏感或高合规项目应评估 gitleaks/detect-secrets。`check_markdown_links.py` 主要检查本地链接存在性；需要外链、anchor 或大规模异步检查的项目可评估 lychee。workflow 复杂项目可评估 actionlint。它们是可选升级路径，不应变成本 skill 的强制依赖。
-
