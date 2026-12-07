@@ -13,7 +13,7 @@
 | `docs/DEVELOPMENT.md` | 环境、启动、格式化、lint、测试、构建命令 | 命令靠猜；验证口径不一致 |
 | `docs/TEST_PLAN.md` | 测试策略、关键场景、证据要求 | 只有“跑过测试”而无风险覆盖说明 |
 | `docs/PROJECT_DISCOVERY.md` | 调研事实、证据、待确认项、模板适用性 | 项目事实无法追溯，初始化决策像凭空出现 |
-| `docs/PROJECT_STATUS.md` | 当前阶段、验证快照（历史观察）、批准状态、未决事项、外部可变事实索引 | 易变状态污染 AGENTS 或彻底丢失；外部实时状态被写成过期静态文本 |
+| `docs/PROJECT_STATUS.md` | 状态使用规则、长期人工控制基线、未决事项、事故记录、外部可变事实索引、验证证据入口 | 易变状态污染 AGENTS 或彻底丢失；外部实时状态/过渡执行状态被写成过期静态文本 |
 | `docs/DECISIONS.md` | 决策、批准证据、替代方案、回滚约束 | “谁批准的、批准了什么”无法回答 |
 
 小项目可合并部分内容，但不能没有归属。例如很小的 skill 项目也可保留轻量 `docs/PROJECT_STATUS.md` 和 `docs/DECISIONS.md`。
@@ -142,3 +142,8 @@ docs/COMMIT_MESSAGES.md
 ```
 
 如果项目预期会被多次维护，再补 PRD/ARCHITECTURE/DEVELOPMENT/TEST_PLAN/PROJECT_DISCOVERY。
+
+
+## execution tracking（条件最佳实践）
+
+对 CR proposal、跨会话、多 PR、多阶段、多 worktree/branch/repo、高手工操作或大型重构/迁移工作，推荐使用 `[tracking] ` 前缀 issue 承接执行意图、中断交接和 closeout；CR 文件可记录稳定 `执行追踪：#N` 字段。它只是执行追踪锚点，不替代 DECISIONS 的批准证据，也不应用来手工镜像 PR/CI 实时状态。小 typo、单 PR、单会话低中断成本改动可不建。

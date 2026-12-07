@@ -78,7 +78,7 @@ origin/main 必须是当前 feature HEAD 的 ancestor
 6. 其他活跃 feature 分支同步新 main。
 7. 再开始下一个 integration。
 
-若成果已验收但暂不合入，必须在 PROJECT_STATUS 记录原因和解除条件，否则 main 会成为影子分支。
+若成果已验收但暂不合入，必须在 PROJECT_STATUS 未决问题或 tracking issue 记录原因和解除条件，否则 main 会成为影子分支。
 
 ## 5. merged branch 清理
 
@@ -122,4 +122,4 @@ origin/main 必须是当前 feature HEAD 的 ancestor
 
 - 在文档地图中链接 `docs/BRANCHING.md`；
 - 在核心不变量写明“多分支并行时必须遵守 BRANCHING 的 ownership、freshness 和 open-main-PR gate”；
-- 详细规则、registry、脚本和当前队列分别放 `docs/BRANCHING.md`、`docs/branch-ownership.json`、`scripts/`、`PROJECT_STATUS`。
+- 详细规则、registry、脚本和长期集成决策分别放 `docs/BRANCHING.md`、`docs/branch-ownership.json`、`scripts/`、PROJECT_STATUS 未决问题或 integration queue；实时分支/PR 状态现场查询。

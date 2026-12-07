@@ -45,6 +45,7 @@
 | T-028 | 文档编号与决策状态一致性 | `python tests/test_reference_scripts.py` 合成重复/唯一 `T-xxxx` 编号、重复/非法状态 D heading、仅在 DECISIONS 正文提及但未定义的 D 引用 | 重复 T 编号失败；唯一编号通过；重复/非法 D heading 失败；只有 heading 才算已定义决策；未采用 T 编号不强制 |
 | T-029 | commit 验证 section 宽容语法 | `python tests/test_reference_scripts.py` 直接测试 section 拆分，并用 stdin 构造同行冒号后空白、自由多行、项目符号多行+`Refs:`、空 section、仅空白、直接 `Refs:`、长验证内容冒充正文密度样例 | 同行/多行合法写法通过；空验证失败且诊断含合法示例；验证 section 不计入正文最小信息密度（CR-0018） |
 | T-030 | commit-msg hook 样板 | `python tests/test_reference_scripts.py` 静态检查 `hooks/commit-msg` 将 message 文件接入 checker，在有 `sh` 时执行 `sh -n` 语法检查，并在合成仓库实测坏 message 阻止 commit、合格多行验证 section 放行 | hook 引用 checker、失败时说明 commit 未创建且强调 CI 最终权威；Unix/macOS 安装说明包含 `chmod +x`；shell 语法有效；坏 commit 不生成、好 commit 创建（CR-0018） |
+| T-031 | execution tracking metadata 与 commit Refs | `python tests/test_reference_scripts.py` 合成 CR `执行追踪` 字段正负例、tracking 标题正则、组合 `Refs:` 可解析/空/无对象样例 | CR 编号 > 0020 缺字段/空/不可解析失败，有效 issue/用户豁免通过；标题 ASCII 冒号匹配、全角冒号不匹配；空或无对象 Refs 失败，组合 Refs 通过 |
 
 
 ## 验收边界

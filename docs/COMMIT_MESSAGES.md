@@ -19,7 +19,7 @@ Refs: <CR/issue/decision；没有可省略>
 - 摘要中文，具体说明对象和变化。
 - 正文中文，不能为空；重要变更应分点说明。
 - `验证：` 必填。
-- `Refs:` 可省略；涉及 CR、issue 或决策时应填写。
+- `Refs:` 可省略；涉及 CR、issue 或决策时应填写。属于 execution tracking 的 CR 实施 commit 写组合引用 `Refs: CR-xxxx, #N`；有对应决策时继续并列 `D-xxxx`。非 CR tracked work 写 `Refs: #N`。
 
 ### 72 显示列的计算口径
 
@@ -88,6 +88,22 @@ fix(commit): 阻止空正文提交进入检查通过状态
 ```
 
 低信息内容（如 `验证：已测试`、`验证：没问题`）仍属质量不合格；机器只检查 section 存在且非空，不能证明验证真实或具体。
+
+## `Refs:` 语义与 execution tracking
+
+`Refs:` 是可选的行首语义引用，不是排版装饰，也不是强制 trailer 系统。涉及 CR、tracking issue 或决策时，应把机器可解析对象写在同一行，用逗号分隔：
+
+```text
+Refs: CR-0020, #22, D-0025
+```
+
+含义边界：
+
+1. CR tracked work 的 T1 后实施 commit 写 `Refs: CR-xxxx, #N`；有对应决策时并列 `D-xxxx`。
+2. 非 CR tracked work 写 `Refs: #N`。
+3. proposal issue 已存在时，CR proposal 相关 commit 也推荐引用。
+4. tracking issue 更换时不重写旧 commit；后续 commit 改用新 issue，并在 issue/PR/CR 中说明迁移关系。
+5. v1 不做自动 tracking context 硬推断：checker 不把缺失 `Refs:` 变成泛化 pre-push/CI 硬失败；缺失发现依靠 CR `执行追踪` 字段、PR 声明、report reconciliation 和 merge 前停止点。若 `Refs:` 存在但完全不含 `CR-xxxx`、`D-xxxx` 或 `#N` 这类可解析对象，应视为低质量语义证据并在提交前修正。
 
 ## AI 署名
 

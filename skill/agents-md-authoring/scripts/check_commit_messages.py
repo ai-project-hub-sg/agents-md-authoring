@@ -25,6 +25,7 @@ SECRET_PATTERNS = [
     re.compile(r"github_pat_[A-Za-z0-9_]{20,}"),
     re.compile(r"gh[pousr]_[A-Za-z0-9]{20,}"),
 ]
+REFS_OBJECT_RE = re.compile(r"\b(?:CR-\d{4}|D-\d{4}|#\d+)\b")
 
 
 def unique_encodings(encodings) -> list[str]:
@@ -168,6 +169,13 @@ def check_message(text: str, allow_ai: bool = False, min_body_chars: int = 30) -
             "缺少必填的 `验证：` section，或验证内容为空；合法示例："
             "`验证：python tests/test_reference_scripts.py 通过`；也可在 `验证：` 后另起一行或多行写验证命令与结果"
         )
+    refs_lines = [line for line in body.splitlines() if line.startswith("Refs:")]
+    if refs_lines:
+        refs_value = refs_lines[0][len("Refs:"):].strip()
+        if not refs_value:
+            errors.append("`Refs:` 行为空；没有引用时应省略该行")
+        elif not REFS_OBJECT_RE.search(refs_value):
+            errors.append("`Refs:` 行不含可解析对象；至少应包含 CR-xxxx、D-xxxx 或 #N，没有引用时应省略该行")
     if not allow_ai:
         for pattern in AI_PATTERNS:
             if pattern.search(text):

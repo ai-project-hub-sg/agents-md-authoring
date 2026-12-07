@@ -56,6 +56,69 @@ issue 正文必须自包含、脱敏：
 | 涉及 token、私密路径、内部项目细节 | 不发公开 issue；先本地脱敏或走私有渠道 |
 | 网络/API 不可用 | 先写临时本地摘要，恢复后整理成 issue |
 
+## execution tracking 协议
+
+本节是 execution tracking 的仓库内协议权威。`docs/GITHUB_OPERATIONS.md` 只规定实际操作时使用哪个身份、通道和凭据以及何时停止；`docs/GIT_GOVERNANCE.md` 只引用 merge/closeout 相关政策。
+
+### 时点制度
+
+| 时点 | 必要动作 | 检查定位 |
+|---|---|---|
+| T0：CR proposal 进入正式批准流程前 | 本地草案修订和初步讨论不要求 issue；正式 push/PR、请求批准决策或进入实施审批前，必须创建 `[tracking] CR-xxxx:` issue，并把 issue 编号写入 CR 文件的 `执行追踪` 字段。 | CR 字段是仓库内可变 artifact，可硬检查；线上 issue 查询只做 report/warning，API 不可用时报告 unavailable。 |
+| T1：CR 批准实施，或非 CR 工作确认达到风险条件 | CR 工作复用 proposal issue，开始实质修改前写 implementation start comment；非 CR 工作创建 `[tracking] <slug>:` issue。 | 是否需要非 CR issue 属执行风险判断，机器不得机械 fail。 |
+| T2：T1 后的实施 commit | tracked work 的实施 commit 使用行首组合 `Refs:`：CR 工作写 `Refs: CR-xxxx, #N`，有决策时并列 `D-xxxx`；非 CR 工作写 `Refs: #N`。 | v1 只要求 `Refs:` 若存在则可解析；缺失依靠 PR 声明、report reconciliation 和 merge 前停止点发现，不做泛化硬失败。 |
+| T3：首次 push / PR | PR body 创建时显式声明 tracking issue，或说明用户豁免/不建 issue 的理由和批准证据；中间 PR 使用 `Refs: #N`。 | PR 平台侧可独立核对；缺失先 warning/report。 |
+| T4：收尾 PR / merge 前 | 收尾 PR 使用 `Closes #N`；merge 前核对 tracking issue、剩余手工事项和清场要求。 | merge 是流程停止点；高置信 missing-tracking 不得仅因 CI 绿继续。 |
+| T5：关闭或终结 | 实施完成由 `Closes #N` 自动关闭；proposal 被拒绝、放弃、替代或暂缓时手工关闭并写 closeout comment。 | closeout 记录平台无法自动知道的结局，不是手工状态镜像。 |
+| T6：tracking issue 更换 | 旧 issue 链接新 issue 并说明原因；新 issue 写 recovery/迁移 comment；后续 commit/PR/CR 字段改用新 issue。 | 不重写旧 commit；mixed refs 只提示人工核对。 |
+
+“实质修改”指超出 CR 文件、批准记录和 tracking 元数据本身的实施改动。CR proposal 文件本身的创建/修订不属于 T1 后的实施 commit 范围；但 proposal issue 已存在时，相关 commit 仍推荐引用它。
+
+### 何时必须创建 tracking issue
+
+1. CR proposal 默认必须创建 tracking issue；未批准 CR 的 issue 不是噪音，因为它承载 proposal 讨论、审批结果和最终结局。
+2. CR proposal 即使 rejected、withdrawn、abandoned 或 superseded，也必须通过 closeout comment 记录结局类别、原因和后续 artifact：彻底放弃、被更好方案替代、拆分到其他 CR、暂缓等待条件，或其他原因。
+3. 用户明确豁免时，必须在 CR `执行追踪` 字段写明豁免及批准证据；豁免不得只存在于聊天记录。
+4. 非 CR 工作满足任一条件时，也必须在开始实质修改前创建 issue：预期多个 PR、跨会话或可能中断、涉及多个 worktree/branch/repo/迁移阶段、有较多远端设置/分支清理/release/凭据核对等手工操作、属于大型重构/迁移/批量维护/跨仓库协调，或用户明确要求可跟踪。
+5. typo、小 fix/chore、单 PR、单会话、低中断成本的小改动不要求 issue；若小任务膨胀成上述情况，应在继续扩大修改前补建。
+
+### 标题与 CR 稳定字段
+
+- 标题统一使用小写 ASCII 前缀 `[tracking] `；有 CR 编号时写 `[tracking] CR-xxxx: ...`，非 CR 工作写 `[tracking] <kebab-case-slug>: ...`。
+- 机器识别正则：`^\[tracking\] (CR-\d{4}|[a-z0-9][a-z0-9-]*):`。冒号是 ASCII 冒号；全角冒号不匹配是已知边界。
+- 其他用途 issue 禁止使用 `[tracking]` 前缀。
+- CR metadata 使用 `- 执行追踪：#N`，或 `- 执行追踪：用户豁免（原因和批准证据）`。该字段是 CR ↔ issue 的稳定关联；标题只作展示、查询和 fallback。
+- CR 状态枚举不变：`proposed / approved / rejected / superseded`。实施完成不是 CR 状态；执行完成由 `Closes #N`、closeout 和 merge 记录承载。
+- 硬检查边界：`CR 编号 > 0020` 的新建 CR 在进入正式批准流程前必须有可解析字段；编号 `<= 0020` 的历史 CR grandfathered，重新进入实施时按 needs-review，不 retroactively 硬失败。
+
+### issue 正文与 comment 纪律
+
+tracking issue 正文必须自包含，包含 CR/D 编号和标题或非 CR slug、批准状态/证据入口、范围和非目标、预期 worktree/branch/PR 策略、非 PR 手工操作项、已知风险和当前执行者/会话入口（若有）。
+
+comment 只在关键检查点书写：implementation start、handoff、recovery、blocked、closeout。comment 是自然语言交接，不固定逐字模板，不用 checkbox 手工镜像平台已经能追踪的 PR 状态；每条必须足以让新会话恢复上下文。
+
+### commit 与 PR 链接规则
+
+1. T1 后 tracked work 的实施 commit 使用项目已有的行首 `Refs:`；CR 工作写 `Refs: CR-xxxx, #N`，有对应决策时继续并列 `D-xxxx`；非 CR 工作写 `Refs: #N`。
+2. PR body 创建时必须显式声明 `## 执行追踪`：写 `Tracking issue: #N`，或说明用户豁免/小改动不建 issue 的理由和批准证据。PR body 仍应另外写明 CR/D 批准证据，不能只靠 issue 链接替代。
+3. 中间 PR 使用 `Refs: #N`，收尾 PR 使用 `Closes #N`；issue 更换时不重写旧 commit，后续 commit/PR/CR 字段改用新 issue，并在旧/新 issue 中解释迁移关系。
+4. commit `Refs:` 是语义证据，不是排版装饰；自然语言说明和多余空白细节不做硬格式化。
+
+### 中断恢复
+
+open tracking issue 已有 implementation start comment，但没有后续 handoff、没有 linked PR，不直接判定崩溃，只标记为 recovery-required。发现后必须先只读重建现场：读 issue 正文/comments/timeline/linked PR，扫描本地 worktree/branch/CR/DECISIONS/PROJECT_STATUS；对候选 worktree 查 `git status`、`git diff`、`git log`、upstream、ahead/behind 和 outgoing commits；查询 open/draft PR/Checks。此阶段不得修改文件、commit、push 或评论 issue。
+
+若可能仍活跃、状态矛盾或用户未要求继续，必须停下报告。确认继续后先写 recovery comment，说明只读核查结果、分支/worktree、是否存在活跃冲突和恢复依据。
+
+### 机器检查边界与缺失 reconciliation
+
+- CR `执行追踪` 字段可硬检查，因为它是仓库内可变 artifact；标题正则、comment 内容、handoff 质量、issue open/closed 细节不做硬门禁。
+- v1 不做自动 tracking context 硬推断：worktree 中“唯一”含字段的 CR 不等于当前 commit 属于它。commit-msg/提交前只验证 `Refs:` 若存在则可解析并提醒；pre-push/CI 对缺失 `Refs:` 不做泛化硬失败。
+- GitHub API/token/network/rate limit 不可用时报告 unavailable，不得转换成 prepush/CI 失败。
+- `report_project_status.py` 输出 `missing-tracking-high-confidence`、`needs-review`、`unavailable` 三档 reconciliation 信号。v1 覆盖仓库内可证明子集；完整 linked PR、handoff/closeout、迁移链和 recovery 聚合是 v2/后续增强。
+- merge 前发现 high-confidence missing-tracking、显式引用不存在 issue 或 recovery 状态矛盾时，即使 CI 绿也必须停止并报告。
+- issue 状态只定义少量时间语义：T0-T4 通常 open，T5 closeout，T6 迁移链完整；异常只提示 recovery-required/needs-review。
+
 ## 身份模型：同一账号可以自我 issue/PR
 
 - 同一信任边界内的项目复用 GitHub actor `ai-project-hub-sg`（SSH alias `github-ai`），不需要每项目一个账号。

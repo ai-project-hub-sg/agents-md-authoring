@@ -10,7 +10,7 @@
 <中文正文：为什么改、改了什么、边界/影响>
 
 验证：<验证命令与结果；未验证则说明原因>
-Refs: <CR/issue/decision；没有可省略>
+Refs: <CR/issue/decision 组合引用；没有可省略>
 ```
 
 - type 英文小写：`feat|fix|docs|style|refactor|test|chore|ci|perf|revert`。
@@ -19,7 +19,7 @@ Refs: <CR/issue/decision；没有可省略>
 - 摘要中文，具体说明对象和变化。
 - 正文中文，不能为空；重要变更应分点说明。
 - `验证：` 必填。
-- `Refs:` 可省略；涉及 CR、issue 或决策时应填写。
+- `Refs:` 可省略；涉及 CR、issue 或决策时应填写。execution tracking 的 CR 实施 commit 写 `Refs: CR-xxxx, #N`，有决策时并列 `D-xxxx`；非 CR tracked work 写 `Refs: #N`。
 
 ## type 语义
 
@@ -76,3 +76,7 @@ fix(commit): 阻止空正文提交进入检查通过状态
 <填写检查命令，例如：`python scripts/check_commit_messages.py`>
 
 建议项目提供 `commit-msg` hook 或等价的 commit 创建前检查；hook 只是本地便利层，不替代 pre-push 或 CI。
+
+## `Refs:` 可解析性
+
+`Refs:` 若存在，至少包含一个可解析对象（`CR-xxxx`、`D-xxxx` 或 `#N`）；没有引用时省略该行。tracking issue 更换时不重写旧 commit，后续 commit 改用新 issue。

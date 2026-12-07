@@ -4,11 +4,12 @@
   "facts": [
     {
       "id": "project-status",
-      "description": "当前阶段、验证快照、批准快照、未决事项",
+      "description": "状态使用规则、长期人工控制基线、外部事实索引、未决问题和事故记录",
       "authority": "docs/PROJECT_STATUS.md",
       "forbiddenElsewhere": [
         "| 当前阶段 | 初始实现中 |",
-        "| 本地验证状态 | 待运行 |"
+        "| 本地验证状态 | 待运行 |",
+        "## 验证快照"
       ],
       "allowedIn": [
         "docs/PROJECT_STATUS.md"
@@ -110,14 +111,31 @@
     },
     {
       "id": "collaboration-policy",
-      "description": "跨项目反馈、自我 issue/PR 协作边界与身份模型",
+      "description": "跨项目反馈、自我 issue/PR 协作边界、身份模型与 execution tracking 协议",
       "authority": "docs/COLLABORATION.md",
       "forbiddenElsewhere": [],
       "allowedIn": [
         "docs/COLLABORATION.md",
         "docs/GIT_GOVERNANCE.md",
         "AGENTS.md",
-        "docs/INFORMATION_AUTHORITY.md"
+        "docs/INFORMATION_AUTHORITY.md",
+        "docs/GITHUB_OPERATIONS.md",
+        "docs/DEVELOPMENT.md"
+      ]
+    },
+    {
+      "id": "execution-tracking",
+      "description": "execution tracking issue 时点制度、CR 执行追踪字段、commit/PR 引用、中断恢复、closeout 与缺失 reconciliation 边界",
+      "authority": "docs/COLLABORATION.md",
+      "forbiddenElsewhere": [
+        "T0：CR proposal 进入正式批准流程前"
+      ],
+      "allowedIn": [
+        "docs/COLLABORATION.md",
+        "docs/GITHUB_OPERATIONS.md",
+        "docs/GIT_GOVERNANCE.md",
+        "docs/INFORMATION_AUTHORITY.md",
+        "docs/DEVELOPMENT.md"
       ]
     }
   ],
