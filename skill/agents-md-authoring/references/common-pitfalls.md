@@ -357,3 +357,9 @@ scope 字符集、摘要最低长度、正文最低信息密度、`验证：` �
 2. 批准实施后开始实质修改前写 implementation start comment；暂停/交接写 handoff；恢复者只读核查后写 recovery。
 3. T1 后实施 commit 使用组合 `Refs: CR-xxxx, #N`（非 CR 为 `Refs: #N`）；实施 PR 默认用 `Refs: #N`，只有简单单 PR 且不会早于 closeout 的窄例外才评估 `Closes #N`。
 4. 不把这些启发式全做硬门禁：标题、comment 质量、handoff 是否充分不能机械证明；用 CR 稳定字段、PR 声明、report reconciliation 和 merge 前停止点分层发现缺失。
+
+## 35. 文档越厚越安全：上下文成本被忽略
+
+真实风险：把仓库概览、显而易见的技术栈、实时状态和完整手册都塞进根 AGENTS.md，看似“信息更多”，实际会稀释关键约束、增加每次任务上下文成本，并提高过期误导概率。ETH Zurich 关于 repository-level context files 的研究显示，上下文文件平均增加超过 20% 推理成本且未普遍提升成功率。
+
+正确做法：根文件只写 agent 不知道、不可推断且需要稳定遵守的最小事实；细节进入专门文档并由文档地图链接。约 150 行可作为启发式预算，32KiB 这类加载预算只能说明主流实现存在截断/成本边界，不能当成所有项目的硬规则。

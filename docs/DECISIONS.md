@@ -440,6 +440,17 @@
 - 影响：更新 SKILL.md、reference tests、DEVELOPMENT、CR-0025 与本决策。CR-0025 由 umbrella issue #32 跟踪；本批准覆盖该 CR 的 commit/push/PR/CI 绿后 merge 流程，不覆盖分支删除。
 - 回滚/变更条件：移除新增 frontmatter 字段和测试即可回滚，但会失去独立分发时的机器可读许可证/版本信息。
 
+### D-0032：AGENTS 长度预算与检查工具边界文档增强
+
+- 日期：2026-12-07
+- 状态：approved
+- 决定：批准实施 CR-0026。把根 AGENTS 长度预算、上下文成本证据、Codex 32KiB 可配置 project-chain budget 的准确边界，以及 gitleaks/detect-secrets、lychee、actionlint 与本仓库零依赖参考脚本的关系写入 references 和 PROJECT_DISCOVERY；不新增强制外部工具依赖或硬长度门禁。
+- 背景/问题：原则已要求根文件克制，但缺少可操作预算和外部证据；自研 secrets/links 检查也可能被误信为专业扫描器替代品。
+- 替代方案：硬行数门禁（项目差异过大）；直接替换为外部工具（破坏零依赖教学价值）；混入 R9/R11/R12（用户要求后续逐项 review）。
+- 批准证据：用户指示“同意，逐个cr实施，逐个cr完整走完合并入main流程后进入下一个cr。”
+- 影响：更新 principles、required-files、common-pitfalls、PROJECT_DISCOVERY、CR-0026 与本决策。CR-0026 由 umbrella issue #32 跟踪；本批准覆盖该 CR 的 commit/push/PR/CI 绿后 merge 流程，不覆盖分支删除。
+- 回滚/变更条件：删除新增文档段落即可回滚，但会失去外部证据和工具边界说明。
+
 ## 人工批准记录
 
 | 批准对象 | 批准范围 | 批准人/来源 | 日期 | 证据 | 备注 |
@@ -479,3 +490,4 @@
 | 外部方案评审第一批 CR 草案 | 起草 CR-0024/0025/0026、记录 R5/R6/R8 暂不采纳原因与重新评估条件；不合并 research 分支 | 用户 | 2026-12-07 | 用户逐项指示第一批 CR 范围和 R5/R6/R8 处理边界 | 仅授权本地草案与决策记录；各 CR 内容实施、commit、push、PR、merge 均需另行授权 |
 | CR-0024 quality gate 单一事实源 | 本地实施、commit、push、创建 PR、CI 绿后 merge；tracking 使用 umbrella issue #32 | 用户 | 2026-12-07 | 用户指示“同意，逐个cr实施，逐个cr完整走完合并入main流程后进入下一个cr。” | 不覆盖分支删除、release/tag、远端设置或后续 CR 实施 |
 | CR-0025 SKILL metadata | 本地实施、commit、push、创建 PR、CI 绿后 merge；tracking 使用 umbrella issue #32 | 用户 | 2026-12-07 | 用户指示“同意，逐个cr实施，逐个cr完整走完合并入main流程后进入下一个cr。” | 不覆盖分支删除、release/tag、远端设置或后续 CR 实施 |
+| CR-0026 长度预算与工具边界文档增强 | 本地实施、commit、push、创建 PR、CI 绿后 merge；tracking 使用 umbrella issue #32 | 用户 | 2026-12-07 | 用户指示“同意，逐个cr实施，逐个cr完整走完合并入main流程后进入下一个cr。” | 不覆盖分支删除、release/tag、远端设置或后续 R4/R9/R10/R11/R12/R13 实施 |

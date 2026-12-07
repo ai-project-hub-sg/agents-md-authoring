@@ -141,3 +141,9 @@
 ## 13. 初始化身份和远端传输不得隐式化
 
 agent 创建本地仓库时，提交作者身份必须由用户显式指定；配置远端时，Git transport 必须显式选择。默认 SSH-first，HTTP(S) 只能是记录过的例外。尤其要避免两类隐式行为：静默继承全局 `user.name`/`user.email`；SSH 不可用时静默 fallback 到 HTTPS remote。PR/API 等 HTTPS + token 操作与 Git push/pull transport 分开判断。
+
+## 11. 根文件长度预算与上下文成本
+
+根 `AGENTS.md` 以约 150 行以内为启发式目标，但行数不是硬门禁；真正标准是每一行都必须是 agent 不知道、无法从代码或任务推断、且需要稳定遵守的事实。仓库概览、目录复述、显而易见的技术栈说明和可现场查询的实时状态通常不值得占用根文件。
+
+外部证据支持这种克制：ETH Zurich 关于 repository-level context files 的研究（arXiv:2602.11988）指出，上下文文件平均增加超过 20% 推理成本且未普遍提升成功率。主流实现也存在加载预算，例如 OpenAI Codex 的 `project_doc_max_bytes` 默认约 32KiB；但它是可配置的 project 指令链预算，不是所有 agent 的通用硬上限。因此长度预算应用于审查和风险提醒，不应机械替代语义判断。
