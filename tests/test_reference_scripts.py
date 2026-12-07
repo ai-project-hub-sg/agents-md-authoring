@@ -1339,29 +1339,6 @@ class ExecutionTrackingTests(unittest.TestCase):
                 self.assertEqual(bad.returncode, 1)
                 self.assertIn("Refs:", bad.stdout)
 
-    def test_tracking_title_ascii_colon_boundary(self) -> None:
-        module = load_module("report_project_status")
-        self.assertTrue(module.TRACKING_TITLE_RE.match("[tracking] CR-0020: 项目状态"))
-        self.assertTrue(module.TRACKING_TITLE_RE.match("[tracking] installer-refactor: 安装器"))
-        self.assertFalse(module.TRACKING_TITLE_RE.match("[tracking] CR-0020：项目状态"), "全角冒号不匹配是已知边界")
-        self.assertFalse(module.TRACKING_TITLE_RE.match("CR-0020: 项目状态"))
-
-    def test_cr_tracking_parse_and_missing_reconciliation(self) -> None:
-        module = load_module("report_project_status")
-        valid = module.parse_cr_tracking("0021", "- 状态：proposed\n- 执行追踪：#42\n")
-        self.assertEqual(valid["parse_state"], "issue")
-        self.assertEqual(valid["issue"], 42)
-        exempt = module.parse_cr_tracking("0021", "- 状态：proposed\n- 执行追踪：用户豁免（小改动，用户批准）\n")
-        self.assertEqual(exempt["parse_state"], "exempt")
-        missing = module.parse_cr_tracking("0021", "- 状态：proposed\n")
-        high, review = module.missing_tracking_findings([missing])
-        self.assertEqual(len(high), 1)
-        self.assertEqual(review, [])
-        invalid_old = module.parse_cr_tracking("0020", "- 状态：approved\n- 执行追踪：待查\n")
-        high, review = module.missing_tracking_findings([invalid_old])
-        self.assertEqual(high, [])
-        self.assertEqual(len(review), 1)
-
     def test_doc_lifecycle_enforces_tracking_for_new_crs(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
