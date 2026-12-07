@@ -18,6 +18,7 @@
 
 | 字段 | 当前值 | 证据/链接 | 更新时间 |
 |---|---|---|---|
+| 2026-12-07 发现 | CR-0027 未经逐项 review 即实施并 merge，且 D-0033 初记把“开始下一批的逐个cr”误记为批准证据；CR 未创建时不可能存在对该 CR 的预先批准 | 用户指出后立即停止后续 CR；用户事后 review PR #38 通过；本次更正 CR/D 批准证据并明确原记录无效，不改写 main 历史。边界：逐项 review 是用户对本批 R4/R9/R10/R11/R12/R13 的指定要求，不是禁止所有未来批次集中 review 的通用规则 | resolved |
 | 项目生命周期 | 自我治理迭代中 | [PRD](PRD.md)、[DECISIONS](DECISIONS.md) | 2026-12-07 |
 | 常规授权边界 | push、创建/合并 PR、release/tag、仓库设置和分支删除按当次明确授权执行 | [GIT_GOVERNANCE](GIT_GOVERNANCE.md)、[GITHUB_OPERATIONS](GITHUB_OPERATIONS.md) | 2026-12-07 |
 | 状态查询方式 | 执行状态不写入本文件；需要时按“状态使用规则”现场查询 git、GitHub 和 tracking issue | 本文件、[COLLABORATION](COLLABORATION.md) | 2026-12-07 |
