@@ -12,7 +12,10 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = ROOT / "skill" / "agents-md-authoring" / "scripts" / "check_pr_tracking.py"
+SCRIPTS = ROOT / "skill" / "agents-md-authoring" / "scripts"
+if str(SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS))
+SCRIPT = SCRIPTS / "check_pr_tracking.py"
 
 spec = importlib.util.spec_from_file_location("check_pr_tracking", SCRIPT)
 assert spec and spec.loader

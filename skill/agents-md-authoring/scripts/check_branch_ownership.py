@@ -10,6 +10,7 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+from _console_output import configure_stdio_utf8
 
 ALLOWED_STATUSES = {"active", "integrated", "inactive"}
 
@@ -75,6 +76,7 @@ def validate_registry(registry: dict) -> list[str]:
 
 
 def main() -> int:
+    configure_stdio_utf8()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo-root", default=".", help="git 仓库根目录，默认当前目录")
     parser.add_argument("--registry", default="docs/branch-ownership.json")

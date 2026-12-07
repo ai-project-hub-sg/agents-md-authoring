@@ -17,6 +17,7 @@ import argparse
 import re
 import sys
 from pathlib import Path
+from _console_output import configure_stdio_utf8
 
 # 人工控制基线 section 中的禁用模式：(编译后的正则, 说明)
 FORBIDDEN_PATTERNS: list[tuple[re.Pattern[str], str]] = [
@@ -179,6 +180,7 @@ def check_text(text: str, section_name: str = "人工控制基线", require_sect
 
 
 def main() -> int:
+    configure_stdio_utf8()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--file", default="docs/PROJECT_STATUS.md", help="状态文件路径")
     parser.add_argument("--section", default="人工控制基线", help="人工控制基线 section 名（按二级标题子串匹配）")

@@ -16,6 +16,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from _console_output import configure_stdio_utf8
 from typing import Any
 
 TRI_TRUE = "true"
@@ -33,17 +34,6 @@ SEMVER_RE = re.compile(
 
 class EvaluationError(Exception):
     """输入或 contract 无法按协议求值。"""
-
-
-def configure_stdio_utf8() -> None:
-    for stream in (sys.stdout, sys.stderr):
-        reconfigure = getattr(stream, "reconfigure", None)
-        if reconfigure is None:
-            continue
-        try:
-            reconfigure(encoding="utf-8", errors="replace")
-        except (OSError, ValueError):
-            pass
 
 
 def canonical_sha256_bytes(data: bytes) -> str:

@@ -18,6 +18,7 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+from _console_output import configure_stdio_utf8
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 SKILL_DIR = SCRIPT_DIR.parent
@@ -36,17 +37,6 @@ def sanitized_env() -> dict[str, str]:
             continue
         env[key] = value
     return env
-
-
-def configure_console_output() -> None:
-    for stream in (sys.stdout, sys.stderr):
-        reconfigure = getattr(stream, "reconfigure", None)
-        if reconfigure is None:
-            continue
-        try:
-            reconfigure(errors="replace")
-        except (OSError, ValueError):
-            pass
 
 
 def run(cmd: list[str], cwd: Path) -> tuple[int, str]:
@@ -75,7 +65,7 @@ def resolve_base(repo: Path) -> str | None:
 
 
 def main() -> int:
-    configure_console_output()
+    configure_stdio_utf8()
     parser = argparse.ArgumentParser(description="push 前本地门禁（镜像 CI）")
     parser.add_argument("--repo", default=".", help="仓库根目录")
     parser.add_argument("--base", default=None, help="outgoing range 基准引用（默认自动解析）")

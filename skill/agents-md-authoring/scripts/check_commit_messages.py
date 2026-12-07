@@ -9,6 +9,7 @@ import subprocess
 import sys
 import unicodedata
 from pathlib import Path
+from _console_output import configure_stdio_utf8
 
 TYPES = "feat|fix|docs|style|refactor|test|chore|ci|perf|revert"
 SUBJECT_RE = re.compile(rf"^({TYPES})(\([a-z0-9][a-z0-9._/-]*\))?: .+")
@@ -62,17 +63,6 @@ def read_stdin_text() -> str:
         buffer.read(),
         [sys.stdin.encoding, locale.getpreferredencoding(False)],
     )
-
-
-def configure_stdio_utf8() -> None:
-    for stream in (sys.stdout, sys.stderr):
-        reconfigure = getattr(stream, "reconfigure", None)
-        if reconfigure is None:
-            continue
-        try:
-            reconfigure(encoding="utf-8", errors="replace")
-        except (OSError, ValueError):
-            pass
 
 
 def split_message(text: str) -> tuple[str, str]:

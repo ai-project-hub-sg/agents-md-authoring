@@ -11,6 +11,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from _console_output import configure_stdio_utf8
 from typing import Any
 
 import evaluate_governance_contract as evaluator
@@ -59,10 +60,6 @@ WAIVER_KEYS = {"approved_by", "evidence", "revisit_when"}
 EVIDENCE_KEYS = {"type", "value", "note"}
 COMPLETION_KEYS = {"status", "blocking_reasons"}
 EXTENSION_KEYS = {"id", "status", "evidence", "notes"}
-
-
-def configure_stdio_utf8() -> None:
-    evaluator.configure_stdio_utf8()
 
 
 def load_json(path: Path, label: str) -> tuple[Any, bytes]:

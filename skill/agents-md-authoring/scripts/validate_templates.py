@@ -7,6 +7,7 @@ import shutil
 import sys
 import tempfile
 from pathlib import Path
+from _console_output import configure_stdio_utf8
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
@@ -29,6 +30,7 @@ TEMPLATE_MAP = {
 
 
 def main() -> int:
+    configure_stdio_utf8()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--assets", default=str(SCRIPT_DIR.parent / "assets"))
     args = parser.parse_args()

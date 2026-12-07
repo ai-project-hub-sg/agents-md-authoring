@@ -11,6 +11,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from _console_output import configure_stdio_utf8
 
 SEMVER_RE = re.compile(
     r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)"
@@ -187,6 +188,7 @@ def check_drift(contract: dict, contract_raw: str, required_files_text: str) -> 
 
 
 def main() -> int:
+    configure_stdio_utf8()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--skill-root", default=None, help="skill 根目录（含 governance-contract.json）；默认按脚本位置推导")
     parser.add_argument("--contract", default=None, help="contract JSON 路径；默认 <skill-root>/governance-contract.json")

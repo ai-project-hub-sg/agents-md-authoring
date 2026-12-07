@@ -8,6 +8,7 @@ import os
 import re
 import sys
 from pathlib import Path
+from _console_output import configure_stdio_utf8
 
 SEMVER_RE = re.compile(
     r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)"
@@ -24,6 +25,7 @@ def split_version(value: str) -> tuple[str, str | None, str | None]:
 
 
 def main() -> int:
+    configure_stdio_utf8()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo-root", default=".", help="git 仓库根目录，默认当前目录")
     parser.add_argument("--version-file", default="VERSION")

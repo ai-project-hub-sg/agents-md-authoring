@@ -33,3 +33,4 @@
 - pre-push hook GIT_* 环境泄漏事故追溯登记（CR-0017）：事故复盘、处置与教训永久记录于 `docs/changes/CR-0017.md`；根因修复已先行随 PR #15 合并。
 - commit message `验证：` 语法宽容化（CR-0018/D-0023）：验证 section 允许同行、冒号后空白和自由多行写法，延伸到可选 `Refs:` 或 message 末尾；机器只强制 section 存在且非空，不再把首条内容必须同行作为门禁，减少 amend/rebase/force-push 类无效返工。
 - execution tracking 协议（CR-0020/D-0025）：CR proposal 进入正式批准流程前建立 `[tracking] CR-xxxx:` issue，CR 文件记录 `执行追踪` 字段；T1 后实施 commit 使用组合 `Refs:`，PR 创建时声明执行追踪，issue closeout 记录结局；机器检查采用分层 reconciliation，不做自动 tracking context 硬推断。
+- checker/validator/report/prepush 等 scripts CLI 自身 stdout/stderr 统一为 UTF-8 + replacement，并新增同目录内部 `_console_output.py` helper；Windows/CP936 capture 中中文诊断按 UTF-8 bytes 输出，复制 scripts 时需连同所需 helper 或显式项目化等效实现（CR-0034）。
