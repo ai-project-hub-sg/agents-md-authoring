@@ -64,8 +64,8 @@ issue 正文必须自包含、脱敏：
 
 | 时点 | 必要动作 | 检查定位 |
 |---|---|---|
-| T0：CR proposal 进入正式批准流程前 | 本地草案修订和初步讨论不要求 issue；正式 push/PR、请求批准决策或进入实施审批前，必须创建 `[tracking] CR-xxxx:` issue，并把 issue 编号写入 CR 文件的 `执行追踪` 字段。 | CR 字段是仓库内可变 artifact，可硬检查；线上 issue 查询只做 report/warning，API 不可用时报告 unavailable。 |
-| T1：CR 批准实施，或非 CR 工作确认达到风险条件 | CR 工作复用 proposal issue，开始实质修改前写 implementation start comment；非 CR 工作创建 `[tracking] <slug>:` issue。 | 是否需要非 CR issue 属执行风险判断，机器不得机械 fail。 |
+| T0：CR proposal 进入正式批准流程前 | 本地草案修订和初步讨论不要求 issue；正式 push/PR、请求批准决策或进入实施审批前，必须创建或选择 tracking issue：单 CR 默认创建 `[tracking] CR-xxxx:` issue；符合条件的多 CR 批组可共享 `[tracking] <slug>:` umbrella issue。把 issue 编号写入每个 CR 文件的 `执行追踪` 字段。 | CR 字段是仓库内可变 artifact，可硬检查；线上 issue 查询只做 report/warning，API 不可用时报告 unavailable。 |
+| T1：CR 批准实施，或非 CR 工作确认达到风险条件 | CR 工作默认复用 proposal issue，开始实质修改前写 implementation start comment；若 proposal issue 是多 CR umbrella 且批准/实施节奏仍一致，可继续复用，否则按 T6 迁移；非 CR 工作创建 `[tracking] <slug>:` issue。 | 是否需要非 CR issue 属执行风险判断，机器不得机械 fail。 |
 | T2：T1 后的实施 commit | tracked work 的实施 commit 使用行首组合 `Refs:`：CR 工作写 `Refs: CR-xxxx, #N`，有决策时并列 `D-xxxx`；非 CR 工作写 `Refs: #N`。 | v1 只要求 `Refs:` 若存在则可解析；缺失依靠 PR 声明、report reconciliation 和 merge 前停止点发现，不做泛化硬失败。 |
 | T3：首次 push / PR | PR body 创建时显式声明 tracking issue，或说明用户豁免/不建 issue 的理由和批准证据；中间 PR 使用 `Refs: #N`。 | PR 平台侧可独立核对；缺失先 warning/report。 |
 | T4：收尾 PR / merge 前 | 实施 PR 默认使用 `Refs: #N`；merge 前核对 tracking issue、剩余手工事项和清场要求。 | merge 是流程停止点；高置信 missing-tracking 不得仅因 CI 绿继续。 |
@@ -82,9 +82,18 @@ issue 正文必须自包含、脱敏：
 4. 非 CR 工作满足任一条件时，也必须在开始实质修改前创建 issue：预期多个 PR、跨会话或可能中断、涉及多个 worktree/branch/repo/迁移阶段、有较多远端设置/分支清理/release/凭据核对等手工操作、属于大型重构/迁移/批量维护/跨仓库协调，或用户明确要求可跟踪。
 5. typo、小 fix/chore、单 PR、单会话、低中断成本的小改动不要求 issue；若小任务膨胀成上述情况，应在继续扩大修改前补建。
 
+### 单 CR 与多 CR umbrella issue
+
+1. 单 CR 默认一个 tracking issue；这是生命周期最简单、closeout 最清晰的形态。
+2. 同源、同批复审且初始执行边界一致的一组 CR，可以共享一个 umbrella tracking issue；典型场景是同一次调研、审计或用户决策拆出的多个 CR proposal。umbrella 标题使用非 CR slug，不能占用其中某一个 CR 编号冒充单 CR issue。
+3. umbrella issue 正文必须把 in-scope CR 清单作为范围写明，但不得用 checkbox 手工镜像批准、PR 或 CI 实时状态；每个 CR 仍以自己的 CR 文件、DECISIONS 和 PR 为权威。
+4. 每个 CR 的 `执行追踪` 字段记录当前 primary tracking issue；多个 CR 可以引用同一个 `#N`。机器关联以该字段为准，不要求 issue 唯一，也不从标题反推完整范围。
+5. umbrella issue 只有在所有 in-scope CR 都达到终局后才能 closeout/close；closeout 必须逐个说明 approved/implemented、rejected/withdrawn/superseded/deferred 或已迁移去向。
+6. 如果部分 CR 的批准节奏、实施时间、风险或 PR 生命周期分叉，应按 T6 把分叉 CR 迁移到单 CR issue；不要为了少建 issue 把生命周期不同的实施强行绑定。
+
 ### 标题与 CR 稳定字段
 
-- 标题统一使用小写 ASCII 前缀 `[tracking] `；有 CR 编号时写 `[tracking] CR-xxxx: ...`，非 CR 工作写 `[tracking] <kebab-case-slug>: ...`。
+- 标题统一使用小写 ASCII 前缀 `[tracking] `；单 CR 写 `[tracking] CR-xxxx: ...`，多 CR umbrella 或非 CR 工作写 `[tracking] <kebab-case-slug>: ...`。
 - 机器识别正则：`^\[tracking\] (CR-\d{4}|[a-z0-9][a-z0-9-]*):`。冒号是 ASCII 冒号；全角冒号不匹配是已知边界。
 - 其他用途 issue 禁止使用 `[tracking]` 前缀。
 - CR metadata 使用 `- 执行追踪：#N`，或 `- 执行追踪：用户豁免（原因和批准证据）`。该字段是 CR ↔ issue 的稳定关联；标题只作展示、查询和 fallback。
@@ -93,7 +102,7 @@ issue 正文必须自包含、脱敏：
 
 ### issue 正文与 comment 纪律
 
-tracking issue 正文必须自包含，包含 CR/D 编号和标题或非 CR slug、批准状态/证据入口、范围和非目标、预期 worktree/branch/PR 策略、非 PR 手工操作项、已知风险和当前执行者/会话入口（若有）。
+tracking issue 正文必须自包含，包含 CR/D 编号和标题、非 CR slug 或 umbrella 范围、批准状态/证据入口、范围和非目标、预期 worktree/branch/PR 策略、非 PR 手工操作项、已知风险和当前执行者/会话入口（若有）。
 
 comment 只在关键检查点书写：implementation start、每个阶段 PR 创建、每个阶段 PR merge、post-merge CI 确认、计划外修复、handoff、recovery、blocked、closeout。不得最后一杆到底补叙事。comment 是自然语言交接，不固定逐字模板，不用 checkbox 手工镜像平台已经能追踪的 PR 状态；每条必须足以让新会话恢复上下文。
 
@@ -118,7 +127,7 @@ open tracking issue 已有 implementation start comment，但没有后续 handof
 
 ### 机器检查边界与缺失 reconciliation
 
-- CR `执行追踪` 字段可硬检查，因为它是仓库内可变 artifact；标题正则、comment 内容、handoff 质量、issue open/closed 细节不做硬门禁。
+- CR `执行追踪` 字段可硬检查，因为它是仓库内可变 artifact；标题正则、comment 内容、handoff 质量、issue open/closed 细节不做硬门禁。多 CR 共享 issue 时，机器关联仍以每个 CR 的字段为准，不强制 issue 唯一性。
 - v1 不做自动 tracking context 硬推断：worktree 中“唯一”含字段的 CR 不等于当前 commit 属于它。commit-msg/提交前只验证 `Refs:` 若存在则可解析并提醒；pre-push/CI 对缺失 `Refs:` 不做泛化硬失败。
 - GitHub API/token/network/rate limit 不可用时报告 unavailable，不得转换成 prepush/CI 失败。
 - `report_project_status.py` 输出 `missing-tracking-high-confidence`、`needs-review`、`unavailable` 三档 reconciliation 信号。v1 覆盖仓库内可证明子集；完整 linked PR、handoff/closeout、迁移链和 recovery 聚合是 v2/后续增强。

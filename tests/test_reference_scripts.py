@@ -1393,6 +1393,10 @@ class ExecutionTrackingTests(unittest.TestCase):
             self.assertIn("执行追踪", missing.stdout)
             cr.write_text("# CR-0021：测试\n\n- 状态：proposed\n- 关联决策：待建 D-0002\n- 执行追踪：#42\n", encoding="utf-8")
             self.assertEqual(run_script("check_doc_lifecycle.py", "--root", str(root)).returncode, 0)
+            cr2 = root / "docs" / "changes" / "CR-0022.md"
+            cr2.write_text("# CR-0022：共享 umbrella\n\n- 状态：proposed\n- 关联决策：待建 D-0003\n- 执行追踪：#42\n", encoding="utf-8")
+            self.assertEqual(run_script("check_doc_lifecycle.py", "--root", str(root)).returncode, 0, "多个 CR 可共享同一 umbrella issue")
+            cr2.unlink()
             cr.write_text("# CR-0021：测试\n\n- 状态：proposed\n- 关联决策：待建 D-0002\n- 执行追踪：用户豁免（示例批准证据）\n", encoding="utf-8")
             self.assertEqual(run_script("check_doc_lifecycle.py", "--root", str(root)).returncode, 0)
 

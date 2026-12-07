@@ -69,7 +69,7 @@
 ### issue
 
 1. issue 正文要求以 [COLLABORATION](COLLABORATION.md) 为准：自包含、脱敏、不看原始会话也能理解；execution tracking 的时点、字段、comment 和 closeout 协议权威也在该文件。
-2. CR proposal 进入正式批准流程前必须创建 `[tracking] CR-xxxx:` issue；符合条件的非 CR 大型/跨会话/多阶段工作在开始实质修改前创建 `[tracking] <slug>:` issue。创建/评论/关闭仍是远端写操作，必须已被当次任务或获批 CR 明确覆盖；授权不足或 API 不可用时停在 proposal/实施前并报告 blocked，不绕过授权。
+2. CR proposal 进入正式批准流程前必须创建或选择 tracking issue：单 CR 默认创建 `[tracking] CR-xxxx:` issue；符合条件的多 CR 批组可按 [COLLABORATION](COLLABORATION.md) 共享 `[tracking] <slug>:` umbrella issue；符合条件的非 CR 大型/跨会话/多阶段工作在开始实质修改前创建 `[tracking] <slug>:` issue。创建/评论/关闭仍是远端写操作，必须已被当次任务或获批 CR 明确覆盖；授权不足或 API 不可用时停在 proposal/实施前并报告 blocked，不绕过授权。
 3. 不写 token、私密路径、真实凭据或未脱敏的内部细节。
 4. 使用 GitHub HTTPS API 创建/评论/关闭 issue；不要在 issue 里手工镜像 PR 进度 checkbox，平台能自动追踪的关联交给平台。
 5. 需要关联 PR 时，关联 PR 在正文使用 `Refs: #N`；issue 更换时在旧/新 issue 中写明迁移关系，后续引用新 issue。
