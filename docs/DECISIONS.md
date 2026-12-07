@@ -463,6 +463,17 @@
 - 影响：更新 agents-mutation-guard、required-files、agent-rules 模板、CR-0027 与本决策；不修改根 AGENTS 约束区。覆盖 commit/push/PR/CI 绿后 merge，不覆盖分支删除。
 - 回滚/变更条件：删除新增 frontmatter 模式和判定树即可回滚。
 
+### D-0034：CODEOWNERS 与 branch ownership 关系说明
+
+- 日期：2026-12-07
+- 状态：approved
+- 决定：批准实施 CR-0028。明确 CODEOWNERS 表达 review ownership，`docs/branch-ownership.json` 表达 active feature 分支的 write/change ownership；二者可互补但不能互相推导，不默认自动映射或双向生成。
+- 背景/问题：两者都使用路径规则，表面相似，后续项目容易误把 CODEOWNERS 当写入授权，或把 branch ownership 当 review 责任。
+- 替代方案：不做说明；用 CODEOWNERS 替代 branch ownership；自动双向同步。均不采纳，理由见 CR-0028。
+- 批准证据：用户指示“批准实施到下一个cr草案”。
+- 影响：更新 branching-and-pr-gates、required-files、CR-0028 与本决策；不修改根 AGENTS、不新增 CODEOWNERS、不修改脚本。覆盖该 CR 的 commit/push/PR/CI 绿后 merge，不覆盖分支删除或后续 CR 实施。
+- 回滚/变更条件：删除新增关系说明即可回滚，但会重新产生概念混淆风险。
+
 ## 人工批准记录
 
 | 批准对象 | 批准范围 | 批准人/来源 | 日期 | 证据 | 备注 |
@@ -504,3 +515,4 @@
 | CR-0025 SKILL metadata | 本地实施、commit、push、创建 PR、CI 绿后 merge；tracking 使用 umbrella issue #32 | 用户 | 2026-12-07 | 用户指示“同意，逐个cr实施，逐个cr完整走完合并入main流程后进入下一个cr。” | 不覆盖分支删除、release/tag、远端设置或后续 CR 实施 |
 | CR-0026 长度预算与工具边界文档增强 | 本地实施、commit、push、创建 PR、CI 绿后 merge；tracking 使用 umbrella issue #32 | 用户 | 2026-12-07 | 用户指示“同意，逐个cr实施，逐个cr完整走完合并入main流程后进入下一个cr。” | 不覆盖分支删除、release/tag、远端设置或后续 R4/R9/R10/R11/R12/R13 实施 |
 | CR-0027 agent-rules scope 元数据 | 事后 review 接受已合并内容，并更正原无效批准证据；tracking issue #37 | 用户 | 2026-12-07 | 用户指示“cr-0027review通过，更新记录” | 原“开始下一批的逐个cr”不是有效批准；本行不构成对后续 CR 的预先批准 |
+| CR-0028 CODEOWNERS 关系说明 | 本地实施、commit、push、创建 PR、CI 绿后 merge；tracking issue #40 | 用户 | 2026-12-07 | 用户指示“批准实施到下一个cr草案” | 不覆盖分支删除或后续 CR 实施 |

@@ -92,7 +92,7 @@
 | 文件 | 作用 |
 |---|---|
 | `docs/BRANCHING.md` | 分支生命周期、合并策略、清理规则、集成窗口 |
-| `docs/branch-ownership.json` | 文件/目录所有权登记，防止多个分支冲突 |
+| `docs/branch-ownership.json` | 文件/目录 write/change ownership 登记，防止多个分支冲突；CODEOWNERS 只表达 review ownership，可作为 GitHub review 门禁的可选补充，不替代本 registry |
 | `docs/INTEGRATION_QUEUE.md` 或纳入 PROJECT_STATUS | 集成顺序、冲突风险、合并后清理 |
 | `scripts/check_branch_ownership.py` | 机器检查 ownership、冲突和 `origin/main` freshness |
 | `scripts/check_main_pr_gate.py` | 查询 open PR；存在其他 base 为 main 的 open PR 时阻止 feature 继续推进 |
