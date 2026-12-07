@@ -66,6 +66,17 @@ origin/main 必须是当前 feature HEAD 的 ancestor
 - `chore/**`、`fix/**` 短分支不得修改 active feature 分支登记的路径。
 - ownership 不能阻止本地编辑，但应阻止越权 diff 进入 main。
 
+### 3.1 与 CODEOWNERS 的关系
+
+GitHub CODEOWNERS 与 `branch-ownership.json` 都使用路径规则，但语义不同，不能互相替代：
+
+| 机制 | 表达什么 | 典型用途 | 不表达什么 |
+|---|---|---|---|
+| CODEOWNERS | review ownership：哪些路径需要哪些 reviewer/team | 与 GitHub branch protection 的 Code Owner review 集成；last-match-wins | 不表示哪个分支有权修改或集成这些路径 |
+| `branch-ownership.json` | write/change ownership：哪个 active feature 分支有权把哪些路径差异带入 main | 多分支并行时减少越权修改和冲突 | 不表示谁必须 review，也不自动产生 GitHub 权限 |
+
+同一路径可以同时配置两者。例如 `src/api/**` 的 CODEOWNER reviewer 是团队 A，同时 `feature-x` 在当前 integration 窗口中拥有该路径写入边界；这不是矛盾，因为前者约束 review，后者约束并行写入。不要默认做自动映射或双向生成：reviewer/team 与 feature branch 是不同维度，机械同步会把 review ownership 错当 write ownership。若项目确需同时维护，应在文档中明确各自权威来源并人工审核映射关系。
+
 ## 4. integration queue
 
 同一时刻只允许一个 feature integration。推荐顺序：
