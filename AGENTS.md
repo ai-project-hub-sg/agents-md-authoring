@@ -39,6 +39,7 @@
 | 目的/任务 | 先读 | 修改后记录到哪里 |
 |---|---|---|
 | 状态索引、未决事项、事故记录 | [PROJECT_STATUS](docs/PROJECT_STATUS.md) | [PROJECT_STATUS](docs/PROJECT_STATUS.md) |
+| 已解决问题归档与回溯 | [RESOLVED_QUESTIONS](docs/RESOLVED_QUESTIONS.md) | 问题解决后从 PROJECT_STATUS 迁移到该文件 |
 | 项目目标、范围、验收标准 | [PRD](docs/PRD.md) | 批准后实质变化先建 `docs/changes/CR-<id>.md` |
 | 调研证据、参考项目分析、共性问题来源 | [PROJECT_DISCOVERY](docs/PROJECT_DISCOVERY.md) | 新证据写入该文件；形成选择后同步 [DECISIONS](docs/DECISIONS.md) |
 | 仓库结构、skill 组成、模板和脚本边界 | [ARCHITECTURE](docs/ARCHITECTURE.md) | 结构变化时更新 |

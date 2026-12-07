@@ -6,7 +6,7 @@
 
 ## 状态使用规则
 
-1. 批准、决策和替代方案：查 [DECISIONS](DECISIONS.md) 与对应 `docs/changes/CR-*.md`。
+1. 批准、决策和替代方案：查 [DECISIONS](DECISIONS.md) 与对应 `docs/changes/CR-*.md`；已解决问题归档查项目约定的 resolved questions 文档。
 2. CR/大型工作的执行意图、中断交接和 closeout：查对应 tracking issue。
 3. 本地执行事实：现场运行 `git status`、`git branch`、`git log`、`git worktree list`。
 4. push/PR/merge/CI 状态：现场查 GitHub PR、Checks、Actions 或平台等价对象。
@@ -50,6 +50,8 @@
 
 ## 未决问题
 
+这里只保留真正 `open` 的问题；问题解决后迁移到项目约定的 resolved questions 归档文档，不在这里长期堆叠。
+
 | ID | 问题 | 阻塞什么 | 提议处理 | 状态 |
 |---|---|---|---|---|
 | Q-0001 | <待确认问题> | <影响> | <建议> | open |
@@ -58,7 +60,7 @@
 
 | 时间 | 事故 | 处置 | 状态 |
 |---|---|---|---|
-| <YYYY-MM-DD> | <失败/异常/flake/环境问题> | <根因与修复> | <open/resolved> |
+| <YYYY-MM-DD> | <失败/异常/flake/环境问题> | <根因与修复> | <open/mitigated/resolved；按时间倒序，最新在前> |
 
 ## 裁剪/不适用项
 
