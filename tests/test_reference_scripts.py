@@ -1319,5 +1319,82 @@ class CheckPrepushTest(unittest.TestCase):
         self.assertNotEqual(proc.returncode, 0)
 
 
+class ExecutionTrackingTests(unittest.TestCase):
+    """CR-0020 execution tracking：标题、CR 字段、组合 Refs 的机器边界。"""
+
+    def base_message(self, refs_line: str | None) -> str:
+        refs = "" if refs_line is None else refs_line + chr(10)
+        return (
+            "docs(tracking): 调整执行追踪引用" + chr(10) + chr(10) +
+            "正文说明为什么修改、修改了什么以及边界影响，长度足够覆盖正文信息密度下限。" + chr(10) + chr(10) +
+            "验证：python tests/test_reference_scripts.py 通过。" + chr(10) + refs
+        )
+
+    def test_refs_combination_passes_and_bad_refs_fail(self) -> None:
+        ok = run_script_bytes("check_commit_messages.py", self.base_message("Refs: CR-0020, #22, D-0025").encode("utf-8"), "--stdin")
+        self.assertEqual(ok.returncode, 0, ok.stdout)
+        for refs in ("Refs:", "Refs: 相关讨论"):
+            with self.subTest(refs=refs):
+                bad = run_script_bytes("check_commit_messages.py", self.base_message(refs).encode("utf-8"), "--stdin")
+                self.assertEqual(bad.returncode, 1)
+                self.assertIn("Refs:", bad.stdout)
+
+    def test_tracking_title_ascii_colon_boundary(self) -> None:
+        module = load_module("report_project_status")
+        self.assertTrue(module.TRACKING_TITLE_RE.match("[tracking] CR-0020: 项目状态"))
+        self.assertTrue(module.TRACKING_TITLE_RE.match("[tracking] installer-refactor: 安装器"))
+        self.assertFalse(module.TRACKING_TITLE_RE.match("[tracking] CR-0020：项目状态"), "全角冒号不匹配是已知边界")
+        self.assertFalse(module.TRACKING_TITLE_RE.match("CR-0020: 项目状态"))
+
+    def test_cr_tracking_parse_and_missing_reconciliation(self) -> None:
+        module = load_module("report_project_status")
+        valid = module.parse_cr_tracking("0021", "- 状态：proposed\n- 执行追踪：#42\n")
+        self.assertEqual(valid["parse_state"], "issue")
+        self.assertEqual(valid["issue"], 42)
+        exempt = module.parse_cr_tracking("0021", "- 状态：proposed\n- 执行追踪：用户豁免（小改动，用户批准）\n")
+        self.assertEqual(exempt["parse_state"], "exempt")
+        missing = module.parse_cr_tracking("0021", "- 状态：proposed\n")
+        high, review = module.missing_tracking_findings([missing])
+        self.assertEqual(len(high), 1)
+        self.assertEqual(review, [])
+        invalid_old = module.parse_cr_tracking("0020", "- 状态：approved\n- 执行追踪：待查\n")
+        high, review = module.missing_tracking_findings([invalid_old])
+        self.assertEqual(high, [])
+        self.assertEqual(len(review), 1)
+
+    def test_doc_lifecycle_enforces_tracking_for_new_crs(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs" / "changes").mkdir(parents=True)
+            (root / "docs" / "DECISIONS.md").write_text("### D-0001：测试决策\n- 状态：approved\n", encoding="utf-8")
+            cr = root / "docs" / "changes" / "CR-0021.md"
+            cr.write_text("# CR-0021：测试\n\n- 状态：proposed\n- 关联决策：待建 D-0002\n", encoding="utf-8")
+            missing = run_script("check_doc_lifecycle.py", "--root", str(root))
+            self.assertEqual(missing.returncode, 1)
+            self.assertIn("执行追踪", missing.stdout)
+            cr.write_text("# CR-0021：测试\n\n- 状态：proposed\n- 关联决策：待建 D-0002\n- 执行追踪：#42\n", encoding="utf-8")
+            self.assertEqual(run_script("check_doc_lifecycle.py", "--root", str(root)).returncode, 0)
+            cr.write_text("# CR-0021：测试\n\n- 状态：proposed\n- 关联决策：待建 D-0002\n- 执行追踪：用户豁免（示例批准证据）\n", encoding="utf-8")
+            self.assertEqual(run_script("check_doc_lifecycle.py", "--root", str(root)).returncode, 0)
+
+
+class ExecutionRecoveryAndInvocationTests(unittest.TestCase):
+    def test_quality_and_prepush_project_status_invocations_aligned(self) -> None:
+        quality = (ROOT / ".github" / "workflows" / "quality.yml").read_text(encoding="utf-8")
+        prepush = (SCRIPTS / "check_prepush.py").read_text(encoding="utf-8")
+        self.assertIn("check_project_status.py --file docs/PROJECT_STATUS.md --require-sections", quality)
+        self.assertIn('"--require-sections"', prepush)
+        self.assertIn("人工控制基线", (SCRIPTS / "check_project_status.py").read_text(encoding="utf-8"))
+
+    def test_issue_replacement_uses_forward_refs(self) -> None:
+        old_refs = "Refs: CR-0020, #22, D-0025"
+        new_refs = "Refs: CR-0020, #43, D-0025"
+        base = ExecutionTrackingTests().base_message
+        old_result = run_script_bytes("check_commit_messages.py", base(old_refs).encode("utf-8"), "--stdin")
+        new_result = run_script_bytes("check_commit_messages.py", base(new_refs).encode("utf-8"), "--stdin")
+        self.assertEqual(old_result.returncode, 0, old_result.stdout)
+        self.assertEqual(new_result.returncode, 0, new_result.stdout)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

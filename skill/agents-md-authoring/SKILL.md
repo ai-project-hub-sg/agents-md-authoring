@@ -42,7 +42,7 @@ description: 当需要为新项目编写、为既有项目审计/重构/维护�
 
 1. **先读项目事实，再写规则。** 必须读取现有 `AGENTS.md`、README、docs、Git 历史、构建/测试配置和目录结构；不能凭空编造技术栈、批准状态或命令。
 2. **保留已有有效规则。** 审计/重构不是整文件覆盖；用户已有硬约束、署名/身份政策和项目特有禁令必须保留或迁移到正确归属。
-3. **稳定规则与易变状态分离。** 当前阶段、批准、验证结果、未决事项、worktree、远端状态写入 `docs/PROJECT_STATUS.md` 或项目既有状态文档，不写死在 `AGENTS.md`。
+3. **稳定规则与易变状态分离。** 长期基线、未决事项、事故记录和外部事实索引写入 `docs/PROJECT_STATUS.md` 或项目既有状态文档；执行状态、worktree、远端和 CI 实时事实不写入 `AGENTS.md`，需要时现场查询。
 4. **一条事实只有一个权威来源。** `AGENTS.md` 放文档地图和必要原则；细节放专门文档，其他地方引用而非复制。
 5. **机器能检查的就不要只靠自觉。** 文档地图完整性、commit 结构、秘密扫描、状态禁词、分支 ownership、版本一致性等，应尽量提供脚本/CI 检查。
 6. **不虚构。** 文件存在、自评通过、沉默、超时、模板写着、磁盘上存在角色/CI/命令，都不等于已批准、已配置或已验证。
@@ -85,12 +85,12 @@ description: 当需要为新项目编写、为既有项目审计/重构/维护�
 |---|---|---|
 | 稳定项目事实 | 目标、用户、非目标、技术边界 | PRD / PROJECT_DISCOVERY / ARCHITECTURE |
 | 稳定工作约束 | 安全红线、Git 原则、变更控制、审批原则 | AGENTS.md + 专门治理文档 |
-| 易变状态 | 当前阶段、批准、验证结果、未决事项 | `docs/PROJECT_STATUS.md` |
+| 易变但仓库控制的状态 | 长期基线、未决事项、事故记录、外部事实索引 | `docs/PROJECT_STATUS.md` |
 | 决策证据 | 批准内容、替代方案、决策理由 | `docs/DECISIONS.md` |
 | 操作细节 | 环境、命令、开发流程 | `docs/DEVELOPMENT.md` |
 | 政策 | commit、CI/CD、分支、版本、gitignore、秘密边界 | 对应专门文档 |
 | 可执行配置 | workflow、`.gitignore`、registry、脚本 | 对应实际文件 |
-| 运行结果 | 本地验证快照、CI 结果、远端状态 | 本地验证快照写 PROJECT_STATUS 并标注为历史观察；CI/远端等外部可变事实的权威在仓库外，只写查询入口，需要时现场查询，不把当前值写回仓库 |
+| 运行结果 | commit/PR/CI 验证证据、远端状态 | commit 前验证写 commit message，PR 级验证写 PR body，CI/远端等外部可变事实的权威在仓库外，只写查询入口，需要时现场查询，不把当前值写回仓库 |
 
 如果发现同一事实有多份副本，指定一个权威来源，其余改成链接或删除。
 
@@ -117,7 +117,7 @@ description: 当需要为新项目编写、为既有项目审计/重构/维护�
 4. **文档地图**：什么内容去哪里读，改了什么写到哪里。
 5. **核心不变量**：安全、真实性、权限边界、禁止事项。
 6. **Git 与 commit 原则**：分支、提交语言/结构、push/merge 授权边界。
-7. **验证原则**：真实命令在 DEVELOPMENT，验证结果在 STATUS；AGENTS 不维护易过期结果。
+7. **验证原则**：真实命令在 DEVELOPMENT；commit/PR/CI 验证证据分别在 commit message、PR body 和 Checks；AGENTS 不维护易过期结果。
 8. **变更控制**：已批准基线的实质变化走 CR。
 9. **Definition of Done / Review Packet**。
 
@@ -125,7 +125,7 @@ description: 当需要为新项目编写、为既有项目审计/重构/维护�
 
 - 当前阶段表、最近验证结果、开放事项清单。
 - 大段逐字命令清单、完整 PRD、完整威胁模型、完整 CI/CD 规范。
-- “当前运行时有什么角色”这类易变事实；如必须记录，应放 PROJECT_STATUS。
+- “当前运行时有什么角色”这类易变事实；如确属长期人工控制事实，应放 PROJECT_STATUS 基线/未决问题，否则现场查询或写 tracking issue。
 - 未核实的技术栈、CI 状态、批准状态。
 
 ### 6. 补齐 Git 与 commit 治理
@@ -140,6 +140,7 @@ description: 当需要为新项目编写、为既有项目审计/重构/维护�
 - commit type、语言、正文信息密度、验证记录要求。
 - merge commit、PR squash/rebase 等合并方式，以及 merge commit message 与 GitHub merge 身份是否例外。
 - 多分支并行时，`origin/main` freshness、文件 ownership、integration queue、open-main-PR gate 和 merged branch cleanup 如何执行。
+- CR proposal/大型跨会话工作是否使用 execution tracking issue；若使用，标题前缀、CR `执行追踪` 字段、commit/PR 组合引用、closeout 和中断恢复边界是什么。
 
 默认采用 `references/commit-messages.md` 的中文规范，除非项目已有明确且一致的约定。不要把 commit 规范只写“Conventional Commits 英文”就结束；那不足以支持后续回看。
 
@@ -157,7 +158,7 @@ description: 当需要为新项目编写、为既有项目审计/重构/维护�
 - open-main-PR gate：存在其他 base 为 main 的 open PR 时阻止 feature 继续推进。
 - AGENTS 约束区 mutation guard：约束区变更必须附 DECISIONS 中的 D-xxxx 用户批准证据。
 - version/tag 一致性检查。
-- PROJECT_STATUS 时间语义检查：当前快照不得写入 CI/远端等外部实时状态（`scripts/check_project_status.py`）；需要外部事实时用 `scripts/check_external_status.py` 现场只读查询。
+- PROJECT_STATUS 活状态语义检查：人工控制基线不得写入 CI/远端等外部实时状态或过渡执行状态，且不得继续维护例行验证快照（`scripts/check_project_status.py`）；需要外部事实时用 `scripts/check_external_status.py` 或 `scripts/report_project_status.py` 现场只读查询。
 - 使用本 skill 作为 companion 时，运行 `scripts/validate_governance_contract.py` 确认 contract 与 required-files 未漂移；用 `scripts/evaluate_governance_contract.py` 和 `references/governance-contract-test-vectors.json` 核对 consumer 协议求值；用 `scripts/validate_governance_coverage.py` 核对 coverage artifact。
 
 复制 `scripts/` 中的通用脚本时必须项目化：路径、分支名、文档名、豁免规则都要按实际调整；不要保留不适用的硬编码。`validate_governance_coverage.py` 依赖同目录的 `evaluate_governance_contract.py`，复制时必须一起复制或显式项目化该依赖。

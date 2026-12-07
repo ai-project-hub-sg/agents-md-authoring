@@ -106,7 +106,7 @@ GitHub 分支保护、secrets、token、远端仓库是否存在等状态不在 
 - 文档写“测试通过”，但没有命令、时间、范围和环境限制。
 - CI 成功被写回仓库，形成自指循环：为了记录成功又要提交，提交又触发 CI。
 
-处理：DEVELOPMENT 记录命令来源；PROJECT_STATUS 记录本轮验证快照；CI 结果以 CI 系统为准，不在仓库里登记“已成功”。
+处理：DEVELOPMENT 记录命令来源；commit 前验证写 commit message，PR 级验证写 PR body；CI 结果以 CI 系统为准，不在仓库里登记“已成功”。
 
 ## 13. 阶段审核流于形式
 
@@ -230,7 +230,7 @@ GitHub 分支保护、secrets、token、远端仓库是否存在等状态不在 
 - 一个提交试图记录该提交自身的 CI 结果——结构上不可能，于是永远 inaccurate。
 - 为了“追平”状态，让 CI 自动 commit 状态文件回仓库，引入递归触发、`[skip ci]` 导致 required checks pending、额外写权限和审计噪音。
 
-处理：三层分离。仓库/人工控制状态（阶段、批准、审核门）可以写当前值；CI 结果、远端 SHA、分支保护、open PR、runtime 安装状态等外部可变事实只写权威来源和查询方式，需要时现场查询（`git ls-remote`、CI 系统、平台 API）；验证结果以带时间戳的历史观察记录，明确它不代表当前 HEAD。成熟项目（GitHub Checks、Kubernetes Testgrid、Chromium LUCI）都把实时状态留在产生它的系统里；README badge 只是动态入口，不是审计证据。参考检查：`scripts/check_project_status.py`（防止当前快照写入实时表述）、`scripts/check_external_status.py`（只读现场查询）。
+处理：分层归属。长期人工控制基线可以写当前值；CI 结果、远端 SHA、分支保护、open PR、runtime 安装状态等外部可变事实只写权威来源和查询方式，需要时现场查询（`git ls-remote`、CI 系统、平台 API）；过渡执行状态不写入 PROJECT_STATUS，执行意图和中断交接写 tracking issue；例行验证证据写 commit message/PR body/CI Checks。成熟项目（GitHub Checks、Kubernetes Testgrid、Chromium LUCI）都把实时状态留在产生它的系统里；README badge 只是动态入口，不是审计证据。参考检查：`scripts/check_project_status.py`（防止人工控制基线写入实时/过渡执行表述）、`scripts/check_external_status.py`（只读现场查询）。
 
 ## 27. 检查只在远端强制、本地无镜像：commit 不合规 push 后 CI 失败
 
@@ -345,3 +345,15 @@ scope 字符集、摘要最低长度、正文最低信息密度、`验证：` �
 3. 能前移就前移：`commit-msg` 在 commit 创建前拦截，pre-push 作为第二层，CI 只做最终权威；不要让 CI 成为第一次反馈。
 4. checker 诊断必须给出合法示例和最小修复方式；只报“不符合规范”会把学习成本推回给用户。
 5. 如果项目不在乎中间 commit，可选择 squash-merge 治理；但这是历史结构政策选择，不能作为所有项目的默认答案。
+
+
+## 34. 只等 PR 才声明执行追踪：pre-PR 中断没有恢复锚点
+
+真实风险：CR 或大型非 CR 工作刚批准就开始本地修改，但尚未 push/PR；此时会话中断，新接手者只能从聊天记录和本地痕迹猜测“做到哪一步、是否获批准、是否有人仍在执行”。等到 PR 才第一次声明 tracking issue 太晚。
+
+正确做法：
+
+1. CR proposal 进入正式批准流程前创建 `[tracking] CR-xxxx:` issue，并在 CR 文件写 `执行追踪：#N`；非 CR 大型/跨会话/多阶段工作在开始实质修改前创建 `[tracking] <slug>:` issue。
+2. 批准实施后开始实质修改前写 implementation start comment；暂停/交接写 handoff；恢复者只读核查后写 recovery。
+3. T1 后实施 commit 使用组合 `Refs: CR-xxxx, #N`（非 CR 为 `Refs: #N`）；中间 PR 用 `Refs: #N`，收尾 PR 用 `Closes #N`。
+4. 不把这些启发式全做硬门禁：标题、comment 质量、handoff 是否充分不能机械证明；用 CR 稳定字段、PR 声明、report reconciliation 和 merge 前停止点分层发现缺失。

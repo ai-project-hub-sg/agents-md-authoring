@@ -4,12 +4,12 @@
   "facts": [
     {
       "id": "project-status",
-      "description": "当前阶段、验证快照、批准状态、未决事项",
+      "description": "状态使用规则、长期人工控制基线、外部事实索引、未决问题和事故记录",
       "authority": "docs/PROJECT_STATUS.md",
       "forbiddenElsewhere": [
         "当前阶段：",
         "最近明确批准：",
-        "验证状态："
+        "## 验证快照"
       ],
       "allowedIn": [
         "docs/PROJECT_STATUS.md",
@@ -39,6 +39,18 @@
       "allowedIn": [
         "docs/COMMIT_MESSAGES.md",
         "AGENTS.md"
+      ]
+    },
+    {
+      "id": "execution-tracking",
+      "description": "execution tracking issue 时点制度、CR 执行追踪字段、commit/PR 引用、中断恢复与 closeout 边界",
+      "authority": "docs/COLLABORATION.md",
+      "forbiddenElsewhere": [
+        "T0：CR proposal 进入正式批准流程前"
+      ],
+      "allowedIn": [
+        "docs/COLLABORATION.md",
+        "docs/GIT_GOVERNANCE.md"
       ]
     }
   ],

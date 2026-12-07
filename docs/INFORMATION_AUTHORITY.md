@@ -4,10 +4,11 @@
 
 | 事实/事项 | 权威来源 | 其他地方允许内容 |
 |---|---|---|
-| 当前阶段、验证快照、未决事项 | `docs/PROJECT_STATUS.md` | 简短链接或引用 |
+| 状态使用规则、长期人工控制基线、外部事实索引、未决事项和事故记录 | `docs/PROJECT_STATUS.md` | 简短链接或引用；不复制执行进度或验证流水 |
 | 用户批准、项目决策、替代方案 | `docs/DECISIONS.md` | 摘要引用，不复制完整证据 |
 | 作者身份、AI 署名、push/merge 权限、远端传输与凭据边界 | `docs/GIT_GOVERNANCE.md` | AGENTS 顶部即时摘要 |
 | GitHub issue/PR/merge/push/pull/fetch 的操作顺序、通道选择、项目身份绑定与凭据使用 | `docs/GITHUB_OPERATIONS.md` | 其他文档引用；政策细节仍归 GIT_GOVERNANCE/COLLABORATION/CI_CD |
+| execution tracking issue 时点制度、CR `执行追踪` 字段、commit/PR 引用、中断恢复、closeout 与缺失 reconciliation 边界 | `docs/COLLABORATION.md` | GITHUB_OPERATIONS 只写操作顺序/通道/凭据；GIT_GOVERNANCE 只引用 merge/closeout 政策 |
 | 许可证文本与选择/批准证据 | `LICENSE`（法律文本）；`docs/DECISIONS.md`（选择理由与批准证据） | README 只引用，不单独解释 |
 | commit message 规则 | `docs/COMMIT_MESSAGES.md` | AGENTS 简短原则 |
 | skill 使用流程 | `skill/agents-md-authoring/SKILL.md` | README/PRD 概述 |
@@ -19,9 +20,9 @@
 | AGENTS 约束区 mutation 授权、分层与沉淀上升原则 | `skill/agents-md-authoring/references/agents-mutation-guard.md` | 模板和其他文档引用 |
 | commit 规范细节 | `skill/agents-md-authoring/references/commit-messages.md` | 本仓库自身规则以 docs/COMMIT_MESSAGES 为准 |
 | 仓库结构 | `docs/ARCHITECTURE.md` | README 简短说明 |
-| 验证命令和环境 | `docs/DEVELOPMENT.md` | PROJECT_STATUS 只记录执行结果 |
+| 验证命令和环境 | `docs/DEVELOPMENT.md` | commit 前验证写 commit message，PR 级验证写 PR body；PROJECT_STATUS 不记录例行执行结果 |
 | CI 触发、质量检查、checkout 例外与 CI/CD 边界 | `docs/CI_CD.md` | workflow 只放可执行配置；PROJECT_STATUS 不长期复制 CI 结果 |
-| 版本号、tag、release 流程 | `docs/VERSIONING.md` + 根 `VERSION` + `CHANGELOG.md` | 其他文档引用；当前验证快照写 PROJECT_STATUS |
+| 版本号、tag、release 流程 | `docs/VERSIONING.md` + 根 `VERSION` + `CHANGELOG.md` | 其他文档引用；release/专项验证证据放对应 release issue/PR/验收材料 |
 | 机器可读治理契约（companion 接口） | `skill/agents-md-authoring/governance-contract.json` + `references/governance-contract.md` | 人类解释以 required-files.md 为准；双向防漂移由校验脚本强制 |
 | coverage artifact schema/example、contract evaluator test vectors | `skill/agents-md-authoring/references/governance-coverage.schema.json`、`governance-coverage.example.json`、`governance-contract-test-vectors.json` | 其他文档只引用用途；机器结构/向量不在 Markdown 中复制第二份 |
 | skill 安装来源政策 | `docs/DEVELOPMENT.md` | runtime 实际链接状态是外部事实，需要时现场检查 |

@@ -22,7 +22,7 @@ commit message 是项目记忆，不只是提交表单。低信息量 commit 会
 <中文正文：为什么改、改了什么、边界/影响>
 
 验证：<验证命令与结果；未验证则说明原因>
-Refs: <CR/issue/decision；没有可省略>
+Refs: <CR/issue/decision 组合引用；没有可省略>
 ```
 
 规则：
@@ -143,6 +143,16 @@ docs: 明确 AGENTS 状态与权威来源边界
 
 推荐把验证 section 放在正文末尾、`Refs:` 前。机器只检查 section 存在且非空；验证是否真实、具体、足够覆盖风险，仍是提交者和审核者的责任。
 
+## `Refs:` 组合引用
+
+`Refs:` 是可选行首语义引用。涉及 CR、tracking issue 或决策时，应在同一行用逗号组合可解析对象，例如：
+
+```text
+Refs: CR-0020, #22, D-0025
+```
+
+execution tracking 场景下：CR 工作的 T1 后实施 commit 写 `Refs: CR-xxxx, #N`，有决策时并列 `D-xxxx`；非 CR tracked work 写 `Refs: #N`。issue 更换时不重写旧 commit，后续 commit 改用新 issue。参考 checker 不根据上下文硬推断“必须写哪个 Refs”；但若该行存在，至少应包含 `CR-xxxx`、`D-xxxx` 或 `#N` 之一，否则不是可机器使用的语义证据。
+
 ## merge commit 边界
 
 `merge` 不是普通人工 commit 的合法 type。项目可以另外约定人工定制 merge commit 标题（例如 `merge(pr): ...`），但那是 merge commit 的展示约定，不应被普通提交复用。
@@ -172,6 +182,7 @@ docs: 明确 AGENTS 状态与权威来源边界
 - 摘要和正文能检出 CJK 字符（中文强制项目）。
 - 正文存在且达到最小信息密度下限。
 - 包含行首、全角冒号、非空的 `验证：` section；验证内容可以在冒号后同行，也可以从下一行开始自由多行书写，section 延伸到可选 `Refs:` 行或 message 末尾。
+- `Refs:` 若存在，至少包含一个可解析对象（`CR-xxxx`、`D-xxxx` 或 `#N`）；空 `Refs:` 或完全无对象的引用不是有效语义证据。
 - 不含 AI 署名模式（按项目政策）。
 - 不泄露 token/private key。
 - stdin/管道输入不依赖 Windows 控制台编码：读取原始字节后优先按 UTF-8/UTF-8 BOM 解码，失败时回退到 stdin 声明编码、系统 locale 和 GBK；诊断输出统一按 UTF-8 写入。

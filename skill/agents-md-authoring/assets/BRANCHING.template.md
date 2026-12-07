@@ -1,6 +1,6 @@
 # 分支与集成治理
 
-本文件是多分支并行、feature freshness、open-main-PR gate、ownership 和 merged branch cleanup 的权威规则。当前队列状态写 [PROJECT_STATUS](PROJECT_STATUS.md)，本文件不维护实时状态。
+本文件是多分支并行、feature freshness、open-main-PR gate、ownership 和 merged branch cleanup 的权威规则。实时分支/PR 状态现场查询；长期集成决策可写 [PROJECT_STATUS](PROJECT_STATUS.md) 未决问题或单独 integration queue，本文件不维护实时状态。
 
 ## 1. 分支角色
 
@@ -16,8 +16,8 @@
 1. 同一时刻只允许一个 feature integration。
 2. feature 分支开 integration PR 前必须同步最新 `<main>`。
 3. 一个 feature 合入 `<main>` 且 main CI 通过后，其他活跃 feature 分支必须先同步新 `<main>`，再继续或发起自己的 integration。
-4. 当前队列状态记录在 [PROJECT_STATUS](PROJECT_STATUS.md)；静态 ownership 规则登记在 `docs/branch-ownership.json`。
-5. 已验收成果默认应尽快集成进 `<main>`；若暂不合入，必须在 PROJECT_STATUS 记录原因和解除条件。
+4. 集成顺序和冲突风险若是长期人工决策，可记录在 PROJECT_STATUS 未决问题或单独 integration queue；实时分支/PR 状态现场查询。静态 ownership 规则登记在 `docs/branch-ownership.json`。
+5. 已验收成果默认应尽快集成进 `<main>`；若暂不合入，必须在未决问题或 tracking issue 记录原因和解除条件。
 
 ## 3. open main PR 阻塞门禁
 
@@ -42,7 +42,7 @@
 2. 已合并短分支不得复用来提交新工作；新工作必须创建新分支。
 3. 长期 `feat/**` 分支在阶段成果最终集成后默认也应删除。只有用户明确要求保留时才可以暂存；暂存期间必须在 registry 标记为 `integrated` 或 `inactive`，不再拥有写入权。
 4. 删除任何分支前必须确认其 tip 已合并进 `origin/<main>` 或没有独有提交；不得删除仍有未合并工作的分支。远端删除属于不可逆分支操作，必须获得用户明确确认。
-5. branch cleanup 结果应同步到 PROJECT_STATUS；若保留已合并 feature 分支，必须记录保留原因。
+5. branch cleanup 结果记录在当次 PR/tracking issue closeout；若保留已合并 feature 分支，必须记录保留原因。
 
 ## 6. 自动检查
 

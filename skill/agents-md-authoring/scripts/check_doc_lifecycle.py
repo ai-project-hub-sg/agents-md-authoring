@@ -27,6 +27,8 @@ DECISION_HEADING_RE = re.compile(r"^###\s*D-(\d{4})\b", re.M)
 STATUS_LINE_RE = re.compile(r"^-\s*状态：(\S+)", re.M)
 PENDING_DECISION_RE = re.compile(r"待建\s*(?:D-(\d{4}))?")
 TEST_ID_ROW_RE = re.compile(r"^\|\s*(T-\d{4})\s*\|", re.M)
+TRACKING_FIELD_RE = re.compile(r"^-\s*执行追踪：\s*(.*)$", re.M)
+TRACKING_ISSUE_RE = re.compile(r"#\d+\b")
 
 
 def decision_sections(decisions_text: str) -> list[tuple[str, str]]:
@@ -92,6 +94,20 @@ def check_repo(root: Path) -> list[str]:
                 errors.append(
                     f"{rel}: 写“待建 D-{match.group(1)}”但该决策已存在于 DECISIONS.md——交叉引用失步"
                 )
+
+        # CR-0020 起 execution tracking 使用仓库内稳定字段。只硬检查 CR 编号 > 0020
+        # 的新建 CR：该字段可在进入正式批准流程前向前修改，不需要改写 commit 历史。
+        cr_match = CR_FILE_RE.match(cr_file.name)
+        if cr_match and int(cr_match.group(1)) > 20:
+            tracking_match = TRACKING_FIELD_RE.search(text)
+            if tracking_match is None:
+                errors.append(f"{rel}: CR 编号 > 0020，缺少 `- 执行追踪：` 字段")
+            else:
+                tracking_value = tracking_match.group(1).strip()
+                if not tracking_value:
+                    errors.append(f"{rel}: `执行追踪` 字段为空；应写 `#N` 或用户豁免及批准证据")
+                elif "用户豁免" not in tracking_value and not TRACKING_ISSUE_RE.search(tracking_value):
+                    errors.append(f"{rel}: `执行追踪` 字段不可解析；应包含 issue `#N` 或明确用户豁免")
 
     # 3. docs/ 内引用存在性（排除 changes 历史档案对自身语境的描述仍适用同一规则：
     #    引用不存在的编号在任何文档中都是错误）
