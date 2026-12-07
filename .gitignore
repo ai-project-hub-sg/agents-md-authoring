@@ -12,3 +12,6 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+
+# local temporary non-authoritative inputs (never tracked)
+inbox/

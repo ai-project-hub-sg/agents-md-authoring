@@ -152,6 +152,11 @@ docs/COMMIT_MESSAGES.md
 
 采用这套 CR/execution tracking 协议的项目，可选用 `scripts/check_pr_tracking.py` 作为 PR 侧参考实现：它只核对显式 CR 引用、PR tracking 声明和 GitHub issue 状态之间的窄范围矛盾；无显式 CR 引用时 no-op。它不是所有下游项目的必备检查，不加入通用 pre-push/commit-msg 默认链，也不检查或约束下游 commit message 格式。接入前必须项目化 CR 路径、声明格式、豁免语义和 merge 政策。
 
+
+### 临时输入与保留输入（可选）
+
+采用严格临时材料政策的项目可使用根 `inbox/` 作为纯本地、永不入库的临时输入区，并使用根 `retained-inputs/` 存放少数经用户明确授权、需要进入 git 历史或跨工作区依赖的重要输入材料。二者都不是权威文档目录；政策应归项目自己的 INFORMATION_AUTHORITY 或等效权威文档。`scripts/check_doc_lifecycle.py` 只在显式传入 `--inbox-dir` / `--retained-inputs-dir` 时启用对应 metadata、no-track、48 小时复核或保留输入检查；未配置时不改变通用行为。复制 `check_prepush.py` 的项目必须自行决定是否项目化这些参数，不得把上游目录选择当作默认强制。
+
 ## 检查工具边界（推荐说明）
 
 项目使用本仓库参考脚本时，应明确其定位：`check_secrets.py` 是零依赖、高置信度、教学/参考实现，不替代专业 secrets 扫描器；生产敏感或高合规项目应评估 gitleaks/detect-secrets。`check_markdown_links.py` 主要检查本地链接存在性；需要外链、anchor 或大规模异步检查的项目可评估 lychee。workflow 复杂项目可评估 actionlint。它们是可选升级路径，不应变成本 skill 的强制依赖。

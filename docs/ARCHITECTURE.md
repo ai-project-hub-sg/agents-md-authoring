@@ -9,6 +9,8 @@ agents-md-authoring/
 ├── VERSION                           # 当前开发目标版本（SemVer）
 ├── CHANGELOG.md                      # 用户可见变化记录
 ├── .github/workflows/quality.yml     # GitHub Actions quality CI
+├── inbox/                            # 本地临时非权威输入（gitignore，条件目录，永不入库）
+├── retained-inputs/                  # 授权保留的非权威输入材料（条件目录）
 ├── docs/                             # 本仓库治理与项目文档
 │   ├── PROJECT_DISCOVERY.md          # 调研证据和共性问题提炼
 │   ├── PRD.md
@@ -42,6 +44,7 @@ agents-md-authoring/
 - `assets/` 是问题清单式模板，不是可直接发布的成品。
 - `scripts/` 只提供通用高价值检查和 contract 协议参考实现，项目复制后必须按实际路径和豁免规则项目化。
 - `docs/` 维护本仓库自身治理； skill 内容与仓库治理分离。
+- `inbox/` 是纯本地临时输入区，永不入库；`retained-inputs/` 只放经用户明确授权保留的非权威输入材料。详细政策权威在 `docs/INFORMATION_AUTHORITY.md`。
 - 项目版本（根 `VERSION`）与 contract version（`governance-contract.json` 内 `contract_version`）相互独立：前者描述产物演进，后者描述机器接口兼容性。
 
 ## 关键数据流

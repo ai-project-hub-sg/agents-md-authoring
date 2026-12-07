@@ -1423,6 +1423,161 @@ class ExecutionTrackingTests(unittest.TestCase):
             self.assertEqual(run_script("check_doc_lifecycle.py", "--root", str(root)).returncode, 0, "未配置 start 时不启用新格式硬检查")
 
 
+class InboxRetainedInputsLifecycleTests(unittest.TestCase):
+    def git(self, root: Path, *args: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            ["git", *args], cwd=str(root), text=True, encoding="utf-8", errors="replace",
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        )
+
+    def init_repo(self, root: Path) -> None:
+        self.assertEqual(self.git(root, "init", "-q").returncode, 0)
+        self.assertEqual(self.git(root, "config", "user.name", "Test").returncode, 0)
+        self.assertEqual(self.git(root, "config", "user.email", "test@example.com").returncode, 0)
+
+    def make_docs(self, root: Path) -> None:
+        (root / "docs" / "changes").mkdir(parents=True, exist_ok=True)
+        (root / "docs" / "DECISIONS.md").write_text("### D-0001：测试决策\n- 状态：approved\n", encoding="utf-8")
+
+    def valid_inbox(self, status: str = "待吸收", extra: str = "") -> str:
+        return (
+            "# 临时输入\n\n"
+            "- 性质：临时产物（inbox）\n"
+            f"- 状态：{status}\n"
+            "- 创建时间：2999-01-01T00:00:00+00:00\n"
+            "- 最近复核时间：2999-01-01T00:00:00+00:00\n"
+            "- 复核截止：2999-01-02T00:00:00+00:00\n"
+            "- 来源/委托：测试\n"
+            "- 吸收目标：待定\n"
+            f"{extra}"
+        )
+
+    def args(self, root: Path) -> tuple[str, ...]:
+        return ("--root", str(root), "--inbox-dir", "inbox", "--retained-inputs-dir", "retained-inputs")
+
+    def test_valid_inbox_and_retained_inputs_pass(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_docs(root)
+            self.init_repo(root)
+            (root / ".gitignore").write_text("inbox/\n", encoding="utf-8")
+            (root / "inbox").mkdir()
+            (root / "inbox" / "2999-01-01-research-note.md").write_text(self.valid_inbox(), encoding="utf-8")
+            (root / "retained-inputs").mkdir()
+            (root / "retained-inputs" / "2999-01-01-important-input.md").write_text(
+                "# 保留输入\n\n"
+                "- 性质：保留输入材料（retained-inputs）\n"
+                "- 创建时间：2999-01-01T00:00:00+00:00\n"
+                "- 归档时间：2999-01-02T00:00:00+00:00\n"
+                "- 来源/委托：测试\n"
+                "- 归档原因：跨工作区依赖\n"
+                "- 归档授权证据：用户测试授权\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(run_script("check_doc_lifecycle.py", *self.args(root)).returncode, 0)
+
+    def test_inbox_status_archive_fields_and_time_errors_fail(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_docs(root)
+            self.init_repo(root)
+            (root / ".gitignore").write_text("inbox/\n", encoding="utf-8")
+            (root / "inbox").mkdir()
+            target = root / "inbox" / "2999-01-01-research-note.md"
+            target.write_text(self.valid_inbox(status="待归档"), encoding="utf-8")
+            missing = run_script("check_doc_lifecycle.py", *self.args(root))
+            self.assertEqual(missing.returncode, 1)
+            self.assertIn("归档原因", missing.stdout)
+            target.write_text(self.valid_inbox(status="不存在"), encoding="utf-8")
+            bad_status = run_script("check_doc_lifecycle.py", *self.args(root))
+            self.assertEqual(bad_status.returncode, 1)
+            self.assertIn("状态", bad_status.stdout)
+            expired = self.valid_inbox().replace("2999-01-02T00:00:00+00:00", "2020-01-02T00:00:00+00:00")
+            target.write_text(expired, encoding="utf-8")
+            expired_result = run_script("check_doc_lifecycle.py", *self.args(root))
+            self.assertEqual(expired_result.returncode, 1)
+            self.assertIn("超过复核截止", expired_result.stdout)
+            too_long = self.valid_inbox().replace("2999-01-02T00:00:00+00:00", "2999-01-04T00:00:00+00:00")
+            target.write_text(too_long, encoding="utf-8")
+            long_result = run_script("check_doc_lifecycle.py", *self.args(root))
+            self.assertEqual(long_result.returncode, 1)
+            self.assertIn("48 小时", long_result.stdout)
+
+    def test_inbox_no_track_requires_ignore_and_empty_index(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_docs(root)
+            self.init_repo(root)
+            (root / "inbox").mkdir()
+            target = root / "inbox" / "2999-01-01-research-note.md"
+            target.write_text(self.valid_inbox(), encoding="utf-8")
+            missing_ignore = run_script("check_doc_lifecycle.py", *self.args(root))
+            self.assertEqual(missing_ignore.returncode, 1)
+            self.assertIn("git ignore", missing_ignore.stdout)
+            (root / ".gitignore").write_text("inbox/\n", encoding="utf-8")
+            self.assertEqual(self.git(root, "add", "-f", "inbox/2999-01-01-research-note.md").returncode, 0)
+            tracked = run_script("check_doc_lifecycle.py", *self.args(root))
+            self.assertEqual(tracked.returncode, 1)
+            self.assertIn("被 git 追踪", tracked.stdout)
+
+    def test_inbox_no_track_fails_closed_outside_git(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_docs(root)
+            result = run_script("check_doc_lifecycle.py", *self.args(root))
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("不是 git worktree", result.stdout)
+
+    def test_inbox_history_range_catches_transient_add_delete(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_docs(root)
+            self.init_repo(root)
+            (root / ".gitignore").write_text("inbox/\n", encoding="utf-8")
+            self.assertEqual(self.git(root, "add", ".gitignore", "docs").returncode, 0)
+            self.assertEqual(self.git(root, "commit", "-q", "-m", "initial").returncode, 0)
+            base = self.git(root, "rev-parse", "HEAD").stdout.strip()
+            (root / "inbox").mkdir()
+            target = root / "inbox" / "2999-01-01-research-note.md"
+            target.write_text(self.valid_inbox(), encoding="utf-8")
+            self.assertEqual(self.git(root, "add", "-f", "inbox/2999-01-01-research-note.md").returncode, 0)
+            self.assertEqual(self.git(root, "commit", "-q", "-m", "add inbox").returncode, 0)
+            self.assertEqual(self.git(root, "rm", "-q", "inbox/2999-01-01-research-note.md").returncode, 0)
+            self.assertEqual(self.git(root, "commit", "-q", "-m", "remove inbox").returncode, 0)
+            args = self.args(root) + ("--inbox-history-range", f"{base}..HEAD")
+            result = run_script("check_doc_lifecycle.py", *args)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("transient add/delete", result.stdout)
+
+    def test_retained_inputs_metadata_errors_fail(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_docs(root)
+            self.init_repo(root)
+            (root / ".gitignore").write_text("inbox/\n", encoding="utf-8")
+            (root / "retained-inputs").mkdir()
+            target = root / "retained-inputs" / "2999-01-01-important-input.md"
+            target.write_text(
+                "# 保留输入\n\n"
+                "- 性质：保留输入材料（retained-inputs）\n"
+                "- 创建时间：2999-01-02T00:00:00+00:00\n"
+                "- 归档时间：2999-01-01T00:00:00+00:00\n"
+                "- 来源/委托：测试\n"
+                "- 归档原因：跨工作区依赖\n",
+                encoding="utf-8",
+            )
+            result = run_script("check_doc_lifecycle.py", *self.args(root))
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("归档授权证据", result.stdout)
+            self.assertIn("归档时间不得早于创建时间", result.stdout)
+
+    def test_inbox_options_disabled_behavior_unchanged_without_git(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_docs(root)
+            self.assertEqual(run_script("check_doc_lifecycle.py", "--root", str(root)).returncode, 0)
+
+
 class SkillMetadataTests(unittest.TestCase):
     def test_skill_frontmatter_metadata_matches_project_version(self) -> None:
         text = (ROOT / "skill" / "agents-md-authoring" / "SKILL.md").read_text(encoding="utf-8")
