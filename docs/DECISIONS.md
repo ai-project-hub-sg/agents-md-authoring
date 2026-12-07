@@ -485,6 +485,17 @@
 - 影响：新增 checker、合成测试和 PR CI 步骤；更新 COLLABORATION、GITHUB_OPERATIONS、CI_CD、required-files。该 checker 不检查 commit message 格式，不加入通用 pre-push/commit-msg 默认链，不要求未采用协议的下游使用。覆盖该 CR 的 commit/push/PR/CI 绿后 merge，不覆盖分支删除或后续 CR 实施。
 - 回滚/变更条件：删除 checker、CI 步骤和文档小节即可回滚，但会重新依赖人工 merge 前记忆核对。
 
+### D-0036：contract 与 JSONLogic/CEL/Allstar 关系说明
+
+- 日期：2026-12-07
+- 状态：approved
+- 决定：批准实施 CR-0030。明确 governance contract 治理文档/批准证据/项目治理覆盖和 consumer 编排，不是运行时授权、服务配置、基础设施政策或仓库设置持续执行器；当前不引入 JSONLogic、CEL、OPA/Rego 或 Allstar，仅在文档中说明关系与重新评估条件。
+- 背景/问题：自研三态求值容易被误读为重复造通用 policy engine，也可能反向误读为 contract 可承担运行时政策执行。
+- 替代方案：不补说明；直接迁移 JSONLogic/CEL；引入 OPA/Allstar。均不采纳，理由见 CR-0030。
+- 批准证据：用户指示“批准实施，开发到下一个cr的review”。
+- 影响：只更新 governance-contract reference、CR-0030 与本决策；不修改 contract schema、版本、hash、evaluator、测试向量、coverage artifact、SKILL.md 或脚本行为。覆盖该 CR 的 commit/push/PR/CI 绿后 merge，不覆盖分支删除或后续 CR 实施。
+- 回滚/变更条件：删除新增关系说明即可回滚，但会重新产生架构误读和重复评估成本。
+
 ## 人工批准记录
 
 | 批准对象 | 批准范围 | 批准人/来源 | 日期 | 证据 | 备注 |
@@ -528,3 +539,4 @@
 | CR-0027 agent-rules scope 元数据 | 事后 review 接受已合并内容，并更正原无效批准证据；tracking issue #37 | 用户 | 2026-12-07 | 用户指示“cr-0027review通过，更新记录” | 原“开始下一批的逐个cr”不是有效批准；本行不构成对后续 CR 的预先批准 |
 | CR-0028 CODEOWNERS 关系说明 | 本地实施、commit、push、创建 PR、CI 绿后 merge；tracking issue #40 | 用户 | 2026-12-07 | 用户指示“批准实施到下一个cr草案” | 不覆盖分支删除或后续 CR 实施 |
 | CR-0029 PR tracking reconciliation | 本地实施、commit、push、创建 PR、CI 绿后 merge；tracking issue #42 | 用户 | 2026-12-07 | 用户指示“批准草案成为正式cr”“unavailable 实施保守方案”，并在确认完整实施边界后回复“同意” | 不覆盖分支删除或后续 CR 实施 |
+| CR-0030 contract 政策生态关系说明 | 本地实施、commit、push、创建 PR、CI 绿后 merge；tracking issue #44 | 用户 | 2026-12-07 | 用户指示“批准实施，开发到下一个cr的review” | 不覆盖分支删除或后续 CR 实施 |

@@ -12,6 +12,18 @@
 
 两者冲突时，agent 不得自行选择一个为准；必须标记冲突并走变更控制。`scripts/validate_governance_contract.py` 对两边做双向防漂移检查：contract 的 `target_path` 必须出现在 required-files.md 中（契约不得发明政策）；required-files.md 中的路径 token 必须被 contract 覆盖（人类文档新增治理文件时契约必须跟进）。
 
+## 与 JSONLogic/CEL/Allstar 的关系
+
+governance contract 的治理对象是文档、批准证据、项目治理覆盖和 consumer 编排；它不是运行时授权、服务配置、基础设施政策或仓库设置持续执行器。因此本 contract 不直接采用 JSONLogic、CEL、OPA/Rego 或 Allstar。
+
+当前自研求值范围刻意保持很小：`any/all/not`、三态 `true/false/unknown`、unknown blocks completion、版本/hash 兼容和逐项枚举。它不是通用表达式语言，也不应演化成通用 policy engine。
+
+JSONLogic/CEL 可以表达更复杂规则，但表达式求值只是本 contract 的一小部分。它们不能直接提供 unknown blocks completion、companion 定位、canonical hash、coverage artifact、waived/not-applicable 等治理语义；直接引入会把语义映射、版本兼容和依赖管理复杂度转移给每个 consumer。OPA/Rego/Kyverno 更适合运行时配置、基础设施或平台政策，不适合作为本 contract 的默认依赖，也不替代本仓库零依赖检查脚本。
+
+OpenSSF Allstar 代表另一种模式：org/repo 级安全政策持续执行器，可以持续检测违规、开 issue 或自动回改设置。它可作为未来跨仓库 fleet-level 治理的参考，但当前单仓库/skill contract 不引入这种运行模式，也不自动修改仓库设置。
+
+重新评估成熟方案的条件：谓词组合复杂度显著增长；跨语言 consumer 确实需要共享表达式实现；治理对象扩展到运行时配置、仓库设置或基础设施；或出现持续 fleet-level 检测/修复需求。触发这些条件时应另建 CR，而不是静默扩大 evaluator 语义。
+
 ## Schema
 
 ### 顶层字段
