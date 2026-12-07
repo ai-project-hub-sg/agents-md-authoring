@@ -15,6 +15,7 @@
 - 本仓库自身版本治理基线：`VERSION`、`docs/VERSIONING.md`、本 CHANGELOG 与 CI version 检查（CR-0006）。
 - GitHub Actions quality CI：编译、链接、模板、secrets、authority、git policy、reference tests、commit messages、diff whitespace、mutation guard（CR-0004）。
 - `hooks/commit-msg` 样板：commit 创建前运行 commit message checker，尽量让低价值格式错误在 commit 对象生成前失败；hook 是本地便利层，CI 仍是最终权威（CR-0018）。
+- `docs/GITHUB_OPERATIONS.md` GitHub 操作 runbook：统一 issue/PR/merge/push/pull/fetch 的操作路径、项目身份绑定、SSH/API 通道语义、Windows credential 使用边界与失败停止点；本项目不使用 `gh`（CR-0019）。
 
 ### Changed
 

@@ -46,6 +46,7 @@
 | 测试策略与验收测试设计 | [TEST_PLAN](docs/TEST_PLAN.md) | 测试策略变化时更新，实际结果写 PROJECT_STATUS |
 | 决策、批准证据、替代方案 | [DECISIONS](docs/DECISIONS.md) | 新决策或批准立即更新 |
 | AI 署名、作者身份、push 前检查、远端传输与凭据边界 | [GIT_GOVERNANCE](docs/GIT_GOVERNANCE.md) | 政策和证据变化时更新 |
+| GitHub issue/PR/merge/push/pull/fetch 操作路径与项目身份/凭据使用 | [GITHUB_OPERATIONS](docs/GITHUB_OPERATIONS.md) | 操作路径或凭据边界变化时更新 |
 | commit message 规范 | [COMMIT_MESSAGES](docs/COMMIT_MESSAGES.md) | 规范变化时更新 |
 | CI 触发、质量检查、checkout 例外与 CI/CD 边界 | [CI_CD](docs/CI_CD.md) | workflow 或政策变化时更新；实际运行结果不写回仓库 |
 | 跨项目反馈、自我 issue/PR 协作与身份模型 | [COLLABORATION](docs/COLLABORATION.md) | 协作规则变化时更新；单次执行状态不写回仓库 |

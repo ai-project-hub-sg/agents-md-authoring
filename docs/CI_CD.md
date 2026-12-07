@@ -1,6 +1,6 @@
 # CI/CD 政策
 
-本文件是本仓库 CI 触发、质量检查和 CI/CD 边界的权威说明。实际可执行配置见 `.github/workflows/quality.yml`；GitHub Actions 的真实运行结果以 GitHub Actions 页面/API 为准，不写回仓库形成自指循环。
+本文件是本仓库 CI 触发、质量检查和 CI/CD 边界的权威说明。实际可执行配置见 `.github/workflows/quality.yml`；GitHub Actions 的真实运行结果以 GitHub Actions 页面/API 为准，不写回仓库形成自指循环。执行 Checks/Actions 查询时的通道与凭据边界见 [GITHUB_OPERATIONS](GITHUB_OPERATIONS.md)。
 
 ## 外部状态权威原则
 
