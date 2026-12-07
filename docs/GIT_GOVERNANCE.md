@@ -62,7 +62,7 @@ merge API 返回成功不等于工作完成。每次 merge 后必须当场完成
 
 **零同步设计优先**：凡平台能自动追踪的，禁止手工镜像——
 
-- PR 必须在正文用 GitHub 链接关键字关联跟踪 issue（`Refs: #N` 或收尾 PR 用 `Closes #N`），GitHub 会自动在 issue 页面渲染关联 PR 及其状态，**PR 状态的权威是 PR 对象本身**；
+- PR 必须在正文按 [COLLABORATION](COLLABORATION.md) 的执行追踪规则使用 GitHub 链接关键字（实施 PR 默认 `Refs: #N`；只有不会早于 closeout 的窄例外才评估 `Closes #N`），GitHub 会自动在 issue 页面渲染关联 PR 及其状态，**PR 状态的权威是 PR 对象本身**；
 - 禁止在 issue 里用 checkbox 手工镜像 PR 进度——手工同步必然滞后，这正是"文档记录外部状态"反模式在 issue 内的翻版；
 - checkbox 只用于平台无法自动追踪的操作项（如"删除分支已获授权并执行"），且必须在该操作完成的当场勾选，不得延迟；
 - 会话中断恢复时，以平台现场查询为准重建状态，不信任任何手工镜像。

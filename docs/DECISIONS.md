@@ -384,6 +384,40 @@
 - 批准证据：用户指示“开cr按推荐执行吧”。
 - 决策：批准 CR-0022；未决问题只保留 open，事故记录倒序并使用 open/mitigated/resolved。
 
+### D-0028：execution tracking 支持多 CR umbrella issue
+
+- 日期：2026-12-07
+- 状态：approved
+- 决定：
+  1. 批准实施 CR-0023：单 CR 默认仍使用 `[tracking] CR-xxxx:` issue；同源、同批复审且初始执行边界一致的一组 CR 可共享 `[tracking] <kebab-case-slug>:` umbrella issue。
+  2. 每个 CR 的 `执行追踪` 字段记录当前 primary tracking issue；多个 CR 可引用同一个 `#N`。机器关联以该字段为准，不强制 issue 唯一，也不从标题反推完整范围。
+  3. umbrella issue 只作为范围与交接锚点，不用 checkbox 手工镜像批准、PR 或 CI 实时状态；所有 in-scope CR 达到终局后才能 closeout/close，closeout 逐个说明结局或迁移去向。
+  4. 若部分 CR 的批准节奏、实施时间、风险或 PR 生命周期分叉，按 T6 迁移到单 CR issue；不得为了少建 issue 把生命周期不同的实施强行绑定。
+  5. 批准创建 #31 作为 CR-0023 tracking issue 并写 implementation start comment；批准创建 #32 作为 external-solutions-review 后续 CR 批组的 umbrella tracking issue。#32 的使用不表示 CR-0024/0025/0026 的内容已获实施批准。
+- 背景/问题：外部方案评审后续需要拆分多个同源 CR；现行文字暗示一个 CR 必须对应一个 tracking issue，导致重复背景和分散恢复入口。机器检查实际只要求每个 CR 有可解析 `执行追踪` 字段，未禁止多 CR 共享 issue。
+- 替代方案：继续严格一对一（噪音和迁移成本高）；拆分 proposal/implementation 两类 issue（流程过重）；只靠分支/PR（无法覆盖 pre-PR 中断恢复）；复合 CR 编号标题（机器与人工扫描复杂）。
+- 批准证据：用户指出“一个issue可能可以对应多个cr。但是现在文档似乎强制一个issue对应一个cr这是不合理的”，审阅推荐方案后指示“按推荐执行”。
+- 影响：更新 COLLABORATION、GITHUB_OPERATIONS、GIT_GOVERNANCE、required-files、common-pitfalls 和回归测试；CR-0023 由 #31 跟踪，external-solutions-review 批组可使用 #32 作为 umbrella。push、PR、merge 和后续 CR 内容实施仍需分别授权。
+- 回滚/变更条件：恢复 CR-0023 修改的协议文字与测试即可回滚；但会重新引入同源 CR 批组无法共享恢复入口的问题。
+
+### D-0029：外部方案评审第一批处置与暂缓/不采纳边界
+
+- 日期：2026-12-07
+- 状态：approved
+- 决定：
+  1. 不合并 `research/external-solutions-2026-12` 分支；外部方案评审研报只作为输入和证据来源，不直接成为基线。
+  2. 第一批只起草三个 CR proposal：CR-0024（R1 quality gate 单一事实源）、CR-0025（R2 SKILL metadata）、CR-0026（R3+R7 文档增强）。这些 CR 的创建不等于其实施内容已获批准。
+  3. R4、R9、R10、R11、R12、R13 不混入第一批；后续如需推进，逐项单独 CR、单独 review。
+  4. R5 SARIF 当前不建 CR。原因：现有检查主要是 blocking gate，CI 失败本身已是呈现通道；持久 code scanning 告警会引入权限、噪音和维护成本。重新评估条件：出现多工具/多项目告警聚合、非阻塞诊断需要长期跟踪，或行内呈现收益明确超过维护成本；在此之前优先轻量 `file:line` 诊断或 GitHub Actions annotations。
+  5. R6 发布上游 `.pre-commit-hooks.yaml` 当前不建 CR。原因：它会绕过“脚本复制后必须项目化”的边界，且 pre-commit 的打包、Windows 可执行性、repo-wide 检查参数和 commit-msg/pre-push 差异都不是低成本问题。重新评估条件：脚本演化为 config-driven、版本化的独立 CLI/包；在此之前如需 pre-commit，只考虑下游 `repo: local` 调用已项目化脚本的模板。
+  6. R8 `.governance-template.json` 模板漂移检测当前不建 CR。原因：assets 是一次性脚手架/问题清单，项目化后的文档不应与上游模板做文本级三方合并；治理漂移更适合通过 governance contract version/hash 与 coverage artifact 做语义审计。重新评估条件：出现真实下游同步痛点，或模板/脚本被重新定位为稳定分发 artifact。
+  7. 批准创建 #32 作为 external-solutions-review CR 批组 umbrella tracking issue，并按 D-0028 的边界使用；若后续批准或实施节奏分叉，按 T6 迁移。
+- 背景/问题：外部成熟开源方案评审提出 R1-R13。用户审阅后明确了第一批范围、逐项 review 边界和 R5/R6/R8 暂不采纳的处理方式；需要把“为什么不采纳、何时重新评估”记录下来，避免后续重复争论或误把暂缓当作遗忘。
+- 替代方案：把 R1-R13 全部合并为一个大 CR（审核面过大）；不记录不采纳原因（后续容易重复评估）；直接采纳 pre-commit/SARIF/模板同步（成本或语义不匹配）。
+- 批准证据：用户逐项指示“1.同意开一个新分支来做cr 不合并research分支 2.做r1 r2的cr 3.docs CR 只合并 R3 R7 … 4.R5 R6 R8 不做cr,记录为什么不采纳或什么条件下重新评估”。
+- 影响：创建 CR-0024/0025/0026 proposal 与 umbrella issue #32；R4/R9/R10/R11/R12/R13 留待后续逐项决策；R5/R6/R8 当前不进入实施 backlog。push、PR、merge 和各 CR 内容实施均需另行授权。
+- 回滚/变更条件：删除三个 CR proposal 与本决策即可回滚；若用户后续改变范围，按新决策更新或 supersede。
+
 ## 人工批准记录
 
 | 批准对象 | 批准范围 | 批准人/来源 | 日期 | 证据 | 备注 |
@@ -419,3 +453,5 @@
 | CR-0022 PROJECT_STATUS 问题/事故语义修正 | 本地实施 CR-0022 与 tracking issue #29 自应用 | 用户 | 2026-12-07 | 用户指示“开cr按推荐执行吧” | 不覆盖 commit、push、创建/合并 PR |
 | CR-0021 execution tracking closeout 与 merge 可读性修正 | 本地实施 CR-0021、tracking issue #27 自应用及 issue #22 correction comment | 用户 | 2026-12-07 | 用户指示“按建议执行” | 不覆盖 commit、push、创建/合并 PR、分支删除或 main 历史改写 |
 | fix/prepush-unicode-output 已合并分支清理 | 删除对应 worktree、本地分支和远端分支 | 用户 | 2026-12-07 | 用户指示“1.删除之前的合并分支 2.批准cr-0020实施” | 删除前已核验 head 已合并进 origin/main 且 worktree clean |
+| CR-0023 execution tracking umbrella 协议 | 本地实施 CR-0023、创建 issue #31 并写 implementation start comment、创建 umbrella issue #32 供 external-solutions-review CR 批组使用 | 用户 | 2026-12-07 | 用户指出一个 issue 可对应多个 CR 并指示“按推荐执行” | 不覆盖 commit、push、创建/合并 PR，也不表示 CR-0024/0025/0026 内容已获实施批准 |
+| 外部方案评审第一批 CR 草案 | 起草 CR-0024/0025/0026、记录 R5/R6/R8 暂不采纳原因与重新评估条件；不合并 research 分支 | 用户 | 2026-12-07 | 用户逐项指示第一批 CR 范围和 R5/R6/R8 处理边界 | 仅授权本地草案与决策记录；各 CR 内容实施、commit、push、PR、merge 均需另行授权 |

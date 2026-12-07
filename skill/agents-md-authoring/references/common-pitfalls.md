@@ -353,7 +353,7 @@ scope 字符集、摘要最低长度、正文最低信息密度、`验证：` �
 
 正确做法：
 
-1. CR proposal 进入正式批准流程前创建 `[tracking] CR-xxxx:` issue，并在 CR 文件写 `执行追踪：#N`；非 CR 大型/跨会话/多阶段工作在开始实质修改前创建 `[tracking] <slug>:` issue。
+1. CR proposal 进入正式批准流程前创建或选择 tracking issue：单 CR 默认 `[tracking] CR-xxxx:` issue；同源、同批复审且初始执行边界一致的多 CR 批组可共享 `[tracking] <slug>:` umbrella issue；非 CR 大型/跨会话/多阶段工作在开始实质修改前创建 `[tracking] <slug>:` issue。
 2. 批准实施后开始实质修改前写 implementation start comment；暂停/交接写 handoff；恢复者只读核查后写 recovery。
-3. T1 后实施 commit 使用组合 `Refs: CR-xxxx, #N`（非 CR 为 `Refs: #N`）；中间 PR 用 `Refs: #N`，收尾 PR 用 `Closes #N`。
+3. T1 后实施 commit 使用组合 `Refs: CR-xxxx, #N`（非 CR 为 `Refs: #N`）；实施 PR 默认用 `Refs: #N`，只有简单单 PR 且不会早于 closeout 的窄例外才评估 `Closes #N`。
 4. 不把这些启发式全做硬门禁：标题、comment 质量、handoff 是否充分不能机械证明；用 CR 稳定字段、PR 声明、report reconciliation 和 merge 前停止点分层发现缺失。
