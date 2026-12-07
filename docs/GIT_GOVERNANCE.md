@@ -1,6 +1,6 @@
 # Git 治理
 
-本文件是作者身份、AI 署名、push/merge 权限、远端传输和远端操作边界的权威文档。
+本文件是作者身份、AI 署名、push/merge 权限、远端传输和远端操作边界的权威文档。执行层面的 GitHub 操作顺序、通道选择和凭据使用见 [GITHUB_OPERATIONS](GITHUB_OPERATIONS.md)；本文仍是政策权威。
 
 ## 作者身份政策
 

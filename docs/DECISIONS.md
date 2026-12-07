@@ -333,6 +333,22 @@
 - 影响：既有合法同行写法继续合法，多行/冒号后空白写法新增合法；低价值格式检查按“宁可少报、不可误报”原则降低误伤。仅批准本地实施；commit、push、PR、merge、release/tag、远端设置变更仍需当次明确授权。
 - 回滚/变更条件：恢复严格 `^验证：\S` 规则并删除验证 section 测试、commit-msg 样板与文档同步即可回滚；但这会重新引入无效返工模式。
 
+### D-0024：GitHub 使用操作规范文档与项目身份凭据边界
+
+- 日期：2026-12-07
+- 状态：approved
+- 决定：
+  1. 批准实施 CR-0019，新增 `docs/GITHUB_OPERATIONS.md` 作为本仓库 GitHub 操作 runbook，覆盖 issue、PR、merge、push、pull/fetch、Checks/Actions 查询、merge 后清场和失败停止点。
+  2. 项目只绑定唯一默认 GitHub 身份：GitHub actor `ai-project-hub-sg`、SSH alias `github-ai`、Windows credential `github-ai`、本地 commit author `notebook <ai-project-hub@outlook.com>`。项目不枚举、不管理设备上的其他 GitHub 账号；若确需其他账号协助，必须由用户当次显式指定账号、凭据和通道，否则其他身份与本项目无关。
+  3. 采用用户已接受的通道语义：Git transport（clone/fetch/pull/push）继续 SSH-first，使用 `git@github-ai`；GitHub API/PR/issue/merge/checks 等非 Git transport 使用 HTTPS + 显式 token，token 只从 Windows Credential Manager 的 `github-ai` 内存读取。
+  4. 本项目不使用 `gh` 执行 GitHub 操作；浏览器登录态、credential helper 默认结果和全局 git 身份均不作为项目身份权威。
+  5. `GIT_GOVERNANCE.md`、`COLLABORATION.md`、`CI_CD.md` 仍分别是政策、协作和 CI 语义权威；新文件只作为操作顺序、通道选择、项目凭据使用边界和失败停止点的操作权威。AGENTS 文档地图、ARCHITECTURE、INFORMATION_AUTHORITY、authority registry 和相关交叉引用同步。
+- 背景/问题：现有规则分散在 GIT_GOVERNANCE/COLLABORATION/CI_CD/DEVELOPMENT，缺少执行者面向 issue/PR/merge/push/pull 的统一 GitHub 操作入口；CR-0018 PR 创建时 browser 未登录暴露了账号/凭据选择缺口。用户进一步明确项目不应关心多账号身份矩阵，只需知道本项目使用哪个账号身份。
+- 替代方案：继续使用分散文档（入口缺失）；使用 `gh`（默认账号上下文不透明且用户明确禁止）；Git push/pull 也改 HTTPS+token（用户未采用）；只依赖浏览器（不能可靠区分 API 权限）；立即产品化 helper（规范未稳定前过度设计）。
+- 批准证据：用户指示“执行cr-0019，本地验证通过后直接commit，push,ci，pr,ci绿后合并”；此前用户明确“项目不应该关心多账号身份矩阵……其他身份都不关心。与本项目无关”并接受推荐通道语义。
+- 影响：新增项目级 GitHub 操作 runbook；本批准覆盖本地实施以及本地验证通过后的 commit、push、创建 PR、等待 CI 绿后 merge。不覆盖 release/tag、远端设置、branch protection/secrets 修改、分支删除或 helper 产品化。
+- 回滚/变更条件：删除 `docs/GITHUB_OPERATIONS.md` 及 AGENTS/ARCHITECTURE/INFORMATION_AUTHORITY/authority registry 入口即可回滚；既有 GIT_GOVERNANCE 等政策文件不受影响。修改通道语义、项目身份绑定或 `gh` 禁用边界需新决策。
+
 ## 人工批准记录
 
 | 批准对象 | 批准范围 | 批准人/来源 | 日期 | 证据 | 备注 |
@@ -362,3 +378,4 @@
 | CR-0016 平台 merge 身份政策 | 选项 A 不适用例外及 GIT_GOVERNANCE 文档实施 | 用户 | 2026-12-04 | 用户指示“cr-0016按推荐执行” | 含 commit/push/PR/merge 流程授权（按本批指令） |
 | CR-0017 prepush 事故登记 | 追溯登记文档，不改代码 | 用户 | 2026-12-04 | 用户指示“建立cr记录，这值得被登记” | 同上流程授权 |
 | CR-0018 验证行宽容化与创建前门禁 | checker 验证 section 宽容化、commit-msg 样板、诊断/测试与文档同步；含本地实施 | 用户 | 2026-12-06 | 用户指示“批准执行cr-0018,同意使用cr的建议” | 仅批准本地实施；commit、push、PR、merge、release/tag、远端设置与 hook 安装均需另行授权 |
+| CR-0019 GitHub 使用操作规范 | 新增 GitHub 操作 runbook、项目身份绑定、通道语义与凭据边界；含本地实施及验证通过后的 commit/push/PR/CI 绿后 merge | 用户 | 2026-12-07 | 用户指示“执行cr-0019，本地验证通过后直接commit，push,ci，pr,ci绿后合并” | 不含 release/tag、远端设置、branch protection/secrets 修改、分支删除或 helper 产品化 |

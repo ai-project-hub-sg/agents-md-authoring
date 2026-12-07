@@ -94,6 +94,21 @@
       ]
     },
     {
+      "id": "github-operations",
+      "description": "GitHub issue/PR/merge/push/pull/fetch 的操作顺序、通道选择、项目身份绑定与凭据使用边界",
+      "authority": "docs/GITHUB_OPERATIONS.md",
+      "forbiddenElsewhere": [],
+      "allowedIn": [
+        "docs/GITHUB_OPERATIONS.md",
+        "AGENTS.md",
+        "docs/INFORMATION_AUTHORITY.md",
+        "docs/GIT_GOVERNANCE.md",
+        "docs/COLLABORATION.md",
+        "docs/CI_CD.md",
+        "docs/DEVELOPMENT.md"
+      ]
+    },
+    {
       "id": "collaboration-policy",
       "description": "跨项目反馈、自我 issue/PR 协作边界与身份模型",
       "authority": "docs/COLLABORATION.md",

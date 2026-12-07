@@ -18,6 +18,7 @@ agents-md-authoring/
 │   ├── PROJECT_STATUS.md
 │   ├── DECISIONS.md
 │   ├── GIT_GOVERNANCE.md
+│   ├── GITHUB_OPERATIONS.md          # GitHub 操作 runbook 与项目身份/凭据边界
 │   ├── COMMIT_MESSAGES.md
 │   ├── CI_CD.md
 │   ├── VERSIONING.md                 # 版本/tag/release 政策
