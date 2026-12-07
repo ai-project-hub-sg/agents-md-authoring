@@ -28,6 +28,20 @@
 | skill 安装来源政策 | `docs/DEVELOPMENT.md` | runtime 实际链接状态是外部事实，需要时现场检查 |
 | 外部可变事实（CI 结果、远端 SHA、分支保护、open PR、runtime 状态） | 仓库外部系统（GitHub Actions/Checks、`git ls-remote`、平台 API、本机现场检查） | 仓库内只写查询入口、政策和带时间戳的历史观察；禁止写“当前值” |
 
+
+## 非权威临时与保留输入区域
+
+`inbox/` 与 `retained-inputs/` 不是权威文档目录，也不进入上方权威表。二者政策如下：
+
+1. `inbox/` 是纯本地临时工作区，永远不得进入 git 追踪、main 或任何分支 commit；根 `.gitignore` 必须忽略它，并禁止 `git add -f inbox/...`。
+2. inbox artifact 必须带 metadata：性质、状态、创建时间、最近复核时间、复核截止、来源/委托、吸收目标；状态枚举为 `待吸收/吸收中/待归档/待删除`。`待归档` 还必须写归档原因和拟归档路径。
+3. inbox 复核截止不得超过最近复核时间后 48 小时；过期 checker fail 并触发人工 review。机器不得自动删除、归档或顺延。
+4. `retained-inputs/` 只用于少数经用户明确授权、需要进入 git 历史或被多个工作区依赖的重要输入材料。每项保留必须覆盖具体文件、原因和目标路径；授权证据权威在用户明确表达、tracking issue comment 或 PR 评论。
+5. retained input artifact 是被保留的证据/输入，不是批准证据、决策权威或长期事实权威。CR/DECISIONS/PROJECT_DISCOVERY 等权威 artifact 必须自包含。
+6. 完全吸收且无保留价值的 inbox 文件状态改为 `待删除`；删除需要用户明确授权。需要保留的 inbox 文件状态改为 `待归档`；移入 `retained-inputs/` 需要用户明确授权。
+7. retained-inputs 文件默认视为不可变历史材料；实质改写需要用户明确授权。
+8. 详细机器边界由 `check_doc_lifecycle.py --inbox-dir/--retained-inputs-dir` 执行；这些目录不参与权威 phrase 扫描和 docs CR/D 引用存在性扫描，但不豁免 Markdown links、secrets、whitespace 等基础检查。
+
 ## 维护规则
 
 1. 新增事实类型时先指定权威来源。

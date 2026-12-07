@@ -14,7 +14,9 @@ from __future__ import annotations
 
 import argparse
 import re
+import subprocess
 import sys
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
 CR_STATUS_ENUM = {"proposed", "approved", "rejected", "superseded"}
@@ -52,6 +54,151 @@ CR_SECTION_ORDER = {
 CR_REQUIRED_SECTIONS = ["摘要", "背景与问题", "目标", "非目标", "提案", "范围", "下游传播", "影响、风险与回滚", "替代方案", "验证"]
 CR_HEADING_RE = re.compile(r"^##\s+(.+?)\s*$", re.M)
 CHECKBOX_LINE_RE = re.compile(r"^\s*[-*]\s+\[[ xX]\]", re.M)
+INBOX_STATUS_ENUM = {"待吸收", "吸收中", "待归档", "待删除"}
+INBOX_REQUIRED_FIELDS = ["性质", "状态", "创建时间", "最近复核时间", "复核截止", "来源/委托", "吸收目标"]
+INBOX_ARCHIVE_FIELDS = ["归档原因", "拟归档路径"]
+RETAINED_REQUIRED_FIELDS = ["性质", "创建时间", "归档时间", "来源/委托", "归档原因", "归档授权证据"]
+ARTIFACT_FILE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*\.md$")
+METADATA_LINE_RE = re.compile(r"^-\s*([^：:]+)[：:]\s*(.*)$", re.M)
+
+
+def rel_dir(value: str | None) -> str | None:
+    if value is None:
+        return None
+    normalized = value.strip().strip("/").replace("\\", "/")
+    parts = Path(normalized).parts
+    if not normalized or Path(normalized).is_absolute() or ".." in parts:
+        raise ValueError(f"目录参数必须是仓库内相对路径：{value!r}")
+    return normalized
+
+
+def parse_metadata(text: str) -> dict[str, str]:
+    result: dict[str, str] = {}
+    for match in METADATA_LINE_RE.finditer(text):
+        result.setdefault(match.group(1).strip(), match.group(2).strip())
+    return result
+
+
+def parse_iso_time(value: str) -> datetime | None:
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        return None
+    return parsed
+
+
+def git_output(root: Path, *args: str) -> tuple[int, str]:
+    proc = subprocess.run(
+        ["git", *args], cwd=str(root), text=True, encoding="utf-8", errors="replace",
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+    )
+    return proc.returncode, proc.stdout or ""
+
+
+def check_git_inbox_no_track(root: Path, inbox_dir: str, history_range: str | None) -> list[str]:
+    errors: list[str] = []
+    code, out = git_output(root, "rev-parse", "--is-inside-work-tree")
+    if code != 0 or out.strip() != "true":
+        return [f"{inbox_dir}/: 启用 inbox no-track 检查但 root 不是 git worktree，无法证明 no-track"]
+
+    probe = f"{inbox_dir}/.probe"
+    code, out = git_output(root, "check-ignore", "-q", probe)
+    if code != 0:
+        errors.append(f"{inbox_dir}/: git ignore 规则未覆盖 probe 路径 `{probe}`；inbox 必须默认不入库")
+
+    code, out = git_output(root, "ls-files", "--", inbox_dir)
+    if code != 0:
+        errors.append(f"{inbox_dir}/: 无法执行 git ls-files 验证 no-track：{out.strip()}")
+    elif out.strip():
+        errors.append(f"{inbox_dir}/: 当前 index/worktree 存在被 git 追踪的 inbox 路径：{out.strip().splitlines()[0]}")
+
+    if history_range:
+        code, out = git_output(root, "rev-list", history_range)
+        if code != 0:
+            errors.append(f"{inbox_dir}/: 无法解析 inbox history range `{history_range}`：{out.strip()}")
+        else:
+            commits = [line.strip() for line in out.splitlines() if line.strip()]
+            for commit in commits:
+                code, tree_out = git_output(root, "ls-tree", "-r", "--name-only", commit, "--", inbox_dir)
+                if code != 0:
+                    errors.append(f"{inbox_dir}/: 无法读取 commit {commit[:12]} tree 验证 inbox no-track")
+                    continue
+                if tree_out.strip():
+                    errors.append(f"{inbox_dir}/: outgoing history 中 commit {commit[:12]} 包含 inbox 路径，transient add/delete 也不允许")
+    return errors
+
+
+def validate_times(fields: dict[str, str], rel: Path, required: list[str], errors: list[str]) -> dict[str, datetime]:
+    parsed: dict[str, datetime] = {}
+    for field in required:
+        value = fields.get(field, "")
+        item = parse_iso_time(value)
+        if item is None:
+            errors.append(f"{rel}: metadata `{field}` 必须是带时区的 ISO 8601 时间")
+        else:
+            parsed[field] = item
+    return parsed
+
+
+def check_inbox_dir(root: Path, inbox_dir: str, retained_dir: str | None, now: datetime | None = None) -> list[str]:
+    errors: list[str] = []
+    base = root / inbox_dir
+    if not base.exists():
+        return errors
+    current = now or datetime.now(timezone.utc)
+    for path in sorted(base.glob("*.md")):
+        rel = path.relative_to(root)
+        if not ARTIFACT_FILE_RE.match(path.name):
+            errors.append(f"{rel}: inbox 文件名必须是 YYYY-MM-DD-short-kebab-slug.md")
+        fields = parse_metadata(path.read_text(encoding="utf-8", errors="replace"))
+        for field in INBOX_REQUIRED_FIELDS:
+            if not fields.get(field, "").strip():
+                errors.append(f"{rel}: inbox metadata 缺少或非空要求不满足 `- {field}：`")
+        status = fields.get("状态", "").strip()
+        if status not in INBOX_STATUS_ENUM:
+            errors.append(f"{rel}: inbox 状态 {status!r} 不在枚举 {sorted(INBOX_STATUS_ENUM)}")
+        if status == "待归档":
+            for field in INBOX_ARCHIVE_FIELDS:
+                if not fields.get(field, "").strip():
+                    errors.append(f"{rel}: 状态为待归档，inbox metadata 缺少或非空要求不满足 `- {field}：`")
+            planned = fields.get("拟归档路径", "").strip().replace("\\", "/")
+            if retained_dir and planned and not planned.startswith(retained_dir.rstrip("/") + "/"):
+                errors.append(f"{rel}: 拟归档路径必须位于配置的 retained inputs 目录 `{retained_dir}/`")
+        times = validate_times(fields, rel, ["创建时间", "最近复核时间", "复核截止"], errors)
+        if len(times) == 3:
+            created = times["创建时间"]
+            reviewed = times["最近复核时间"]
+            deadline = times["复核截止"]
+            if reviewed < created:
+                errors.append(f"{rel}: 最近复核时间不得早于创建时间")
+            if deadline <= reviewed:
+                errors.append(f"{rel}: 复核截止必须晚于最近复核时间")
+            if deadline > reviewed + timedelta(hours=48):
+                errors.append(f"{rel}: 复核截止不得晚于最近复核时间 + 48 小时")
+            if current > deadline:
+                errors.append(f"{rel}: inbox 已超过复核截止，必须人工 review；不得自动删除、归档或顺延")
+    return errors
+
+
+def check_retained_inputs_dir(root: Path, retained_dir: str) -> list[str]:
+    errors: list[str] = []
+    base = root / retained_dir
+    if not base.exists():
+        return errors
+    for path in sorted(base.glob("*.md")):
+        rel = path.relative_to(root)
+        if not ARTIFACT_FILE_RE.match(path.name):
+            errors.append(f"{rel}: retained-inputs 文件名必须是 YYYY-MM-DD-short-kebab-slug.md")
+        fields = parse_metadata(path.read_text(encoding="utf-8", errors="replace"))
+        for field in RETAINED_REQUIRED_FIELDS:
+            if not fields.get(field, "").strip():
+                errors.append(f"{rel}: retained-inputs metadata 缺少或非空要求不满足 `- {field}：`")
+        times = validate_times(fields, rel, ["创建时间", "归档时间"], errors)
+        if len(times) == 2 and times["归档时间"] < times["创建时间"]:
+            errors.append(f"{rel}: 归档时间不得早于创建时间")
+    return errors
 
 
 def check_cr_format(text: str, rel: Path) -> list[str]:
@@ -103,7 +250,7 @@ def collect_defined_decisions(decisions_text: str) -> set[str]:
     return {decision_id for decision_id, _section in decision_sections(decisions_text)}
 
 
-def check_repo(root: Path, cr_format_start: int | None = None) -> list[str]:
+def check_repo(root: Path, cr_format_start: int | None = None, inbox_dir: str | None = None, inbox_history_range: str | None = None, retained_inputs_dir: str | None = None, now: datetime | None = None) -> list[str]:
     errors: list[str] = []
     docs = root / "docs"
     changes = docs / "changes"
@@ -186,6 +333,12 @@ def check_repo(root: Path, cr_format_start: int | None = None) -> list[str]:
             for num in sorted(set(CR_REF_RE.findall(text)) - existing_crs):
                 errors.append(f"{rel}: 引用 CR-{num} 但 docs/changes/CR-{num}.md 不存在")
 
+    if inbox_dir is not None:
+        errors.extend(check_git_inbox_no_track(root, inbox_dir, inbox_history_range))
+        errors.extend(check_inbox_dir(root, inbox_dir, retained_inputs_dir, now=now))
+    if retained_inputs_dir is not None:
+        errors.extend(check_retained_inputs_dir(root, retained_inputs_dir))
+
     # 4. TEST_PLAN 采用 T-xxxx 编号时，编号是索引键，不得重复。
     #    没有发现 T 编号时通过：是否采用该编号体系仍由项目自行选择。
     test_plan = docs / "TEST_PLAN.md"
@@ -201,9 +354,24 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", default=".", help="仓库根目录")
     parser.add_argument("--cr-format-start", type=int, default=None, help="从该 CR 编号起启用新格式结构检查；未配置时不启用")
+    parser.add_argument("--inbox-dir", default=None, help="可选 inbox 目录；启用本地临时 artifact metadata/no-track 检查")
+    parser.add_argument("--inbox-history-range", default=None, help="可选 outgoing revision range；检查其中每个 commit tree 不得包含 inbox")
+    parser.add_argument("--retained-inputs-dir", default=None, help="可选 retained-inputs 目录；启用授权保留输入 metadata 检查")
     args = parser.parse_args()
     root = Path(args.root).resolve()
-    errors = check_repo(root, cr_format_start=args.cr_format_start)
+    try:
+        inbox_dir = rel_dir(args.inbox_dir)
+        retained_inputs_dir = rel_dir(args.retained_inputs_dir)
+    except ValueError as exc:
+        print(f"[FAIL] {exc}")
+        return 2
+    errors = check_repo(
+        root,
+        cr_format_start=args.cr_format_start,
+        inbox_dir=inbox_dir,
+        inbox_history_range=args.inbox_history_range,
+        retained_inputs_dir=retained_inputs_dir,
+    )
     if errors:
         for error in errors:
             print(f"[FAIL] {error}")

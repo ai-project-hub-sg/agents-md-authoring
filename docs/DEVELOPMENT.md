@@ -70,6 +70,11 @@ python skill/agents-md-authoring/scripts/check_commit_messages.py --git-range HE
 
 本仓库 CI policy 见 [CI_CD](CI_CD.md)，可执行配置为 `.github/workflows/quality.yml`。CI 中 `actions/checkout` 使用 D-0008 批准的 CI-only HTTP(S) 例外，因此共享 quality gate 显式传入 `--allow-https-remote origin`；这不改变本机/agent SSH-first 规则。
 
+
+## 临时输入与保留输入
+
+`inbox/` 是本机临时非权威输入区，永不入库；`retained-inputs/` 是少数经用户明确授权保留的非权威输入材料。创建、复核、吸收、待归档、待删除、归档和删除授权规则统一见 [INFORMATION_AUTHORITY](INFORMATION_AUTHORITY.md)；本文件不复制第二份政策。
+
 ## 编辑约定
 
 - Markdown 使用 UTF-8，中文正文。

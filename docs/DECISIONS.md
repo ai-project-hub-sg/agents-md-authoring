@@ -518,6 +518,17 @@
 - 影响：只修改上游 `.github/` 模板和 docs 协作规则；无下游传播影响，CI 不读取 issue comment 自引用。覆盖该 CR 的 commit/push/PR/CI 绿后 merge，不覆盖分支删除或后续 CR 实施。
 - 回滚/变更条件：恢复 checkbox 与原文即可，但会重新引入双轨记录和重复链接。
 
+### D-0039：临时产物 inbox 与保留输入边界
+
+- 日期：2026-12-07
+- 状态：approved
+- 决定：批准实施 CR-0033。根 `inbox/` 是纯本地、永不进入 git 追踪的临时输入区；根 `retained-inputs/` 只用于少数经用户明确授权、需要进入 git 历史或跨工作区依赖的重要输入材料；inbox 状态为 `待吸收/吸收中/待归档/待删除`，并强制执行 48 小时复核；删除和归档均需用户明确授权。
+- 背景/问题：临时研报、审计意见和评审输入缺少归属；若 inbox 被 git 追踪并 merge，即使 tip 删除也会进入 main 可达历史；纯本地材料又无法满足重要输入跨工作区依赖。
+- 替代方案：允许 inbox 授权进 main、只依赖 `.gitignore`、使用 `archive/` 命名、所有材料都归档、超过 48 小时自动删除/归档、不做机器检查。均不采纳，理由见 CR-0033。
+- 批准证据：用户逐项指示“inbox永远不进git追踪，不允许进main”、重要文件进入归档文件夹、状态增加待归档，并确认“那就使用retained-inputs”；随后指示“review通过，执行到合并进main，并完成下一个cr的草拟待review”。
+- 影响：`.gitignore` 默认忽略 inbox；`check_doc_lifecycle.py` 增加项目化 inbox/retained-inputs 检查，`check_prepush.py` 上游启用；相关脚本变化会文件可见传播但不默认激活下游语义。编码输出治理明确不属本 CR。
+- 回滚/变更条件：删除政策文档、`.gitignore` 项、checker 选项和 reference 说明即可回滚；已授权保留的 retained-inputs artifact 是否移除需另行用户授权。
+
 ## 人工批准记录
 
 | 批准对象 | 批准范围 | 批准人/来源 | 日期 | 证据 | 备注 |
@@ -564,3 +575,4 @@
 | CR-0030 contract 政策生态关系说明 | 本地实施、commit、push、创建 PR、CI 绿后 merge；tracking issue #44 | 用户 | 2026-12-07 | 用户指示“批准实施，开发到下一个cr的review” | 不覆盖分支删除或后续 CR 实施 |
 | CR-0031 CR 模板、类型边界与实施计划格式 | 本地实施、commit、push、创建 PR、CI 绿后 merge；tracking issue #46 | 用户 | 2026-12-07 | 用户指示“review cr-0031和cr-0032通过。执行到这两个合并入main.然后下一个cr需要review” | 不覆盖分支删除或后续 CR 实施 |
 | CR-0032 PR/issue 执行记录与引用格式单一化 | 本地实施、commit、push、创建 PR、CI 绿后 merge；tracking issue #47 | 用户 | 2026-12-07 | 用户指示“review cr-0031和cr-0032通过。执行到这两个合并入main.然后下一个cr需要review” | 不覆盖分支删除或后续 CR 实施 |
+| CR-0033 临时产物 inbox 与保留输入边界 | 本地实施、commit、push、创建 PR、CI 绿后 merge；tracking issue #50 | 用户 | 2026-12-07 | 用户指示“review通过，执行到合并进main，并完成下一个cr的草拟待review” | 不覆盖分支删除、release/tag、远端设置或后续 CR 实施 |
