@@ -68,8 +68,8 @@ issue 正文必须自包含、脱敏：
 | T1：CR 批准实施，或非 CR 工作确认达到风险条件 | CR 工作复用 proposal issue，开始实质修改前写 implementation start comment；非 CR 工作创建 `[tracking] <slug>:` issue。 | 是否需要非 CR issue 属执行风险判断，机器不得机械 fail。 |
 | T2：T1 后的实施 commit | tracked work 的实施 commit 使用行首组合 `Refs:`：CR 工作写 `Refs: CR-xxxx, #N`，有决策时并列 `D-xxxx`；非 CR 工作写 `Refs: #N`。 | v1 只要求 `Refs:` 若存在则可解析；缺失依靠 PR 声明、report reconciliation 和 merge 前停止点发现，不做泛化硬失败。 |
 | T3：首次 push / PR | PR body 创建时显式声明 tracking issue，或说明用户豁免/不建 issue 的理由和批准证据；中间 PR 使用 `Refs: #N`。 | PR 平台侧可独立核对；缺失先 warning/report。 |
-| T4：收尾 PR / merge 前 | 收尾 PR 使用 `Closes #N`；merge 前核对 tracking issue、剩余手工事项和清场要求。 | merge 是流程停止点；高置信 missing-tracking 不得仅因 CI 绿继续。 |
-| T5：关闭或终结 | 实施完成由 `Closes #N` 自动关闭；proposal 被拒绝、放弃、替代或暂缓时手工关闭并写 closeout comment。 | closeout 记录平台无法自动知道的结局，不是手工状态镜像。 |
+| T4：收尾 PR / merge 前 | 实施 PR 默认使用 `Refs: #N`；merge 前核对 tracking issue、剩余手工事项和清场要求。 | merge 是流程停止点；高置信 missing-tracking 不得仅因 CI 绿继续。 |
+| T5：关闭或终结 | 最终 merge、post-merge CI 绿且无计划外修复后，先写 closeout comment，再手工 close issue；proposal 被拒绝、放弃、替代或暂缓时同样必须写 closeout comment。 | closeout 记录平台无法自动知道的结局；不用 `Closes` 的自动关闭时间冒充人工确认完成时间。 |
 | T6：tracking issue 更换 | 旧 issue 链接新 issue 并说明原因；新 issue 写 recovery/迁移 comment；后续 commit/PR/CR 字段改用新 issue。 | 不重写旧 commit；mixed refs 只提示人工核对。 |
 
 “实质修改”指超出 CR 文件、批准记录和 tracking 元数据本身的实施改动。CR proposal 文件本身的创建/修订不属于 T1 后的实施 commit 范围；但 proposal issue 已存在时，相关 commit 仍推荐引用它。
@@ -88,21 +88,27 @@ issue 正文必须自包含、脱敏：
 - 机器识别正则：`^\[tracking\] (CR-\d{4}|[a-z0-9][a-z0-9-]*):`。冒号是 ASCII 冒号；全角冒号不匹配是已知边界。
 - 其他用途 issue 禁止使用 `[tracking]` 前缀。
 - CR metadata 使用 `- 执行追踪：#N`，或 `- 执行追踪：用户豁免（原因和批准证据）`。该字段是 CR ↔ issue 的稳定关联；标题只作展示、查询和 fallback。
-- CR 状态枚举不变：`proposed / approved / rejected / superseded`。实施完成不是 CR 状态；执行完成由 `Closes #N`、closeout 和 merge 记录承载。
+- CR 状态枚举不变：`proposed / approved / rejected / superseded`。实施完成不是 CR 状态；执行完成由 merge 记录、post-merge CI、closeout comment 和手工 close 共同承载。
 - 硬检查边界：`CR 编号 > 0020` 的新建 CR 在进入正式批准流程前必须有可解析字段；编号 `<= 0020` 的历史 CR grandfathered，重新进入实施时按 needs-review，不 retroactively 硬失败。
 
 ### issue 正文与 comment 纪律
 
 tracking issue 正文必须自包含，包含 CR/D 编号和标题或非 CR slug、批准状态/证据入口、范围和非目标、预期 worktree/branch/PR 策略、非 PR 手工操作项、已知风险和当前执行者/会话入口（若有）。
 
-comment 只在关键检查点书写：implementation start、handoff、recovery、blocked、closeout。comment 是自然语言交接，不固定逐字模板，不用 checkbox 手工镜像平台已经能追踪的 PR 状态；每条必须足以让新会话恢复上下文。
+comment 只在关键检查点书写：implementation start、每个阶段 PR 创建、每个阶段 PR merge、post-merge CI 确认、计划外修复、handoff、recovery、blocked、closeout。不得最后一杆到底补叙事。comment 是自然语言交接，不固定逐字模板，不用 checkbox 手工镜像平台已经能追踪的 PR 状态；每条必须足以让新会话恢复上下文。
 
 ### commit 与 PR 链接规则
 
 1. T1 后 tracked work 的实施 commit 使用项目已有的行首 `Refs:`；CR 工作写 `Refs: CR-xxxx, #N`，有对应决策时继续并列 `D-xxxx`；非 CR 工作写 `Refs: #N`。
 2. PR body 创建时必须显式声明 `## 执行追踪`：写 `Tracking issue: #N`，或说明用户豁免/小改动不建 issue 的理由和批准证据。PR body 仍应另外写明 CR/D 批准证据，不能只靠 issue 链接替代。
-3. 中间 PR 使用 `Refs: #N`，收尾 PR 使用 `Closes #N`；issue 更换时不重写旧 commit，后续 commit/PR/CR 字段改用新 issue，并在旧/新 issue 中解释迁移关系。
+3. 实施 PR 默认使用 `Refs: #N`；只有非常简单、单 PR、无需 post-merge closeout 的工作才可显式评估 `Closes #N`，且必须说明为什么自动关闭不会早于 closeout。issue 更换时不重写旧 commit，后续 commit/PR/CR 字段改用新 issue，并在旧/新 issue 中解释迁移关系。
 4. commit `Refs:` 是语义证据，不是排版装饰；自然语言说明和多余空白细节不做硬格式化。
+
+### 分支/stack 与 merge 历史可读性
+
+1. 多阶段实施默认顺序执行：前一 PR merge 进 main 后，从最新 main 开下一阶段；不把 feature 分支回合 main 再合回 main，避免循环指向和测试/内容语义丢失。
+2. 确需 stacked PR 时，必须在 tracking issue 写明基线、retarget、update-branch 和语义冲突风险；禁止使用 GitHub 默认英文 `Merge branch 'main' into ...` 作为无信息量历史。
+3. merge commit 即使被 checker 结构性豁免，也必须有可读正文：为什么合并、包含什么、验证证据、后续阶段和 tracking 引用；不得只写 `Refs:`。
 
 ### 中断恢复
 
@@ -131,7 +137,7 @@ open tracking issue 已有 implementation start comment，但没有后续 handof
 
 规则权威来源是 [GIT_GOVERNANCE](GIT_GOVERNANCE.md) 的 merge 后清场一节；每个 PR 的执行记录在 PR 模板的 checklist 里当场勾选。本文不重复规则内容，只强调协作视角的两个要点：
 
-1. **用链接关键字而不是手工镜像**：PR 正文写 `Refs: #N`（收尾 PR 写 `Closes #N`），GitHub 自动在 issue 页面显示关联 PR 和状态。不要在 issue 里手工维护 PR 进度 checkbox——手工同步必然滞后（实测教训：merge 很久后才补更新，会话中断即失真）。
+1. **用链接关键字而不是手工镜像**：PR 正文写 `Refs: #N`，GitHub 自动在 issue 页面显示关联 PR 和状态。不要在 issue 里手工维护 PR 进度 checkbox——手工同步必然滞后（实测教训：merge 很久后才补更新，会话中断即失真）。
 2. **当场写记录**：merge 的完成态 = main CI 绿 + 清场记录当场写完。先写记录再开下一件工作，不批量补记。
 
 ## 中长期方向
