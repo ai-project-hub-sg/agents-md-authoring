@@ -22,9 +22,20 @@ python skill/agents-md-authoring/scripts/validate_governance_contract.py
 python skill/agents-md-authoring/scripts/evaluate_governance_contract.py --supported-major 1
 python skill/agents-md-authoring/scripts/validate_governance_coverage.py skill/agents-md-authoring/references/governance-coverage.example.json
 python skill/agents-md-authoring/scripts/check_project_status.py --file docs/PROJECT_STATUS.md --require-sections
+python skill/agents-md-authoring/scripts/report_project_status.py --repo-root .
 python tests/test_reference_scripts.py
 python tests/test_installer.py
 ```
+
+### 现场状态报告（CR-0020）
+
+`report_project_status.py` 是只读、按需执行的现场状态聚合入口，不写回仓库，也不替代 git/GitHub/Checks 的权威：
+
+```bash
+python skill/agents-md-authoring/scripts/report_project_status.py --repo-root .
+```
+
+默认只使用本地 git 和仓库内 artifact；加 `--check-github` 时才尝试 GitHub API。脚本只从运行环境变量 `GITHUB_TOKEN`/`GH_TOKEN` 读取 token，不读取 Windows Credential Manager、不打印或落盘 token；无 token、网络或权限时报告 unavailable，不作为门禁失败。
 
 ### push 前门禁（CR-0009）
 

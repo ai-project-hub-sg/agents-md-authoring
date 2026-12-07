@@ -1356,6 +1356,16 @@ class ExecutionTrackingTests(unittest.TestCase):
 
 
 class ExecutionRecoveryAndInvocationTests(unittest.TestCase):
+    def test_recovery_required_semantics_stub(self) -> None:
+        module = load_module("report_project_status")
+        self.assertEqual(
+            module.recovery_required_signal(has_start=True, has_handoff=False, has_linked_pr=False),
+            "recovery-required",
+        )
+        self.assertIsNone(module.recovery_required_signal(has_start=True, has_handoff=True, has_linked_pr=False))
+        self.assertIsNone(module.recovery_required_signal(has_start=True, has_handoff=False, has_linked_pr=True))
+        self.assertIsNone(module.recovery_required_signal(has_start=False, has_handoff=False, has_linked_pr=False))
+
     def test_quality_and_prepush_project_status_invocations_aligned(self) -> None:
         quality = (ROOT / ".github" / "workflows" / "quality.yml").read_text(encoding="utf-8")
         prepush = (SCRIPTS / "check_prepush.py").read_text(encoding="utf-8")
@@ -1371,6 +1381,83 @@ class ExecutionRecoveryAndInvocationTests(unittest.TestCase):
         new_result = run_script_bytes("check_commit_messages.py", base(new_refs).encode("utf-8"), "--stdin")
         self.assertEqual(old_result.returncode, 0, old_result.stdout)
         self.assertEqual(new_result.returncode, 0, new_result.stdout)
+
+
+class ReportProjectStatusTests(unittest.TestCase):
+    """report_project_status.py v1 合成测试。"""
+
+    def git(self, root: Path, *args: str) -> None:
+        subprocess.run(["git", *args], cwd=root, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+    def make_repo(self, root: Path) -> None:
+        self.git(root, "init", "-b", "main")
+        (root / "docs" / "changes").mkdir(parents=True)
+        (root / "docs" / "DECISIONS.md").write_text("### D-0001：测试\n- 状态：approved\n", encoding="utf-8")
+        (root / "docs" / "changes" / "CR-0021.md").write_text(
+            "# CR-0021：测试\n\n- 状态：proposed\n- 执行追踪：\n", encoding="utf-8"
+        )
+        (root / "README.md").write_text("x\n", encoding="utf-8")
+        self.git(root, "add", ".")
+        subprocess.run(
+            ["git", "-c", "user.name=test", "-c", "user.email=test@example.com", "commit", "-m", "test"],
+            cwd=root, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        )
+
+    def test_synthetic_repo_reports_missing_and_unavailable_without_failure(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_repo(root)
+            result = run_script("report_project_status.py", "--repo-root", str(root), "--check-github")
+            self.assertEqual(result.returncode, 0, result.stdout)
+            self.assertIn("missing-tracking-high-confidence", result.stdout)
+            self.assertIn("CR-0021", result.stdout)
+            self.assertIn("unavailable", result.stdout)
+            self.assertIn("不得原样写回 PROJECT_STATUS", result.stdout)
+
+    def test_github_output_includes_optional_facts_and_never_prints_token(self) -> None:
+        module = load_module("report_project_status")
+        secret = "fake-token-for-output-test"
+        rows = [{"issue": 22, "cr": "CR-0020"}]
+
+        def fake_api(slug: str, path: str, token: str):
+            self.assertEqual(token, secret)
+            if path.startswith("/issues/22"):
+                return "ok", {"state": "open", "title": "[tracking] CR-0020: x"}
+            if path.startswith("/pulls"):
+                return "ok", [{"number": 1}]
+            if path.startswith("/actions/runs"):
+                return "ok", {"workflow_runs": [{"id": 123, "status": "completed", "conclusion": "success"}]}
+            if path.startswith("/issues?"):
+                return "ok", [{"number": 22, "title": "[tracking] CR-0020: x"}]
+            raise AssertionError(path)
+
+        old_api = module.github_api
+        old_token = os.environ.get("GITHUB_TOKEN")
+        try:
+            module.github_api = fake_api
+            os.environ["GITHUB_TOKEN"] = secret
+            from io import StringIO
+            from contextlib import redirect_stdout
+            buf = StringIO()
+            with redirect_stdout(buf):
+                module.check_github("owner/repo", rows)
+            out = buf.getvalue()
+        finally:
+            module.github_api = old_api
+            if old_token is None:
+                os.environ.pop("GITHUB_TOKEN", None)
+            else:
+                os.environ["GITHUB_TOKEN"] = old_token
+        self.assertIn("issue #22", out)
+        self.assertIn("open PR count: 1", out)
+        self.assertIn("latest actions run", out)
+        self.assertIn("open tracking issues recognized by title: 1", out)
+        self.assertNotIn(secret, out)
+
+    def test_porcelain_first_unstaged_line_not_misclassified(self) -> None:
+        module = load_module("report_project_status")
+        counts = module.parse_status_porcelain(" M docs/A.md\n?? new.txt\n")
+        self.assertEqual(counts, {"staged": 0, "unstaged": 1, "untracked": 1})
 
 
 if __name__ == "__main__":
