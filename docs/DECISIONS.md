@@ -458,7 +458,8 @@
 - 决定：批准实施 CR-0027。保留 `docs/agent-rules/` 默认机制；允许可选 `applies-to` frontmatter 作为机器可判定适用范围元数据；嵌套 AGENTS 仍仅限子树自包含且目标工具已验证加载的双条件回退，不确定时选择 `docs/agent-rules/`。
 - 背景/问题：外部生态支持嵌套 AGENTS 自动加载，但逻辑领域常跨目录；需要在不改变 D-0005 默认分层的前提下补充机器可判定 scope 入口和明确选择判定树。
 - 替代方案：全面改用嵌套 AGENTS；维持现状；强制所有领域规则 frontmatter。均不采纳，理由见 CR-0027。
-- 批准证据：用户指示“开始下一批的逐个cr”。
+- 批准证据：用户 review PR #38 后指示“cr-0027review通过，更新记录”。
+- 纠正记录：先前曾错误把“开始下一批的逐个cr”记为批准证据；用户指出 CR-0027 当时尚未创建，不可能构成预先批准。原证据记录无效，真实批准以本行事后 review 为准；本更正不改写 main 历史。
 - 影响：更新 agents-mutation-guard、required-files、agent-rules 模板、CR-0027 与本决策；不修改根 AGENTS 约束区。覆盖 commit/push/PR/CI 绿后 merge，不覆盖分支删除。
 - 回滚/变更条件：删除新增 frontmatter 模式和判定树即可回滚。
 
@@ -502,4 +503,4 @@
 | CR-0024 quality gate 单一事实源 | 本地实施、commit、push、创建 PR、CI 绿后 merge；tracking 使用 umbrella issue #32 | 用户 | 2026-12-07 | 用户指示“同意，逐个cr实施，逐个cr完整走完合并入main流程后进入下一个cr。” | 不覆盖分支删除、release/tag、远端设置或后续 CR 实施 |
 | CR-0025 SKILL metadata | 本地实施、commit、push、创建 PR、CI 绿后 merge；tracking 使用 umbrella issue #32 | 用户 | 2026-12-07 | 用户指示“同意，逐个cr实施，逐个cr完整走完合并入main流程后进入下一个cr。” | 不覆盖分支删除、release/tag、远端设置或后续 CR 实施 |
 | CR-0026 长度预算与工具边界文档增强 | 本地实施、commit、push、创建 PR、CI 绿后 merge；tracking 使用 umbrella issue #32 | 用户 | 2026-12-07 | 用户指示“同意，逐个cr实施，逐个cr完整走完合并入main流程后进入下一个cr。” | 不覆盖分支删除、release/tag、远端设置或后续 R4/R9/R10/R11/R12/R13 实施 |
-| CR-0027 agent-rules scope 元数据 | 本地实施、commit、push、创建 PR、CI 绿后 merge；tracking issue #37 | 用户 | 2026-12-07 | 用户指示“开始下一批的逐个cr” | 不覆盖分支删除或后续 R9/R10/R11/R12/R13 实施 |
+| CR-0027 agent-rules scope 元数据 | 事后 review 接受已合并内容，并更正原无效批准证据；tracking issue #37 | 用户 | 2026-12-07 | 用户指示“cr-0027review通过，更新记录” | 原“开始下一批的逐个cr”不是有效批准；本行不构成对后续 CR 的预先批准 |
