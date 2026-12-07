@@ -507,6 +507,17 @@
 - 影响：新增 CR template，更新 required-files/DECISIONS template/COLLABORATION，扩展 check_doc_lifecycle 与测试，并按既有双向防漂移要求将 template 登记入 contract 1.4.0；`--cr-format-start` 未配置时不启用新格式硬检查，上游 prepush 显式从 CR-0031 起启用。覆盖该 CR 的 commit/push/PR/CI 绿后 merge，不覆盖分支删除或后续 CR 实施。
 - 回滚/变更条件：删除 template、格式检查和文档规则即可回滚，但会重新出现格式漂移。
 
+### D-0038：PR/issue 执行记录与引用格式单一化修正
+
+- 日期：2026-12-07
+- 状态：approved
+- 决定：批准实施 CR-0032。post-merge 清场唯一当次执行记录为 merged PR 的 `post-merge closeout：` comment；PR template 不再预置 post-merge checkbox；tracking issue 手工 checkpoint 同一对象只引用一次并避免 issue 自引用。
+- 背景/问题：post-merge checkbox 永久未勾与 comment 实际记录并存；issue comment 中 `#N` 与完整 URL 并列被 GitHub 渲染为重复 PR 链接。
+- 替代方案：保留 checkbox 事后补勾、双轨维护、只用 tracking issue、删除手工 checkpoint、批量编辑历史对象、立即机器强制 comment。均不采纳，理由见 CR-0032。
+- 批准证据：用户指示“review cr-0031和cr-0032通过。执行到这两个合并入main.然后下一个cr需要review”。
+- 影响：只修改上游 `.github/` 模板和 docs 协作规则；无下游传播影响，CI 不读取 issue comment 自引用。覆盖该 CR 的 commit/push/PR/CI 绿后 merge，不覆盖分支删除或后续 CR 实施。
+- 回滚/变更条件：恢复 checkbox 与原文即可，但会重新引入双轨记录和重复链接。
+
 ## 人工批准记录
 
 | 批准对象 | 批准范围 | 批准人/来源 | 日期 | 证据 | 备注 |
@@ -552,3 +563,4 @@
 | CR-0029 PR tracking reconciliation | 本地实施、commit、push、创建 PR、CI 绿后 merge；tracking issue #42 | 用户 | 2026-12-07 | 用户指示“批准草案成为正式cr”“unavailable 实施保守方案”，并在确认完整实施边界后回复“同意” | 不覆盖分支删除或后续 CR 实施 |
 | CR-0030 contract 政策生态关系说明 | 本地实施、commit、push、创建 PR、CI 绿后 merge；tracking issue #44 | 用户 | 2026-12-07 | 用户指示“批准实施，开发到下一个cr的review” | 不覆盖分支删除或后续 CR 实施 |
 | CR-0031 CR 模板、类型边界与实施计划格式 | 本地实施、commit、push、创建 PR、CI 绿后 merge；tracking issue #46 | 用户 | 2026-12-07 | 用户指示“review cr-0031和cr-0032通过。执行到这两个合并入main.然后下一个cr需要review” | 不覆盖分支删除或后续 CR 实施 |
+| CR-0032 PR/issue 执行记录与引用格式单一化 | 本地实施、commit、push、创建 PR、CI 绿后 merge；tracking issue #47 | 用户 | 2026-12-07 | 用户指示“review cr-0031和cr-0032通过。执行到这两个合并入main.然后下一个cr需要review” | 不覆盖分支删除或后续 CR 实施 |

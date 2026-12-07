@@ -50,7 +50,7 @@ git -c user.name=notebook -c user.email=ai-project-hub@outlook.com commit ...
 
 ## merge 后清场（post-merge closeout）
 
-merge API 返回成功不等于工作完成。每次 merge 后必须当场完成以下核对，执行记录写在**当次 PR** 的 checklist/comment 里（模板见 `.github/PULL_REQUEST_TEMPLATE.md`），不写回本文件：
+merge API 返回成功不等于工作完成。每次 merge 后必须当场完成以下核对，执行记录唯一形式是**当次 merged PR 的一条 `post-merge closeout：` comment**（模板见 `.github/PULL_REQUEST_TEMPLATE.md`）；不要求、也不应 merge 后编辑 PR body 补勾 checkbox，不写回本文件：
 
 1. 核对 main 最新 CI 是否通过；失败立即按 incident 处理，不当作完成。
 2. 立即 fetch 并将本地 `main` fast-forward 到 `origin/main`；本地 `main` 不得与远端 main 长期分离。若主 `main` 工作树是 runtime link 来源，这一步同时使 runtime 消费最新 main；无法 fast-forward 时必须停止并报告，不得静默忽略。
@@ -64,7 +64,7 @@ merge API 返回成功不等于工作完成。每次 merge 后必须当场完成
 
 - PR 必须在正文按 [COLLABORATION](COLLABORATION.md) 的执行追踪规则使用 GitHub 链接关键字（实施 PR 默认 `Refs: #N`；只有不会早于 closeout 的窄例外才评估 `Closes #N`），GitHub 会自动在 issue 页面渲染关联 PR 及其状态，**PR 状态的权威是 PR 对象本身**；
 - 禁止在 issue 里用 checkbox 手工镜像 PR 进度——手工同步必然滞后，这正是"文档记录外部状态"反模式在 issue 内的翻版；
-- checkbox 只用于平台无法自动追踪的操作项（如"删除分支已获授权并执行"），且必须在该操作完成的当场勾选，不得延迟；
+- checkbox 只用于平台无法自动追踪且确需当场勾选的操作项；post-merge 清场不再使用 PR body checkbox，统一写 closeout comment；
 - 会话中断恢复时，以平台现场查询为准重建状态，不信任任何手工镜像。
 
 归属约定：本节是**稳定规则**的唯一权威来源；`docs/DEVELOPMENT.md` 只放命令/操作细节并链接回本节；单次执行状态在当次 PR/issue；CI、分支存在性等外部事实权威在 GitHub 平台本身。

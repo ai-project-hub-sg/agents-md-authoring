@@ -102,7 +102,7 @@
 
 ### merge 后清场
 
-merge 后立即按 [GIT_GOVERNANCE](GIT_GOVERNANCE.md) 的 post-merge closeout 执行，并在当次 PR 留下记录：
+merge 后立即按 [GIT_GOVERNANCE](GIT_GOVERNANCE.md) 的 post-merge closeout 执行，并在当次 PR 写一条首行为 `post-merge closeout：` 的 comment 作为唯一执行记录；不要编辑 PR body 补勾。comment 至少覆盖：
 
 1. 查询 main 最新 CI；失败立即按 incident 处理。
 2. fetch 并将本地 `main` fast-forward 到 `origin/main`。
