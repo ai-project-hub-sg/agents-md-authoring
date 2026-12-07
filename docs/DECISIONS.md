@@ -370,6 +370,13 @@
 - 回滚/变更条件：恢复旧 PROJECT_STATUS 模板/checker/references、删除 execution tracking 协议和 report 脚本即可回滚；但这会重新引入状态滞后、验证簿记循环和 pre-PR 中断恢复缺口。
 
 
+### D-0026：execution tracking closeout 与 merge 历史可读性修正
+
+- 状态：approved
+- 日期：2026-12-07
+- 批准证据：用户审阅 CR-0020 执行偏差后指示“按建议执行”。
+- 决策：批准 CR-0021，修正 closeout/Closes 顺序、阶段 comment 时点、stacked/update-branch 边界和 merge commit 内容要求；登记 CR-0020 实施事故，不改写 main 历史。
+
 ## 人工批准记录
 
 | 批准对象 | 批准范围 | 批准人/来源 | 日期 | 证据 | 备注 |
@@ -402,4 +409,5 @@
 | CR-0019 GitHub 使用操作规范 | 新增 GitHub 操作 runbook、项目身份绑定、通道语义与凭据边界；含本地实施及验证通过后的 commit/push/PR/CI 绿后 merge | 用户 | 2026-12-07 | 用户指示“执行cr-0019，本地验证通过后直接commit，push,ci，pr,ci绿后合并” | 不含 release/tag、远端设置、branch protection/secrets 修改、分支删除或 helper 产品化 |
 | CR-0020 PROJECT_STATUS 活状态与 execution tracking | CR-0020 本地实施及 CR 明确的 tracking issue #22 首个自应用写操作；按 PR-1/2/3 分阶段实施 | 用户 | 2026-12-07 | 用户指示“1.删除之前的合并分支 2.批准cr-0020实施” | 不覆盖本地 commit、push、创建/合并 PR、release/tag、仓库设置或其他分支删除 |
 | AGENTS 约束区状态查询语义修正 | 将“远端当前状态见 PROJECT_STATUS”修正为现场查询 git/GitHub、PROJECT_STATUS 只作查询入口 | 用户 | 2026-12-07 | 用户指示“授权完整流程，另外授权改动约束区，修正到与项目真实情况符合” | 仅限该约束句的最小语义修正；不放宽 push/merge/分支清理授权边界 |
+| CR-0021 execution tracking closeout 与 merge 可读性修正 | 本地实施 CR-0021、tracking issue #27 自应用及 issue #22 correction comment | 用户 | 2026-12-07 | 用户指示“按建议执行” | 不覆盖 commit、push、创建/合并 PR、分支删除或 main 历史改写 |
 | fix/prepush-unicode-output 已合并分支清理 | 删除对应 worktree、本地分支和远端分支 | 用户 | 2026-12-07 | 用户指示“1.删除之前的合并分支 2.批准cr-0020实施” | 删除前已核验 head 已合并进 origin/main 且 worktree clean |

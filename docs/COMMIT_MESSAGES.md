@@ -151,6 +151,8 @@ git commit -F <message-file>
 
 `check_commit_messages.py` 在 `--git-range` 模式下默认**结构性豁免** merge commit：它按 Git 父提交数量识别 merge commit，不判断 message 是平台默认文本还是人工定制文本。豁免理由是 merge commit 是集成点，实质性人工创作和验证责任属于被合并的普通提交以及 merge 后核对流程；该豁免透明提示跳过数量，豁免后 range 无人工提交时 vacuously 通过。
 
+虽然机器门禁结构性豁免 merge commit，人工/API 定制 merge message 仍必须有可读正文：为什么合并、包含什么、验证证据、后续阶段和 tracking 引用；不得只写 `Refs:`。平台默认英文 update-branch merge 不作为本仓库可接受的定制 merge 叙述。
+
 `--include-merges` 是诊断严格模式：它把 merge commit 也按普通人工 commit 规则检查。它不是本仓库 merge message 的合格标准，也不是 CI 门禁；因此平台默认英文 `Merge pull request ...` 或不符合普通 type 枚举的 `merge(pr): ...` 在该模式下失败都属于预期。背景：GitHub 默认 merge message 曾被普通规则误判为 CI 失败（CR-0010）。人工 commit 的要求不变。
 
 ## push 前检查 outgoing 提交

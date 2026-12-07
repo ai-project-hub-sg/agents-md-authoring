@@ -72,7 +72,7 @@
 2. CR proposal 进入正式批准流程前必须创建 `[tracking] CR-xxxx:` issue；符合条件的非 CR 大型/跨会话/多阶段工作在开始实质修改前创建 `[tracking] <slug>:` issue。创建/评论/关闭仍是远端写操作，必须已被当次任务或获批 CR 明确覆盖；授权不足或 API 不可用时停在 proposal/实施前并报告 blocked，不绕过授权。
 3. 不写 token、私密路径、真实凭据或未脱敏的内部细节。
 4. 使用 GitHub HTTPS API 创建/评论/关闭 issue；不要在 issue 里手工镜像 PR 进度 checkbox，平台能自动追踪的关联交给平台。
-5. 需要关联 PR 时，中间 PR 在正文使用 `Refs: #N`，收尾 PR 使用 `Closes #N`；issue 更换时在旧/新 issue 中写明迁移关系，后续引用新 issue。
+5. 需要关联 PR 时，关联 PR 在正文使用 `Refs: #N`；issue 更换时在旧/新 issue 中写明迁移关系，后续引用新 issue。
 
 ### PR 创建
 
@@ -81,7 +81,7 @@
    - 创建：`POST /repos/{owner}/{repo}/pulls`
    - 查询：`GET /repos/{owner}/{repo}/pulls/{number}`
 3. 标题使用具体、可扫描的中文摘要；正文遵循 `.github/PULL_REQUEST_TEMPLATE.md`。
-4. 正文必须说明内容、验证、执行追踪和 merge 后清场责任；创建时必须有 `## 执行追踪` section，显式写 `Tracking issue: #N`，或说明用户豁免/小改动不建 issue 的理由和批准证据。中间 PR 使用 `Refs: #N`，收尾 PR 使用 `Closes #N`。
+4. 正文必须说明内容、验证、执行追踪和 merge 后清场责任；创建时必须有 `## 执行追踪` section，显式写 `Tracking issue: #N`，或说明用户豁免/小改动不建 issue 的理由和批准证据。实施 PR 默认使用 `Refs: #N`；`Closes` 只允许 COLLABORATION 明示的窄例外。
 5. 创建后记录 PR number/url 供本轮操作使用；不要把 PR 状态写回仓库文档冒充实时状态。
 
 ### merge 前检查
@@ -97,7 +97,7 @@
 1. merge 必须有当次明确授权。
 2. 使用 GitHub HTTPS API：`PUT /repos/{owner}/{repo}/pulls/{number}/merge`。
 3. 使用 `merge_method: merge`，保留分步提交历史；不要使用 squash/rebase 改变既定历史结构。
-4. merge commit title 使用中文、可扫描的 `merge(pr): ...` 形式；不要接受无信息量的默认标题。
+4. merge commit title 使用中文、可扫描的 `merge(pr): ...` 形式；merge body 必须写明为什么、包含什么、验证证据、后续阶段和 tracking 引用，不得只写 `Refs` 或接受无信息量默认文本。
 5. merge API 返回成功不等于完成，必须立即执行 merge 后清场。
 
 ### merge 后清场
@@ -107,7 +107,7 @@ merge 后立即按 [GIT_GOVERNANCE](GIT_GOVERNANCE.md) 的 post-merge closeout �
 1. 查询 main 最新 CI；失败立即按 incident 处理。
 2. fetch 并将本地 `main` fast-forward 到 `origin/main`。
 3. 处理 head branch：删除必须另行获得用户明确授权；未获授权则保留并写明原因。
-4. 处理 tracking issue：收尾 PR 的 `Closes #N` 自动关闭后核对是否需要补充手工事项；手工关闭必须写 closeout comment，说明结局类别、原因和后续 artifact。无 issue 时说明用户豁免或小改动理由及批准证据位置。
+4. 处理 tracking issue：最终 merge 且 post-merge CI 绿、确认无计划外修复后，先写 closeout comment，再手工 close issue；closeout 说明结局类别、原因和后续 artifact。每个阶段 PR 创建/merge/post-merge CI 也要写阶段 comment。无 issue 时说明用户豁免或小改动理由及批准证据位置。
 5. 不为了“修正当前状态”追加 PROJECT_STATUS 状态提交；执行状态以 git、GitHub PR/Checks 和 tracking issue 现场查询为准。只有长期人工控制基线、未决问题、事故记录或外部事实索引本身变化时，才按变更控制更新 PROJECT_STATUS。
 
 ## 必须停止并询问的情况

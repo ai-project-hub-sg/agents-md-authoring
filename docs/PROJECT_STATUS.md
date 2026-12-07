@@ -71,11 +71,14 @@
 | Q-0019 | 是否批准 CR-0019 实施：新增 GitHub 使用操作规范文档，明确项目身份绑定、其他账号显式授权边界与凭据使用规则 | 正式文档、AGENTS 文档地图、authority registry 与既有政策文件的归属同步 | 用户指示“执行cr-0019，本地验证通过后直接commit，push,ci，pr,ci绿后合并”（D-0024） | resolved |
 | Q-0020 | 是否批准 CR-0020 实施：重构 PROJECT_STATUS 活状态模型、取消例行验证快照、建立 T0-T6 execution tracking 时点制度、CR 稳定追踪字段、组合 Refs、issue closeout、中断恢复协议、分层缺失检测、必需 report v1，并按 PR-1/2/3 分阶段实施 | PROJECT_STATUS 模板/checker/reference 语义、CR `执行追踪` 字段、tracking commit/PR 引用与机器检查边界、report v1/v2 范围、contract 暂不枚举、实施拆分 | 用户已批准实施（D-0025）；执行追踪见 issue #22 | resolved |
 
+| Q-0021 | 是否批准 CR-0021：修正 execution tracking closeout、merge 历史可读性、阶段 comment 和 stacked/update-branch 边界 | CR-0020 实施事故后的协议可信度 | 用户指示“按建议执行”（D-0026）；执行追踪见 issue #27 | resolved |
+
 ## 事故记录（incidents）
 
 | 时间 | 事故 | 处置 | 状态 |
 |---|---|---|---|
 | 2026-12-03 发现 | main 上 PR #1/#2 两个 merge commit 的 CI 为 failure：GitHub 机器生成 merge message 被自家 commit checker 判失败；merge 后未核对 post-merge CI，无 branch protection，事故无提示 | CR-0010 已合并：checker 豁免 merge commit、merge 后强制核对流程；post-merge 清场规则与协作通道已落地（PR #8）；实施中发现 main 实际已配置 strict required check（PR #6 merge 曾被 behind 拒绝，平台强制生效实证）；三个滞留分支已删（D-0015）；历史 SHA 上红色 check 不可变，不重写历史 | 已清场（CR-0011 实施完成） |
+| 2026-12-07 发现 | CR-0020 实施流程偏差：stacked/update-branch merge 造成 main 历史循环指向和低可读 merge 正文；测试矩阵一度从 76 回退到 74；issue #22 被 `Closes` 在 PR #26 和 closeout 前自动关闭；阶段 comment 未按设计书写 | 已用 PR #26 恢复测试并在 issue #22 写 correction comment；CR-0021 修正协议，不改写 main 历史 | open |
 | 2026-12-04 发现 | pre-push hook 注入的 `GIT_DIR` 等环境变量泄漏进门禁测试子进程：合成仓库的 git init/branch/commit 被重定向到真实仓库，分支 ref 被垃圾提交覆盖、共享 config 被写入 bare 与 tester 身份、HEAD 被移到合成分支 | push 被门禁中止，远端零污染；经 reflog/备份完整恢复，零数据损失；根因修复 `fix(prepush)`（子进程统一净化 GIT_*）+ 独立回归测试已随 PR #15 合并；追溯登记见 CR-0017 | 已修复并登记（CR-0017） |
 
 ## 裁剪/不适用项
