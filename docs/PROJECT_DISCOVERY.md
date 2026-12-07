@@ -158,6 +158,14 @@
 
 初步结论：仓库应保存政策、查询入口、不可变历史观察和人工决策；CI、远端 SHA、branch protection、open PR、runtime 安装状态等外部可变事实应在需要时现场查询，不应作为“当前值”静态写入 `PROJECT_STATUS`。该结论尚未成为批准决策，已写入 `docs/changes/CR-0007.md` 待审。
 
+
+## 2026-12-07 补充证据：外部方案评审中的上下文成本与工具边界
+
+- ETH Zurich 关于 repository-level context files 的研究（[arXiv:2602.11988](https://arxiv.org/abs/2602.11988)）指出，上下文文件平均增加超过 20% 推理成本且未普遍提升成功率；这支持“根文件克制、每行必须不可推断”，但不支持得出“AGENTS 无用”的过度结论。
+- [agents.md](https://agents.md/) 保持普通 Markdown、无必填字段、目录树最近者优先；生态广泛采用，但轻量规范本身不规定长度硬上限。
+- [OpenAI Codex 文档](https://learn.chatgpt.com/docs/config-file/config-advanced#project-instructions-discovery)说明 `project_doc_max_bytes` 默认约 32KiB；[源码](https://github.com/openai/codex/blob/main/codex-rs/config/src/config_toml.rs)显示它是可配置默认值，并且是 project 指令链预算，不是通用硬上限。
+- 检查工具生态中，[gitleaks](https://github.com/gitleaks/gitleaks)/detect-secrets、[lychee](https://github.com/lycheeverse/lychee)、[actionlint](https://github.com/rhysd/actionlint) 分别覆盖更专业的 secrets、外链和 workflow 静态检查；本仓库自研脚本的正确定位是零依赖、高置信度、教学/参考实现，而不是专业扫描器替代品。
+
 ## 共性原则提炼
 
 1. 稳定规则与可变状态分离。
