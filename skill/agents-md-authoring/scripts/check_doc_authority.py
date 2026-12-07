@@ -6,6 +6,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
+from _console_output import configure_stdio_utf8
 
 DEFAULT_EXCLUDES = {".git", "node_modules", ".venv", "venv", "dist", "build", "__pycache__"}
 
@@ -40,6 +41,7 @@ def iter_markdown(root: Path, registry: dict) -> list[Path]:
 
 
 def main() -> int:
+    configure_stdio_utf8()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--registry", default="docs/authority-registry.json")
     parser.add_argument("--root", default=".")

@@ -80,6 +80,7 @@ python skill/agents-md-authoring/scripts/check_commit_messages.py --git-range HE
 - Markdown 使用 UTF-8，中文正文。
 - 模板中的尖括号占位符是待替换内容，不代表最终文档可以保留占位符。
 - 检查脚本保持零第三方依赖，除非有明确需求先建 CR。
+- checker/validator/report/prepush 自身 stdout/stderr 契约是 UTF-8 + replacement；CLI 入口在 `main()` 内调用 `scripts/_console_output.py`，不得执行 `chcp` 或修改用户环境。该 helper 是 scripts 同目录内部依赖，复制 scripts 时必须一并复制或显式项目化等效实现。
 - 修改 skill 行为时同步更新 `SKILL.md`、相关 reference 和测试/验证说明。
 
 ## 本仓库验证边界

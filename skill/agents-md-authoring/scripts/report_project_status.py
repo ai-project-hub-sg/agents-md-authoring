@@ -17,6 +17,7 @@ import sys
 import urllib.error
 import urllib.request
 from pathlib import Path
+from _console_output import configure_stdio_utf8
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
@@ -326,6 +327,7 @@ def check_github(slug: str | None, cr_rows: list[dict[str, object]]) -> None:
 
 
 def main() -> int:
+    configure_stdio_utf8()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo-root", default=".", help="git 仓库根目录")
     parser.add_argument("--remote", default="origin", help="远端名")

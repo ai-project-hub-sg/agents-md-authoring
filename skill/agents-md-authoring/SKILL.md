@@ -165,7 +165,7 @@ metadata:
 - PROJECT_STATUS 活状态语义检查：人工控制基线不得写入 CI/远端等外部实时状态或过渡执行状态，且不得继续维护例行验证快照（`scripts/check_project_status.py`）；需要外部事实时用 `scripts/check_external_status.py` 或 `scripts/report_project_status.py` 现场只读查询。
 - 使用本 skill 作为 companion 时，运行 `scripts/validate_governance_contract.py` 确认 contract 与 required-files 未漂移；用 `scripts/evaluate_governance_contract.py` 和 `references/governance-contract-test-vectors.json` 核对 consumer 协议求值；用 `scripts/validate_governance_coverage.py` 核对 coverage artifact。
 
-复制 `scripts/` 中的通用脚本时必须项目化：路径、分支名、文档名、豁免规则都要按实际调整；不要保留不适用的硬编码。`validate_governance_coverage.py` 依赖同目录的 `evaluate_governance_contract.py`，复制时必须一起复制或显式项目化该依赖。
+复制 `scripts/` 中的通用脚本时必须项目化：路径、分支名、文档名、豁免规则都要按实际调整；不要保留不适用的硬编码。`validate_governance_coverage.py` 依赖同目录的 `evaluate_governance_contract.py`；CLI 入口还依赖同目录内部 `_console_output.py` 固定 stdout/stderr UTF-8 输出。复制时必须一起复制所需依赖，或显式项目化等效实现。
 
 ### 8. companion/consumer 的 machine-readable contract
 

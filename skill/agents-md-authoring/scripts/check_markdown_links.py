@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import re
 from pathlib import Path
+from _console_output import configure_stdio_utf8
 from urllib.parse import unquote
 
 LINK_RE = re.compile(r"(?<!!)\[[^\]]*\]\(([^)]+)\)")
@@ -66,6 +67,7 @@ def scan(root: Path, exclude_patterns: list[str] | None = None) -> list[str]:
 
 
 def main() -> int:
+    configure_stdio_utf8()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", nargs="?", default=".")
     parser.add_argument("--exclude", action="append", default=[], help="排除的 glob，例如 skill/*/assets/**；可重复")

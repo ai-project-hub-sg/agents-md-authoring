@@ -160,3 +160,5 @@ docs/COMMIT_MESSAGES.md
 ## 检查工具边界（推荐说明）
 
 项目使用本仓库参考脚本时，应明确其定位：`check_secrets.py` 是零依赖、高置信度、教学/参考实现，不替代专业 secrets 扫描器；生产敏感或高合规项目应评估 gitleaks/detect-secrets。`check_markdown_links.py` 主要检查本地链接存在性；需要外链、anchor 或大规模异步检查的项目可评估 lychee。workflow 复杂项目可评估 actionlint。它们是可选升级路径，不应变成本 skill 的强制依赖。
+
+scripts 自身 stdout/stderr 输出契约是 UTF-8 + replacement，面向 CI log、coding agent capture 和 UTF-8 终端；脚本不会执行 `chcp` 或修改用户环境。入口脚本在 `main()` 内调用同目录内部 `_console_output.py`；复制 scripts 时应复制所需同目录依赖，或显式项目化为等效实现。legacy CP936 console 的直接渲染能力属于终端配置边界，不改变 checker 判定语义。

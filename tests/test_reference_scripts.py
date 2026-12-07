@@ -16,6 +16,8 @@ from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "skill" / "agents-md-authoring" / "scripts"
+if str(SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS))
 
 
 def load_module(name: str):
@@ -92,6 +94,57 @@ class CommitMessageEncodingTests(unittest.TestCase):
         invalid = run_script_bytes("check_commit_messages.py", "fix: bad\n".encode("utf-8"), "--stdin")
         self.assertEqual(invalid.returncode, 1)
         self.assertIn("缺少必填的 `验证：` section", invalid.stdout)
+
+
+class ConsoleOutputEncodingTests(unittest.TestCase):
+    """CR-0034：CLI 自身 stdout/stderr 的 UTF-8 bytes 契约。"""
+
+    def run_raw(self, name: str, *args: str) -> subprocess.CompletedProcess[bytes]:
+        env = script_env()
+        env["PYTHONIOENCODING"] = "cp936"
+        return subprocess.run(
+            [sys.executable, str(SCRIPTS / name), *args],
+            env=env,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+        )
+
+    def test_all_entry_scripts_use_shared_console_helper(self) -> None:
+        for path in sorted(SCRIPTS.glob("*.py")):
+            if path.name == "_console_output.py":
+                continue
+            text = path.read_text(encoding="utf-8")
+            self.assertIn("from _console_output import configure_stdio_utf8", text, path.name)
+            lines = text.splitlines()
+            main_index = next((i for i, line in enumerate(lines) if line.startswith("def main(")), None)
+            self.assertIsNotNone(main_index, path.name)
+            self.assertEqual(lines[main_index + 1], "    configure_stdio_utf8()", path.name)
+
+    def test_helper_degrades_without_reconfigure_or_on_host_errors(self) -> None:
+        module = load_module("_console_output")
+
+        class NoReconfigure:
+            pass
+
+        class FailingReconfigure:
+            def reconfigure(self, **_kwargs):
+                raise ValueError("host rejects reconfigure")
+
+        for stream in (NoReconfigure(), FailingReconfigure()):
+            with mock.patch.object(sys, "stdout", stream), mock.patch.object(sys, "stderr", stream):
+                module.configure_stdio_utf8()
+
+    def test_cp936_lifecycle_output_is_strict_utf8_bytes(self) -> None:
+        proc = self.run_raw("check_doc_lifecycle.py", "--root", str(ROOT), "--cr-format-start", "0031")
+        self.assertEqual(proc.returncode, 0, proc.stdout.decode("utf-8", errors="replace"))
+        text = proc.stdout.decode("utf-8", errors="strict")
+        self.assertIn("[OK] 文档生命周期一致性检查通过", text)
+
+    def test_cp936_markdown_links_output_is_strict_utf8_bytes(self) -> None:
+        proc = self.run_raw("check_markdown_links.py", str(ROOT), "--exclude", "skill/agents-md-authoring/assets/**")
+        self.assertEqual(proc.returncode, 0, proc.stdout.decode("utf-8", errors="replace"))
+        text = proc.stdout.decode("utf-8", errors="strict")
+        self.assertIn("Markdown 本地链接检查通过", text)
 
 
 class CommitMessageDisplayWidthTests(unittest.TestCase):
@@ -228,6 +281,7 @@ class CommitMsgHookTests(unittest.TestCase):
             script_dir = repo / "skill" / "agents-md-authoring" / "scripts"
             script_dir.mkdir(parents=True)
             shutil.copy(SCRIPTS / "check_commit_messages.py", script_dir / "check_commit_messages.py")
+            shutil.copy(SCRIPTS / "_console_output.py", script_dir / "_console_output.py")
             hook_target = repo / ".git" / "hooks" / "commit-msg"
             shutil.copy(self.hook, hook_target)
             hook_target.chmod(0o755)
@@ -1321,13 +1375,15 @@ class CheckPrepushTest(unittest.TestCase):
         env["PYTHONIOENCODING"] = "cp936"
         proc = subprocess.run(
             [sys.executable, str(SCRIPTS / "check_prepush.py"), "--repo", str(repo), "--base", "HEAD"],
-            text=True, encoding="utf-8", errors="replace", env=env,
+            env=env,
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
         )
-        self.assertEqual(proc.returncode, 1, proc.stdout)
-        self.assertIn("[FAIL] tests/test_unicode_failure.py", proc.stdout)
-        self.assertNotIn("UnicodeEncodeError", proc.stdout)
-        self.assertNotIn("Traceback", proc.stdout)
+        output = proc.stdout.decode("utf-8", errors="strict")
+        self.assertEqual(proc.returncode, 1, output)
+        self.assertIn("[FAIL] tests/test_unicode_failure.py", output)
+        self.assertIn("门禁失败", output)
+        self.assertNotIn("UnicodeEncodeError", output)
+        self.assertNotIn("Traceback", output)
 
     def test_missing_repo_fails_fast(self):
         proc = subprocess.run(

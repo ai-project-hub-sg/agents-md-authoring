@@ -42,7 +42,7 @@ agents-md-authoring/
 - `governance-contract.json` 是 companion/consumer 的机器枚举接口；人类解释权威仍是 `references/required-files.md`，两者由 `validate_governance_contract.py` 双向防漂移。
 - contract consumer-ready 协议由三层组成：`references/governance-contract.md` 定义语义，`scripts/evaluate_governance_contract.py` + `references/governance-contract-test-vectors.json` 提供可执行求值参考，`references/governance-coverage.schema.json` / `governance-coverage.example.json` + `scripts/validate_governance_coverage.py` 定义并验证推荐 coverage artifact。
 - `assets/` 是问题清单式模板，不是可直接发布的成品。
-- `scripts/` 只提供通用高价值检查和 contract 协议参考实现，项目复制后必须按实际路径和豁免规则项目化。
+- `scripts/` 只提供通用高价值检查和 contract 协议参考实现，项目复制后必须按实际路径和豁免规则项目化。scripts 是同目录分发单元；`_console_output.py` 是 CLI stdout/stderr UTF-8 输出边界的内部 helper，不单独承载治理语义，复制入口脚本时必须连同所需 helper 复制或显式项目化等效实现。
 - `docs/` 维护本仓库自身治理； skill 内容与仓库治理分离。
 - `inbox/` 是纯本地临时输入区，永不入库；`retained-inputs/` 只放经用户明确授权保留的非权威输入材料。详细政策权威在 `docs/INFORMATION_AUTHORITY.md`。
 - 项目版本（根 `VERSION`）与 contract version（`governance-contract.json` 内 `contract_version`）相互独立：前者描述产物演进，后者描述机器接口兼容性。

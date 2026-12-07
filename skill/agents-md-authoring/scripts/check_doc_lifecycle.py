@@ -18,6 +18,7 @@ import subprocess
 import sys
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
+from _console_output import configure_stdio_utf8
 
 CR_STATUS_ENUM = {"proposed", "approved", "rejected", "superseded"}
 DECISION_STATUS_ENUM = {"proposed", "approved", "rejected", "superseded"}
@@ -351,6 +352,7 @@ def check_repo(root: Path, cr_format_start: int | None = None, inbox_dir: str | 
 
 
 def main() -> int:
+    configure_stdio_utf8()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", default=".", help="仓库根目录")
     parser.add_argument("--cr-format-start", type=int, default=None, help="从该 CR 编号起启用新格式结构检查；未配置时不启用")

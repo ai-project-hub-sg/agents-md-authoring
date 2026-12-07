@@ -12,6 +12,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
+from _console_output import configure_stdio_utf8
 
 
 def git(repo_root: Path, *args: str) -> str:
@@ -99,6 +100,7 @@ def blocking_main_prs(pulls: list[dict], branch: str, repo: str, main_branch: st
 
 
 def main() -> int:
+    configure_stdio_utf8()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo-root", default=".", help="git 仓库根目录，默认当前目录")
     parser.add_argument("--main-branch", default="main")

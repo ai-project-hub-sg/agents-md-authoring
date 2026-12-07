@@ -16,6 +16,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from _console_output import configure_stdio_utf8
 
 DECISION_RE = re.compile(r"D-\d{4}")
 HUNK_RE = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
@@ -161,6 +162,7 @@ def evidence_ok(root: Path, base_ref: str, decisions: str) -> tuple[bool, str]:
 
 
 def main() -> int:
+    configure_stdio_utf8()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo-root", default=".")
     parser.add_argument("--base", default=os.environ.get("GITHUB_BASE_REF", "main"))

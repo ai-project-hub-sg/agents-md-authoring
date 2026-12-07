@@ -529,6 +529,17 @@
 - 影响：`.gitignore` 默认忽略 inbox；`check_doc_lifecycle.py` 增加项目化 inbox/retained-inputs 检查，`check_prepush.py` 上游启用；相关脚本变化会文件可见传播但不默认激活下游语义。编码输出治理明确不属本 CR。
 - 回滚/变更条件：删除政策文档、`.gitignore` 项、checker 选项和 reference 说明即可回滚；已授权保留的 retained-inputs artifact 是否移除需另行用户授权。
 
+### D-0040：checker 控制台中文输出编码边界
+
+- 日期：2026-12-07
+- 状态：approved
+- 决定：批准实施 CR-0034。`skill/agents-md-authoring/scripts/` 全部 CLI 入口脚本自身 stdout/stderr 统一为 UTF-8 + replacement；新增同目录内部 `_console_output.py` helper，并在 `main()` 内尽早调用；不执行 `chcp`、不修改用户环境、不引入第三方依赖。
+- 背景/问题：Windows/CP936 capture 环境中多个 checker 退出码正确但中文输出乱码；只有个别脚本有局部 UTF-8 修正，`check_prepush.py` 只避免崩溃而不保证 UTF-8 bytes，脚本间行为漂移。
+- 替代方案：保持现状、只做 errors replacement、要求用户设置 PYTHONUTF8/PYTHONIOENCODING、执行 chcp、全部改英文/ASCII、每脚本复制同一函数、引入 rich/colorama。均不采纳，理由见 CR-0034。
+- 批准证据：用户确认“1.接受 2覆盖全部”，随后指示“执行到合并入main”。
+- 影响：新增 `_console_output.py` 作为 scripts 必要同目录内部依赖；更新全部 CLI 入口、SKILL/references/ARCHITECTURE/DEVELOPMENT 和 bytes 级 CP936 回归测试。下游复制更新后的 scripts 时必须复制所需 helper 或显式项目化等效实现；检查语义和退出码不变。覆盖该 CR 的 commit/push/PR/CI 绿后 merge，不覆盖分支删除、release/tag 或远端设置。
+- 回滚/变更条件：删除 helper 调用与 helper 文件即可回滚，但会重新引入 CP936 capture 中文乱码和脚本间漂移；若 helper 依赖造成下游复制问题，可在新批准后改为每脚本内联等效实现。
+
 ## 人工批准记录
 
 | 批准对象 | 批准范围 | 批准人/来源 | 日期 | 证据 | 备注 |
@@ -576,3 +587,4 @@
 | CR-0031 CR 模板、类型边界与实施计划格式 | 本地实施、commit、push、创建 PR、CI 绿后 merge；tracking issue #46 | 用户 | 2026-12-07 | 用户指示“review cr-0031和cr-0032通过。执行到这两个合并入main.然后下一个cr需要review” | 不覆盖分支删除或后续 CR 实施 |
 | CR-0032 PR/issue 执行记录与引用格式单一化 | 本地实施、commit、push、创建 PR、CI 绿后 merge；tracking issue #47 | 用户 | 2026-12-07 | 用户指示“review cr-0031和cr-0032通过。执行到这两个合并入main.然后下一个cr需要review” | 不覆盖分支删除或后续 CR 实施 |
 | CR-0033 临时产物 inbox 与保留输入边界 | 本地实施、commit、push、创建 PR、CI 绿后 merge；tracking issue #50 | 用户 | 2026-12-07 | 用户指示“review通过，执行到合并进main，并完成下一个cr的草拟待review” | 不覆盖分支删除、release/tag、远端设置或后续 CR 实施 |
+| CR-0034 checker 控制台中文输出编码边界 | 本地实施、commit、push、创建 PR、CI 绿后 merge；tracking issue #52 | 用户 | 2026-12-07 | 用户确认“1.接受 2覆盖全部”，随后指示“执行到合并入main” | 不覆盖分支删除、release/tag、远端设置或后续 CR 实施 |

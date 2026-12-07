@@ -15,6 +15,7 @@ import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
+from _console_output import configure_stdio_utf8
 from typing import Callable
 
 CR_REF_RE = re.compile(r"\bCR-(\d{4})\b")
@@ -322,6 +323,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None, fetch: FetchFunc = github_api) -> int:
+    configure_stdio_utf8()
     args = parse_args(sys.argv[1:] if argv is None else argv)
     title = args.title
     body = Path(args.body_file).read_text(encoding="utf-8") if args.body_file else ""
