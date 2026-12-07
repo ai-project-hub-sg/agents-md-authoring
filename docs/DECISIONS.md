@@ -474,6 +474,17 @@
 - 影响：更新 branching-and-pr-gates、required-files、CR-0028 与本决策；不修改根 AGENTS、不新增 CODEOWNERS、不修改脚本。覆盖该 CR 的 commit/push/PR/CI 绿后 merge，不覆盖分支删除或后续 CR 实施。
 - 回滚/变更条件：删除新增关系说明即可回滚，但会重新产生概念混淆风险。
 
+### D-0035：PR 侧 tracking reconciliation 窄范围 v2
+
+- 日期：2026-12-07
+- 状态：approved
+- 决定：批准实施 CR-0029。新增窄范围 `check_pr_tracking.py`：仅在 PR 显式引用 CR 时 reconciliation；hard fail 限于无 tracking 声明、声明与 CR 字段不一致、tracking issue 不存在/实际是 PR、实施 PR open 而 issue closed 四类客观硬矛盾；其余仅对显式元数据歧义报 needs-review；unavailable 采用保守方案，本身不 hard fail，但显式 CR 实施 PR merge 前持续 unavailable 是 agent 停止点。
+- 背景/问题：v1 只能扫描仓库内 CR 字段，无法自动核对 PR body、CR 字段与 GitHub issue 三者关系；纯 warning 又不能防止高置信错误。
+- 替代方案：继续人工核对；纯 warning-only；引入 Danger；完整 timeline 聚合。均不采纳，理由见 CR-0029。
+- 批准证据：用户指示“批准草案成为正式cr”“unavailable 实施保守方案”，并在确认完整实施边界后回复“同意”。
+- 影响：新增 checker、合成测试和 PR CI 步骤；更新 COLLABORATION、GITHUB_OPERATIONS、CI_CD、required-files。该 checker 不检查 commit message 格式，不加入通用 pre-push/commit-msg 默认链，不要求未采用协议的下游使用。覆盖该 CR 的 commit/push/PR/CI 绿后 merge，不覆盖分支删除或后续 CR 实施。
+- 回滚/变更条件：删除 checker、CI 步骤和文档小节即可回滚，但会重新依赖人工 merge 前记忆核对。
+
 ## 人工批准记录
 
 | 批准对象 | 批准范围 | 批准人/来源 | 日期 | 证据 | 备注 |
@@ -516,3 +527,4 @@
 | CR-0026 长度预算与工具边界文档增强 | 本地实施、commit、push、创建 PR、CI 绿后 merge；tracking 使用 umbrella issue #32 | 用户 | 2026-12-07 | 用户指示“同意，逐个cr实施，逐个cr完整走完合并入main流程后进入下一个cr。” | 不覆盖分支删除、release/tag、远端设置或后续 R4/R9/R10/R11/R12/R13 实施 |
 | CR-0027 agent-rules scope 元数据 | 事后 review 接受已合并内容，并更正原无效批准证据；tracking issue #37 | 用户 | 2026-12-07 | 用户指示“cr-0027review通过，更新记录” | 原“开始下一批的逐个cr”不是有效批准；本行不构成对后续 CR 的预先批准 |
 | CR-0028 CODEOWNERS 关系说明 | 本地实施、commit、push、创建 PR、CI 绿后 merge；tracking issue #40 | 用户 | 2026-12-07 | 用户指示“批准实施到下一个cr草案” | 不覆盖分支删除或后续 CR 实施 |
+| CR-0029 PR tracking reconciliation | 本地实施、commit、push、创建 PR、CI 绿后 merge；tracking issue #42 | 用户 | 2026-12-07 | 用户指示“批准草案成为正式cr”“unavailable 实施保守方案”，并在确认完整实施边界后回复“同意” | 不覆盖分支删除或后续 CR 实施 |

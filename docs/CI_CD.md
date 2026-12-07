@@ -23,7 +23,7 @@ CI 运行结果、远端 SHA、分支保护配置的权威在仓库之外的系�
 |---|---|
 | 配置文件 | `.github/workflows/quality.yml` |
 | 触发 | push 到 `main`、pull request、手动 `workflow_dispatch` |
-| 权限 | `contents: read` |
+| 权限 | `contents: read`、`issues: read`；均为只读，后者用于 PR tracking reconciliation 核验 issue |
 | 运行环境 | `ubuntu-latest` + Python 3.11 |
 | checkout | `actions/checkout@v4`，`fetch-depth: 0` |
 | 并发 | 同一 workflow/ref 的新运行取消旧运行 |
@@ -47,6 +47,9 @@ CI 运行结果、远端 SHA、分支保护配置的权威在仓库之外的系�
 13. PROJECT_STATUS 活状态语义（人工控制基线不得写入外部实时状态或过渡执行状态，且不得继续维护例行验证快照）。
 14. 文档生命周期一致性（CR/D 状态枚举、待建决策交叉引用、D heading 唯一定义、D/CR 引用存在性、已采用 TEST_PLAN `T-xxxx` 编号唯一性；只查仓库内部可证明矛盾）。
 15. governance contract evaluator test vectors 与 coverage example/负例行为（通过 reference scripts 行为测试执行）。
+16. PR 侧 execution tracking reconciliation：仅在 pull_request 事件中执行 `check_pr_tracking.py`，核对显式 CR 引用、PR tracking 声明和 GitHub issue 状态之间的窄范围矛盾。
+
+PR tracking reconciliation 是 CI-only/platform-only 检查，不加入本地 `check_prepush.py` 共享门禁：本地 pre-push 阶段通常还没有 PR body 或可核验的 PR 上下文。它不检查 commit message 格式，不写入 PR/issue，只输出 hard fail、needs-review、unavailable 和 GitHub annotations/job summary。API/token/network 持续 unavailable 时不直接 hard fail，但按 merge 流程是 agent 停止点。
 
 ## CI checkout HTTP(S) 例外
 

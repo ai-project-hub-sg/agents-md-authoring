@@ -89,7 +89,7 @@
 1. 查询 PR mergeable 状态和 head SHA：`GET /repos/{owner}/{repo}/pulls/{number}`。
 2. 查询 head SHA 的 Checks：`GET /repos/{owner}/{repo}/commits/{sha}/check-runs`；必要时再查 Actions runs。
 3. 只有 required check/quality check 成功且 PR 可合并时才进入 merge；pending 时等待，failure 时修根因，behind/dirty 时停止并报告。
-4. merge 前必须核对 execution tracking：PR 声明的 issue 是否存在且状态合理、是否有 high-confidence missing-tracking、显式引用不存在 issue 或 recovery-required 状态矛盾。发现这些情况时，即使 CI 绿也必须停止并报告。
+4. merge 前必须核对 execution tracking：查看本次 PR 的 `check_pr_tracking` 结果，确认无 hard fail，并逐条处理 needs-review/unavailable；同时核对是否有 high-confidence missing-tracking、显式引用不存在 issue 或 recovery-required 状态矛盾。对显式引用 CR 的实施 PR，若 API/token/network 持续 unavailable，不得只看其他 CI 绿就 merge，必须停止并报告。
 5. “本地验证通过”不能替代“CI 通过”；两者证据来源不同。
 
 ### merge

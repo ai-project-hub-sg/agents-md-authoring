@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  issues: read
 
 concurrency:
   group: quality-${{ github.workflow }}-${{ github.ref }}
@@ -60,3 +61,12 @@ jobs:
             args+=(--single-commit)
           fi
           python skill/agents-md-authoring/scripts/check_prepush.py "${args[@]}"
+
+      - name: PR execution tracking reconciliation
+        if: github.event_name == 'pull_request'
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          python skill/agents-md-authoring/scripts/check_pr_tracking.py --repo-root . --repo "${{ github.repository }}" --event-path "$GITHUB_EVENT_PATH" --github-actions
