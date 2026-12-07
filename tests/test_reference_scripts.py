@@ -1249,6 +1249,35 @@ class CheckPrepushTest(unittest.TestCase):
         proc = self.run_gate(repo)
         self.assertNotIn("[FAIL] commit messages", proc.stdout)
 
+    def test_unicode_failure_output_does_not_crash_cp936_console(self):
+        repo = self.make_repo()
+        (repo / "a.txt").write_text("x", encoding="utf-8")
+        (repo / "tests").mkdir()
+        (repo / "tests" / "test_unicode_failure.py").write_text(
+            "import sys\n"
+            "sys.stdout.buffer.write('子检查失败 \\u02b1\\n'.encode('utf-8'))\n"
+            "sys.stdout.buffer.flush()\n"
+            "raise SystemExit(1)\n",
+            encoding="utf-8",
+        )
+        subprocess.run(["git", "add", "."], cwd=repo, check=True)
+        subprocess.run(
+            ["git", "commit", "-q", "-m",
+             "feat(test): 合成提交" + chr(10) + chr(10) + "正文。" + chr(10) + chr(10) + "验证：合成环境构造。"],
+            cwd=repo, check=True)
+
+        env = script_env()
+        env["PYTHONIOENCODING"] = "cp936"
+        proc = subprocess.run(
+            [sys.executable, str(SCRIPTS / "check_prepush.py"), "--repo", str(repo), "--base", "HEAD"],
+            text=True, encoding="utf-8", errors="replace", env=env,
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        )
+        self.assertEqual(proc.returncode, 1, proc.stdout)
+        self.assertIn("[FAIL] tests/test_unicode_failure.py", proc.stdout)
+        self.assertNotIn("UnicodeEncodeError", proc.stdout)
+        self.assertNotIn("Traceback", proc.stdout)
+
     def test_missing_repo_fails_fast(self):
         proc = subprocess.run(
             [sys.executable, str(SCRIPTS / "check_prepush.py"), "--repo", "/nonexistent-xyz"],
