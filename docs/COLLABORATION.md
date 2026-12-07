@@ -134,6 +134,35 @@ open tracking issue 已有 implementation start comment，但没有后续 handof
 - merge 前发现 high-confidence missing-tracking、显式引用不存在 issue 或 recovery 状态矛盾时，即使 CI 绿也必须停止并报告。
 - issue 状态只定义少量时间语义：T0-T4 通常 open，T5 closeout，T6 迁移链完整；异常只提示 recovery-required/needs-review。
 
+### PR 侧 tracking reconciliation（v2）
+
+`scripts/check_pr_tracking.py` 是本协议在 PR 侧的窄范围机器检查。它只在 PR title/body 显式引用 `CR-xxxx` 时执行 reconciliation；无显式 CR 引用时输出 not-applicable，不从 branch、文件路径、commit 数或自然语言推断 CR 工作。
+
+机器可解析的 PR 声明以 `## 执行追踪` 小节为准，推荐使用：
+
+```markdown
+## 执行追踪
+
+Tracking issue: #42
+
+Refs: CR-0029, #42
+```
+
+也可使用 `执行追踪：#N` 或明确豁免说明。小节外单独的 `Refs: #N` 只是引用，不自动等同于 tracking 声明。
+
+hard fail 仅限四类客观硬矛盾：
+
+1. 显式引用 CR 但没有任何机器可解析的 tracking 声明或豁免说明；
+2. 对可唯一确定的 CR/tracking 关系，PR 声明 issue 与 CR 文件 `执行追踪` 字段不一致；
+3. CR/PR 引用的 tracking issue 经 API 确认不存在，或该编号实际是 PR；
+4. 实施 PR 仍 open，但显式 tracking issue 已 closed。
+
+`needs-review` 只覆盖显式元数据歧义，例如多个 CR 对应多个不同 issue、同一 PR 冲突声明、显式 CR 文件缺失或豁免声明互相矛盾。它不评估 issue 标题是否“看起来匹配”、非 CR 工作是否应建 issue、handoff/closeout 质量或授权是否真实。
+
+API/token/network/rate limit 不可用时报告 unavailable；unavailable 本身不 hard fail，但对显式引用 CR 的实施 PR，merge 前持续 unavailable 是 agent 停止点。agent 必须先重试或现场核对；仍无法确认 issue 存在性、类型和 open/closed 状态时，不得只看其他 CI 绿就 merge，必须停止并报告。CI 绿之后、merge 之前，agent 必须查看本次 PR tracking check 的结构化结果，并逐条处理 needs-review/unavailable；agent 无权忽略 hard fail。
+
+该 checker 是采用本协议的项目的可选参考实现，不加入通用 pre-push/commit-msg 默认链，不检查 commit message 格式，也不要求未采用 CR/execution tracking 协议的下游项目使用。
+
 ## 身份模型：同一账号可以自我 issue/PR
 
 - 同一信任边界内的项目复用 GitHub actor `ai-project-hub-sg`（SSH alias `github-ai`），不需要每项目一个账号。

@@ -148,6 +148,8 @@ docs/COMMIT_MESSAGES.md
 
 对 CR proposal、跨会话、多 PR、多阶段、多 worktree/branch/repo、高手工操作或大型重构/迁移工作，推荐使用 `[tracking] ` 前缀 issue 承接执行意图、中断交接和 closeout；CR 文件可记录稳定 `执行追踪：#N` 字段。单 CR 默认一个 issue；同源、同批复审且初始执行边界一致的一组 CR 可共享 slug umbrella issue，生命周期分叉时再迁移。它只是执行追踪锚点，不替代 DECISIONS 的批准证据，也不应用来手工镜像 PR/CI 实时状态。小 typo、单 PR、单会话低中断成本改动可不建。
 
+采用这套 CR/execution tracking 协议的项目，可选用 `scripts/check_pr_tracking.py` 作为 PR 侧参考实现：它只核对显式 CR 引用、PR tracking 声明和 GitHub issue 状态之间的窄范围矛盾；无显式 CR 引用时 no-op。它不是所有下游项目的必备检查，不加入通用 pre-push/commit-msg 默认链，也不检查或约束下游 commit message 格式。接入前必须项目化 CR 路径、声明格式、豁免语义和 merge 政策。
+
 ## 检查工具边界（推荐说明）
 
 项目使用本仓库参考脚本时，应明确其定位：`check_secrets.py` 是零依赖、高置信度、教学/参考实现，不替代专业 secrets 扫描器；生产敏感或高合规项目应评估 gitleaks/detect-secrets。`check_markdown_links.py` 主要检查本地链接存在性；需要外链、anchor 或大规模异步检查的项目可评估 lychee。workflow 复杂项目可评估 actionlint。它们是可选升级路径，不应变成本 skill 的强制依赖。
