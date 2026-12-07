@@ -10,7 +10,7 @@
 2. CR/大型工作的执行意图、中断交接和 closeout：查对应 tracking issue。
 3. 本地执行事实：现场运行 `git status`、`git branch`、`git log`、`git worktree list`。
 4. push/PR/merge/CI 状态：现场查 GitHub PR、Checks、Actions。
-5. 需要一览视图时，运行 `python skill/agents-md-authoring/scripts/report_project_status.py --repo-root .`；报告是查询瞬间事实，不得原样写回本文件。
+5. 需要一览视图时，运行 `python skills/agents-md-authoring/scripts/report_project_status.py --repo-root .`；报告是查询瞬间事实，不得原样写回本文件。
 
 ## 人工控制基线
 
@@ -25,7 +25,7 @@
 
 ## 外部可变事实索引
 
-以下事实只在产生它们的系统中取当前值。会话开始或涉及 push/merge/release/安装时，必须现场查询（可用 `python skill/agents-md-authoring/scripts/check_external_status.py`），不得引用本文件静态文本充当实时状态。
+以下事实只在产生它们的系统中取当前值。会话开始或涉及 push/merge/release/安装时，必须现场查询（可用 `python skills/agents-md-authoring/scripts/check_external_status.py`），不得引用本文件静态文本充当实时状态。
 
 | 外部事实 | 权威来源 | 何时必须核对 | 仓库内允许记录 |
 |---|---|---|---|
@@ -51,6 +51,8 @@
 
 | ID | 问题 | 阻塞什么 | 提议处理 | 状态 |
 |---|---|---|---|---|
+| Q-2026-12-07-1 | companion（ai-project-discovery）事实采集尚不能回答新谓词 `ships_agent_skills`，coverage 遇该谓词将 unknown/blocked | companion 消费 contract 1.5.0 时的治理生成完成性 | 在 companion 仓库按变更控制更新事实采集（SKILL.md 存在性可作 repo_evidence） | open |
+| Q-2026-12-07-2 | companion 仓库 ai-project-discovery 自身也是单数 `skill/` 布局，违反 skill.repo-layout 规范 | 该仓库自身的生态互操作与 dogfooding 一致性 | 在 companion 仓库按变更控制独立整改（参照 CR-0035 模式） | open |
 
 
 ## 事故记录（incidents）

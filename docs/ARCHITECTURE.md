@@ -28,7 +28,7 @@ agents-md-authoring/
 │   ├── authority-registry.json
 │   └── changes/                      # CR 变更控制
 ├── tests/                            # reference scripts 行为测试
-└── skill/agents-md-authoring/
+└── skills/agents-md-authoring/
     ├── SKILL.md                      # agent 可调用的技能正文
     ├── governance-contract.json      # 机器可读治理契约（companion 接口）
     ├── references/                   # 深入原则、清单、复盘、commit 规范、contract 语义

@@ -11,20 +11,20 @@
 | execution tracking issue 时点制度、CR `执行追踪` 字段、commit/PR 引用、中断恢复、closeout 与缺失 reconciliation 边界 | `docs/COLLABORATION.md` | GITHUB_OPERATIONS 只写操作顺序/通道/凭据；GIT_GOVERNANCE 只引用 merge/closeout 政策 |
 | 许可证文本与选择/批准证据 | `LICENSE`（法律文本）；`docs/DECISIONS.md`（选择理由与批准证据） | README 只引用，不单独解释 |
 | commit message 规则 | `docs/COMMIT_MESSAGES.md` | AGENTS 简短原则 |
-| skill 使用流程 | `skill/agents-md-authoring/SKILL.md` | README/PRD 概述 |
-| 编写原则 | `skill/agents-md-authoring/references/principles.md` | 其他文档引用 |
-| 必备文件清单 | `skill/agents-md-authoring/references/required-files.md` | 其他文档引用 |
-| 共性问题 | `skill/agents-md-authoring/references/common-pitfalls.md` | PROJECT_DISCOVERY 可记录证据来源 |
-| 分支并行与 open-main-PR 门禁原则 | `skill/agents-md-authoring/references/branching-and-pr-gates.md` | BRANCHING 模板和其他文档引用 |
-| 本地 Git 身份显式确认与 SSH-first 远端传输原则 | `skill/agents-md-authoring/references/git-identity-and-remote-transport.md` | GIT_GOVERNANCE 模板和其他文档引用 |
-| AGENTS 约束区 mutation 授权、分层与沉淀上升原则 | `skill/agents-md-authoring/references/agents-mutation-guard.md` | 模板和其他文档引用 |
-| commit 规范细节 | `skill/agents-md-authoring/references/commit-messages.md` | 本仓库自身规则以 docs/COMMIT_MESSAGES 为准 |
+| skill 使用流程 | `skills/agents-md-authoring/SKILL.md` | README/PRD 概述 |
+| 编写原则 | `skills/agents-md-authoring/references/principles.md` | 其他文档引用 |
+| 必备文件清单 | `skills/agents-md-authoring/references/required-files.md` | 其他文档引用 |
+| 共性问题 | `skills/agents-md-authoring/references/common-pitfalls.md` | PROJECT_DISCOVERY 可记录证据来源 |
+| 分支并行与 open-main-PR 门禁原则 | `skills/agents-md-authoring/references/branching-and-pr-gates.md` | BRANCHING 模板和其他文档引用 |
+| 本地 Git 身份显式确认与 SSH-first 远端传输原则 | `skills/agents-md-authoring/references/git-identity-and-remote-transport.md` | GIT_GOVERNANCE 模板和其他文档引用 |
+| AGENTS 约束区 mutation 授权、分层与沉淀上升原则 | `skills/agents-md-authoring/references/agents-mutation-guard.md` | 模板和其他文档引用 |
+| commit 规范细节 | `skills/agents-md-authoring/references/commit-messages.md` | 本仓库自身规则以 docs/COMMIT_MESSAGES 为准 |
 | 仓库结构 | `docs/ARCHITECTURE.md` | README 简短说明 |
 | 验证命令和环境 | `docs/DEVELOPMENT.md` | commit 前验证写 commit message，PR 级验证写 PR body；PROJECT_STATUS 不记录例行执行结果 |
 | CI 触发、质量检查、checkout 例外与 CI/CD 边界 | `docs/CI_CD.md` | workflow 只放可执行配置；PROJECT_STATUS 不长期复制 CI 结果 |
 | 版本号、tag、release 流程 | `docs/VERSIONING.md` + 根 `VERSION` + `CHANGELOG.md` | 其他文档引用；release/专项验证证据放对应 release issue/PR/验收材料 |
-| 机器可读治理契约（companion 接口） | `skill/agents-md-authoring/governance-contract.json` + `references/governance-contract.md` | 人类解释以 required-files.md 为准；双向防漂移由校验脚本强制 |
-| coverage artifact schema/example、contract evaluator test vectors | `skill/agents-md-authoring/references/governance-coverage.schema.json`、`governance-coverage.example.json`、`governance-contract-test-vectors.json` | 其他文档只引用用途；机器结构/向量不在 Markdown 中复制第二份 |
+| 机器可读治理契约（companion 接口） | `skills/agents-md-authoring/governance-contract.json` + `references/governance-contract.md` | 人类解释以 required-files.md 为准；双向防漂移由校验脚本强制 |
+| coverage artifact schema/example、contract evaluator test vectors | `skills/agents-md-authoring/references/governance-coverage.schema.json`、`governance-coverage.example.json`、`governance-contract-test-vectors.json` | 其他文档只引用用途；机器结构/向量不在 Markdown 中复制第二份 |
 | skill 安装来源政策 | `docs/DEVELOPMENT.md` | runtime 实际链接状态是外部事实，需要时现场检查 |
 | 外部可变事实（CI 结果、远端 SHA、分支保护、open PR、runtime 状态） | 仓库外部系统（GitHub Actions/Checks、`git ls-remote`、平台 API、本机现场检查） | 仓库内只写查询入口、政策和带时间戳的历史观察；禁止写“当前值” |
 

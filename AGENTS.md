@@ -30,7 +30,7 @@
 
 - 目标：沉淀一个可复用 skill，指导项目编写和维护高质量 `AGENTS.md`。
 - 类型：agent skill 源仓库，无产品 UI、无数据库、无后端服务。
-- 主要产物：`skill/agents-md-authoring/SKILL.md`、references、assets、通用检查脚本。
+- 主要产物：`skills/agents-md-authoring/SKILL.md`、references、assets、通用检查脚本。
 - 主要用户：使用 Devin/Codex/其他 coding agent 维护项目的开发者。
 - 非目标：强制所有项目采用同一技术栈、同一文档数量或同一重型流程。
 
@@ -53,11 +53,11 @@
 | 跨项目反馈、自我 issue/PR 协作与身份模型 | [COLLABORATION](docs/COLLABORATION.md) | 协作规则变化时更新；单次执行状态不写回仓库 |
 | 版本号、tag、release 流程 | [VERSIONING](docs/VERSIONING.md)、`VERSION`、`CHANGELOG.md` | 版本政策变化时更新；用户可见变化记 CHANGELOG |
 | 信息权威来源与防止多点失步 | [INFORMATION_AUTHORITY](docs/INFORMATION_AUTHORITY.md)、`docs/authority-registry.json` | 新增事实类型或权威位置变化时同步更新 |
-| skill 使用说明与行为约束 | `skill/agents-md-authoring/SKILL.md` | skill 行为变化时更新 |
-| companion 机器可读治理契约 | `skill/agents-md-authoring/governance-contract.json`、`references/governance-contract.md` | 治理项/谓词/schema 变化时更新并升级 contract version |
-| 编写原则、必备文件、常见问题、commit 与分支门禁规范细节 | `skill/agents-md-authoring/references/` | 原则或经验变化时更新 |
-| 可复制模板 | `skill/agents-md-authoring/assets/` | 模板结构变化时更新 |
-| 通用检查脚本 | `skill/agents-md-authoring/scripts/` | 检查逻辑变化时同步测试和文档 |
+| skill 使用说明与行为约束 | `skills/agents-md-authoring/SKILL.md` | skill 行为变化时更新 |
+| companion 机器可读治理契约 | `skills/agents-md-authoring/governance-contract.json`、`references/governance-contract.md` | 治理项/谓词/schema 变化时更新并升级 contract version |
+| 编写原则、必备文件、常见问题、commit 与分支门禁规范细节 | `skills/agents-md-authoring/references/` | 原则或经验变化时更新 |
+| 可复制模板 | `skills/agents-md-authoring/assets/` | 模板结构变化时更新 |
+| 通用检查脚本 | `skills/agents-md-authoring/scripts/` | 检查逻辑变化时同步测试和文档 |
 
 <!-- CONSTRAINTS:BEGIN -->
 ## 核心不变量

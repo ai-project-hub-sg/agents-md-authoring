@@ -12,7 +12,7 @@
 | 用户可见变化记录 | `CHANGELOG.md` | 只记录已批准的用户可见变化，不替代 release 事件 |
 | 实际 CI/发布门禁 | `.github/workflows/` 或实际 CI 配置 | 写了政策不等于已配置 |
 | release/专项验证证据 | 对应 release issue/PR/验收材料 | 不在本文或 PROJECT_STATUS 维护易漂移快照 |
-| governance contract 接口版本 | `skill/agents-md-authoring/governance-contract.json` 的 `contract_version` | 与本文件管理的项目版本相互独立，不得混用 |
+| governance contract 接口版本 | `skills/agents-md-authoring/governance-contract.json` 的 `contract_version` | 与本文件管理的项目版本相互独立，不得混用 |
 
 ## 2. 版本号规则
 
@@ -53,7 +53,7 @@
 ## 4. 检查
 
 ```bash
-python skill/agents-md-authoring/scripts/check_version.py --repo-root .
+python skills/agents-md-authoring/scripts/check_version.py --repo-root .
 ```
 
 在 tag 上下文运行时，校验 `v*` tag 与 `VERSION` 一致，并禁止 `-dev` 作为 tag 版本。本仓库 quality CI 已包含该检查，见 [CI_CD](CI_CD.md)。

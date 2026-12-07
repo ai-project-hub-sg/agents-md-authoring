@@ -1,6 +1,6 @@
 # Commit Message 规范
 
-本文件是本仓库 commit message 的唯一权威规范。检查脚本和本文件必须同步演进。`skill/agents-md-authoring/references/commit-messages.md` 是可复用 guidance，`assets/COMMIT_MESSAGES.template.md` 是下游项目模板；三者语义必须保持一致。
+本文件是本仓库 commit message 的唯一权威规范。检查脚本和本文件必须同步演进。`skills/agents-md-authoring/references/commit-messages.md` 是可复用 guidance，`assets/COMMIT_MESSAGES.template.md` 是下游项目模板；三者语义必须保持一致。
 
 ## 格式
 
@@ -84,7 +84,7 @@ fix(commit): 阻止空正文提交进入检查通过状态
 ```text
 验证：
 - python tests/test_reference_scripts.py — 通过
-- python skill/agents-md-authoring/scripts/check_prepush.py --repo . — 通过
+- python skills/agents-md-authoring/scripts/check_prepush.py --repo . — 通过
 ```
 
 低信息内容（如 `验证：已测试`、`验证：没问题`）仍属质量不合格；机器只检查 section 存在且非空，不能证明验证真实或具体。
@@ -114,13 +114,13 @@ Refs: CR-0020, #22, D-0025
 检查最近一条提交：
 
 ```bash
-git log --format=%B -n 1 | python skill/agents-md-authoring/scripts/check_commit_messages.py --stdin
+git log --format=%B -n 1 | python skills/agents-md-authoring/scripts/check_commit_messages.py --stdin
 ```
 
 commit 创建前推荐先把拟定 message 写入 UTF-8 文件，检查通过后再提交：
 
 ```bash
-python skill/agents-md-authoring/scripts/check_commit_messages.py --file <message-file>
+python skills/agents-md-authoring/scripts/check_commit_messages.py --file <message-file>
 git commit -F <message-file>
 ```
 
@@ -157,4 +157,4 @@ git commit -F <message-file>
 
 ## push 前检查 outgoing 提交
 
-CI 用 `--git-range <base>..HEAD` 检查增量提交；本地应对等使用，而不是只检查既有历史。标准做法：push 前运行 `python skill/agents-md-authoring/scripts/check_prepush.py --repo .`（自动解析 upstream/origin/main 基准，镜像 CI 全部检查）。0 个 outgoing 提交时 commit 检查 vacuously 通过。详见 [DEVELOPMENT](DEVELOPMENT.md) 的 push 前门禁一节。
+CI 用 `--git-range <base>..HEAD` 检查增量提交；本地应对等使用，而不是只检查既有历史。标准做法：push 前运行 `python skills/agents-md-authoring/scripts/check_prepush.py --repo .`（自动解析 upstream/origin/main 基准，镜像 CI 全部检查）。0 个 outgoing 提交时 commit 检查 vacuously 通过。详见 [DEVELOPMENT](DEVELOPMENT.md) 的 push 前门禁一节。

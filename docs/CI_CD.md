@@ -7,7 +7,7 @@
 CI 运行结果、远端 SHA、分支保护配置的权威在仓库之外的系统中：
 
 - 仓库内只保存政策、查询入口和带时间戳的历史观察；不把 CI/远端“当前值”写进 `PROJECT_STATUS` 或本文。
-- 需要核对时现场查询：GitHub Actions 页面、commit/PR 的 Checks、`git ls-remote`、平台 API；也可使用 `python skill/agents-md-authoring/scripts/check_external_status.py` 只读查询。
+- 需要核对时现场查询：GitHub Actions 页面、commit/PR 的 Checks、`git ls-remote`、平台 API；也可使用 `python skills/agents-md-authoring/scripts/check_external_status.py` 只读查询。
 - 不让 CI 自动 commit/push 状态文件回仓库，不使用 `[skip ci]`/paths-ignore 绕过检查：这会引入递归、required check 阻塞和审计噪音。
 - README 的 Actions badge（如存在）只是动态引用的便捷入口，不是 commit 级审计证据。
 
@@ -28,7 +28,7 @@ CI 运行结果、远端 SHA、分支保护配置的权威在仓库之外的系�
 | checkout | `actions/checkout@v4`，`fetch-depth: 0` |
 | 并发 | 同一 workflow/ref 的新运行取消旧运行 |
 
-`quality.yml` 不手工复制各检查命令；它只完成 checkout、Python 环境和 diff base 解析，然后调用 `skill/agents-md-authoring/scripts/check_prepush.py --mode ci`。该脚本是本地 pre-push 与 CI 共享的 quality gate 单一事实源；CI-only 差异（如 `--allow-https-remote origin`）必须显式传参。
+`quality.yml` 不手工复制各检查命令；它只完成 checkout、Python 环境和 diff base 解析，然后调用 `skills/agents-md-authoring/scripts/check_prepush.py --mode ci`。该脚本是本地 pre-push 与 CI 共享的 quality gate 单一事实源；CI-only 差异（如 `--allow-https-remote origin`）必须显式传参。
 
 质量检查至少包括：
 

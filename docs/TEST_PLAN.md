@@ -15,7 +15,7 @@
 
 | 编号 | 场景 | 方法 | 期望 |
 |---|---|---|---|
-| T-001 | Python 语法 | `python -m py_compile skill/agents-md-authoring/scripts/*.py` | 全部编译通过 |
+| T-001 | Python 语法 | `python -m py_compile skills/agents-md-authoring/scripts/*.py` | 全部编译通过 |
 | T-002 | Markdown 链接 | 运行 `check_markdown_links.py .` | 无缺失本地链接 |
 | T-003 | 高置信度 secrets | 运行 `check_secrets.py .` | 无真实秘密检出；教学示例不触发 |
 | T-004 | authority registry | 运行 `check_doc_authority.py` | registry 中权威文档存在，扫描规则可执行 |
@@ -23,7 +23,7 @@
 | T-006 | 空正文 commit 样例 | stdin 输入仅首行 | 检查失败并提示正文为空 |
 | T-007 | 缺验证行 commit 样例 | stdin 输入正文但无 `验证：` | 检查失败并提示缺验证 |
 | T-008 | AI 署名样例 | stdin 输入 Co-Authored-By AI | 默认失败；显式 allow 后通过署名项 |
-| T-009 | git range 检查 | `python skill/agents-md-authoring/scripts/check_commit_messages.py --git-range HEAD --repo .` | 能枚举提交并逐条检查，不把 format 参数误当 revision |
+| T-009 | git range 检查 | `python skills/agents-md-authoring/scripts/check_commit_messages.py --git-range HEAD --repo .` | 能枚举提交并逐条检查，不把 format 参数误当 revision |
 | T-010 | branch ownership 合成仓库 | `python tests/test_reference_scripts.py` 在临时 git 仓库中构造已登记路径、未登记路径、main 前进三种场景 | 登记路径通过；越权路径失败；main freshness 失败 |
 | T-011 | main PR gate 纯函数 | `python tests/test_reference_scripts.py` import 后测试 repo slug 解析和 blocking PR 过滤 | 支持 github.com 与 SSH host alias；排除自己的 integration PR 和非 main base PR |
 | T-012 | 分支模板实例化 | `validate_templates.py` 覆盖 BRANCHING 模板链接 | 模板实例化后的本地链接检查通过 |
@@ -35,7 +35,7 @@
 | T-018 | merge commit 豁免 | `python tests/test_reference_scripts.py` 合成含英文 merge commit 的分叉仓库：默认豁免通过且透明提示；--include-merges 严格模式判失败；豁免后为空不报 usage error | 三层行为全部锁定（CR-0010） |
 | T-019 | commit checker stdin 编码 | `python tests/test_reference_scripts.py` 以原始 bytes 输入 UTF-8/UTF-8 BOM/GBK 中文 commit message | UTF-8 在 GBK locale 下不误判；GBK 可回退解码；诊断输出可按 UTF-8 读取 |
 | T-020 | GitHub Actions quality workflow | push 后查看 Actions 实际运行；本地仅解析 workflow YAML | workflow 能触发；各步骤通过或失败必须如实记录；未运行前不得宣称 CI 通过 |
-| T-021 | 本仓库 version 检查 | `python skill/agents-md-authoring/scripts/check_version.py --repo-root .`；tag 模拟用 `--tag` 参数 | `0.1.0-dev` 合法通过；`-dev` 不得作为 release tag；tag 与 VERSION 不一致失败 |
+| T-021 | 本仓库 version 检查 | `python skills/agents-md-authoring/scripts/check_version.py --repo-root .`；tag 模拟用 `--tag` 参数 | `0.1.0-dev` 合法通过；`-dev` 不得作为 release tag；tag 与 VERSION 不一致失败 |
 | T-022 | governance contract 校验 | `python tests/test_reference_scripts.py` 合成 skill root：合法契约、重复 id、未知谓词、缺失资产、非法版本、双向漂移；另验证真实 contract | 合法通过；各类违规失败并指明原因；真实 contract 始终有效 |
 | T-023 | PROJECT_STATUS 活状态语义 | `python tests/test_reference_scripts.py` 合成状态文件：干净人工控制基线、基线内 SHA/CI/过渡执行状态断言、旧版当前快照/验证快照 section、例行验证流水表、缺必备结构、resolved 问题滞留未决问题、事故乱序/非法状态 | 干净基线通过；外部实时值、过渡执行状态、旧版 section、例行验证流水、resolved 滞留和事故乱序/非法状态失败；`--require-sections` 缺结构失败 |
 | T-024 | external status 现场查询 | `python tests/test_reference_scripts.py` 合成 git 仓库：slug 解析、离线模式、本地路径 remote 往返、mock GitHub API、token 不打印 | slug 解析正确含 SSH alias resolver；离线只输出本地事实；remote SHA 与本地一致性能识别；API 403/成功均如实报告；token 从不出现在输出 |

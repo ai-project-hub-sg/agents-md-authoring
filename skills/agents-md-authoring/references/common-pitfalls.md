@@ -363,3 +363,18 @@ scope 字符集、摘要最低长度、正文最低信息密度、`验证：` �
 真实风险：把仓库概览、显而易见的技术栈、实时状态和完整手册都塞进根 AGENTS.md，看似“信息更多”，实际会稀释关键约束、增加每次任务上下文成本，并提高过期误导概率。ETH Zurich 关于 repository-level context files 的研究显示，上下文文件平均增加超过 20% 推理成本且未普遍提升成功率。
 
 正确做法：根文件只写 agent 不知道、不可推断且需要稳定遵守的最小事实；细节进入专门文档并由文档地图链接。约 150 行可作为启发式预算，32KiB 这类加载预算只能说明主流实现存在截断/成本边界，不能当成所有项目的硬规则。
+
+## 36. skill 源仓库用单数 `skill/` 或自定义容器名：标准消费路径全部失效
+
+症状：
+
+- skill 源仓库把技能目录放在单数 `skill/<name>/`、仓库根级（root-is-skill）或自定义容器下，而不是复数 `skills/<name>/`。
+- 仓库作者认为"反正安装器会把内容复制到 runtime 的 skills/ 目录"，把仓库内布局当作无关紧要的内部细节。
+
+后果：runtime 发现路径（`.devin/skills/` 等）、bare skills 仓库消费约定（如无 manifest 的 `devin plugins install owner/repo`）、跨 agent 安装器和 plugin 规范全部只扫描复数 `skills/` 容器；布局偏离的仓库无法被任何标准路径发现，生态互操作归零，只能依赖手工复制安装。本仓库（agents-md-authoring）自身曾犯此错误，2026-12-07 经 CR-0035 整改——这是 dogfooding 的真实复盘。
+
+处理：
+
+- 审计 skill 源仓库时检查分发侧每个 `SKILL.md` 的祖父目录是否为复数 `skills`；机械检查可用 `scripts/check_skill_repo_layout.py`。
+- 整改用 `git mv` 更名并原子更新全部引用（hooks、CI、测试字面量、安装脚本默认路径）；link 模式安装指向旧路径的会立即失效，必须重装；注意"找不到脚本就跳过"的 hook 便利设计会造成门禁静默失效。
+- 规范细节、root-is-skill 取舍和机器边界见 `references/required-files.md` 的"skill 源仓库布局"小节。

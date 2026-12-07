@@ -15,7 +15,7 @@ from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS = ROOT / "skill" / "agents-md-authoring" / "scripts"
+SCRIPTS = ROOT / "skills" / "agents-md-authoring" / "scripts"
 if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
@@ -141,7 +141,7 @@ class ConsoleOutputEncodingTests(unittest.TestCase):
         self.assertIn("[OK] 文档生命周期一致性检查通过", text)
 
     def test_cp936_markdown_links_output_is_strict_utf8_bytes(self) -> None:
-        proc = self.run_raw("check_markdown_links.py", str(ROOT), "--exclude", "skill/agents-md-authoring/assets/**")
+        proc = self.run_raw("check_markdown_links.py", str(ROOT), "--exclude", "skills/agents-md-authoring/assets/**")
         self.assertEqual(proc.returncode, 0, proc.stdout.decode("utf-8", errors="replace"))
         text = proc.stdout.decode("utf-8", errors="strict")
         self.assertIn("Markdown 本地链接检查通过", text)
@@ -211,7 +211,7 @@ class CommitMessageValidationSectionTests(unittest.TestCase):
         result = self.run_stdin(self.make_message(
             "验证：\n"
             "- python tests/test_reference_scripts.py — 通过\n"
-            "- python skill/agents-md-authoring/scripts/check_prepush.py --repo . — 通过\n"
+            "- python skills/agents-md-authoring/scripts/check_prepush.py --repo . — 通过\n"
             "Refs: CR-0018"
         ))
         self.assertEqual(result.returncode, 0, result.stdout)
@@ -278,7 +278,7 @@ class CommitMsgHookTests(unittest.TestCase):
             self.assertEqual(git("init", "-b", "main").returncode, 0)
             self.assertEqual(git("config", "user.name", "tester").returncode, 0)
             self.assertEqual(git("config", "user.email", "tester@example.com").returncode, 0)
-            script_dir = repo / "skill" / "agents-md-authoring" / "scripts"
+            script_dir = repo / "skills" / "agents-md-authoring" / "scripts"
             script_dir.mkdir(parents=True)
             shutil.copy(SCRIPTS / "check_commit_messages.py", script_dir / "check_commit_messages.py")
             shutil.copy(SCRIPTS / "_console_output.py", script_dir / "_console_output.py")
@@ -864,7 +864,7 @@ class GovernanceContractEvaluatorTests(unittest.TestCase):
     """evaluate_governance_contract.py 与语言无关 test vectors 的行为测试。"""
 
     def vectors(self) -> dict:
-        path = ROOT / "skill" / "agents-md-authoring" / "references" / "governance-contract-test-vectors.json"
+        path = ROOT / "skills" / "agents-md-authoring" / "references" / "governance-contract-test-vectors.json"
         return json.loads(path.read_text(encoding="utf-8"))
 
     def test_hash_vectors_use_raw_bytes(self) -> None:
@@ -919,7 +919,7 @@ class GovernanceContractEvaluatorTests(unittest.TestCase):
         plain = run_script("evaluate_governance_contract.py", "--supported-major", "1")
         self.assertEqual(plain.returncode, 0, plain.stdout)
         data = json.loads(plain.stdout)
-        contract = json.loads((ROOT / "skill" / "agents-md-authoring" / "governance-contract.json").read_text(encoding="utf-8"))
+        contract = json.loads((ROOT / "skills" / "agents-md-authoring" / "governance-contract.json").read_text(encoding="utf-8"))
         self.assertEqual(data["contract"]["contract_version"], contract["contract_version"])
         self.assertRegex(data["contract"]["sha256"], r"^[0-9a-f]{64}$")
         self.assertEqual(len(data["items"]), len(contract["items"]))
@@ -933,7 +933,7 @@ class GovernanceCoverageValidatorTests(unittest.TestCase):
     """validate_governance_coverage.py：example 正例与逐项覆盖/豁免/unknown 负例。"""
 
     def load_example(self) -> dict:
-        path = ROOT / "skill" / "agents-md-authoring" / "references" / "governance-coverage.example.json"
+        path = ROOT / "skills" / "agents-md-authoring" / "references" / "governance-coverage.example.json"
         return json.loads(path.read_text(encoding="utf-8"))
 
     def write_and_run(self, root: Path, coverage: dict) -> subprocess.CompletedProcess[str]:
@@ -944,7 +944,7 @@ class GovernanceCoverageValidatorTests(unittest.TestCase):
     def test_example_passes(self) -> None:
         result = run_script(
             "validate_governance_coverage.py",
-            str(ROOT / "skill" / "agents-md-authoring" / "references" / "governance-coverage.example.json"),
+            str(ROOT / "skills" / "agents-md-authoring" / "references" / "governance-coverage.example.json"),
         )
         self.assertEqual(result.returncode, 0, result.stdout)
 
@@ -1636,7 +1636,7 @@ class InboxRetainedInputsLifecycleTests(unittest.TestCase):
 
 class SkillMetadataTests(unittest.TestCase):
     def test_skill_frontmatter_metadata_matches_project_version(self) -> None:
-        text = (ROOT / "skill" / "agents-md-authoring" / "SKILL.md").read_text(encoding="utf-8")
+        text = (ROOT / "skills" / "agents-md-authoring" / "SKILL.md").read_text(encoding="utf-8")
         self.assertTrue(text.startswith("---\n"))
         frontmatter = text.split("---\n", 2)[1]
         self.assertIn("name: agents-md-authoring\n", frontmatter)
@@ -1648,7 +1648,7 @@ class SkillMetadataTests(unittest.TestCase):
         self.assertIn("metadata:\n  version: ", frontmatter)
         version = next(line.split(":", 1)[1].strip() for line in frontmatter.splitlines() if line.startswith("  version: "))
         self.assertEqual(version, (ROOT / "VERSION").read_text(encoding="utf-8").strip())
-        contract = (ROOT / "skill" / "agents-md-authoring" / "governance-contract.json").read_text(encoding="utf-8")
+        contract = (ROOT / "skills" / "agents-md-authoring" / "governance-contract.json").read_text(encoding="utf-8")
         self.assertNotIn('"contract_version": "' + version + '"', contract, "项目版本与 contract version 不得混用")
 
 
@@ -1759,6 +1759,100 @@ class ReportProjectStatusTests(unittest.TestCase):
         module = load_module("report_project_status")
         counts = module.parse_status_porcelain(" M docs/A.md\n?? new.txt\n")
         self.assertEqual(counts, {"staged": 0, "unstaged": 1, "untracked": 1})
+
+
+class SkillRepoLayoutTests(unittest.TestCase):
+    """check_skill_repo_layout.py：分发侧 SKILL.md 容器命名机械契约（CR-0035）。"""
+
+    def make_repo(self, root: Path, files: list[str]) -> None:
+        for rel in files:
+            path = root / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("x\n", encoding="utf-8")
+
+    def run_layout(self, root: Path) -> subprocess.CompletedProcess[str]:
+        return run_script("check_skill_repo_layout.py", "--repo", str(root))
+
+    def test_top_level_skills_container_passes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_repo(root, ["skills/foo/SKILL.md"])
+            result = self.run_layout(root)
+            self.assertEqual(result.returncode, 0, result.stdout)
+            self.assertIn("skills/", result.stdout)
+
+    def test_monorepo_plugin_skills_container_passes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_repo(root, ["plugins/p/skills/bar/SKILL.md", "skills/foo/SKILL.md"])
+            result = self.run_layout(root)
+            self.assertEqual(result.returncode, 0, result.stdout)
+
+    def test_singular_skill_container_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_repo(root, ["skill/foo/SKILL.md"])
+            result = self.run_layout(root)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn("skill/foo/SKILL.md", result.stdout)
+            self.assertIn("skills/", result.stdout)
+
+    def test_custom_container_name_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_repo(root, ["my-skills/foo/SKILL.md"])
+            result = self.run_layout(root)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn("my-skills/foo/SKILL.md", result.stdout)
+
+    def test_root_level_skill_md_fails_with_waiver_hint(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_repo(root, ["SKILL.md"])
+            result = self.run_layout(root)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn("root-is-skill", result.stdout)
+            self.assertIn("豁免", result.stdout)
+
+    def test_dotdir_consumption_locations_excluded(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_repo(root, [
+                ".devin/skills/x/SKILL.md",
+                ".claude/skills/y/SKILL.md",
+                "skills/foo/SKILL.md",
+            ])
+            result = self.run_layout(root)
+            self.assertEqual(result.returncode, 0, result.stdout)
+            self.assertNotIn(".devin", result.stdout)
+
+    def test_dependency_dirs_excluded(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_repo(root, [
+                "node_modules/pkg/skill/foo/SKILL.md",
+                "skills/foo/SKILL.md",
+            ])
+            result = self.run_layout(root)
+            self.assertEqual(result.returncode, 0, result.stdout)
+
+    def test_empty_repo_vacuous_pass(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            result = self.run_layout(Path(tmp))
+            self.assertEqual(result.returncode, 0, result.stdout)
+            self.assertIn("vacuous pass", result.stdout)
+
+    def test_dotdir_only_repo_vacuous_pass(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_repo(root, [".devin/skills/x/SKILL.md"])
+            result = self.run_layout(root)
+            self.assertEqual(result.returncode, 0, result.stdout)
+            self.assertIn("vacuous pass", result.stdout)
+
+    def test_self_repo_is_compliant(self) -> None:
+        result = self.run_layout(ROOT)
+        self.assertEqual(result.returncode, 0, result.stdout)
 
 
 if __name__ == "__main__":

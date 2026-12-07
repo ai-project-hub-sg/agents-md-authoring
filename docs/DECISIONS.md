@@ -107,7 +107,7 @@
 - 日期：2026-12-03
 - 状态：approved
 - 决定：
-  1. 新增 `skill/agents-md-authoring/governance-contract.json` 作为 companion/consumer skill 可消费的机器可读治理契约；消费者逐项枚举，不得硬编码第二份治理清单。
+  1. 新增 `skills/agents-md-authoring/governance-contract.json` 作为 companion/consumer skill 可消费的机器可读治理契约；消费者逐项枚举，不得硬编码第二份治理清单。
   2. contract 拥有机器枚举事实（治理项 ID、必备级别、适用条件、证据类型、资产清单）；`references/required-files.md` 继续拥有人类解释、裁剪原则与失败后果；冲突时标记并走变更控制，不得自行选择。
   3. 必备级别定义为 `core`（无条件必备、无 applies_when）、`conditional`（applies_when true 时必备）、`recommended`（缺失须显式记录裁剪/暂缓）。
   4. `applies_when` 使用显式 `any`/`all`/`not` 组合；谓词必须在注册表登记；谓词三态求值，unknown 一律 `blocks_completion`。
@@ -533,12 +533,23 @@
 
 - 日期：2026-12-07
 - 状态：approved
-- 决定：批准实施 CR-0034。`skill/agents-md-authoring/scripts/` 全部 CLI 入口脚本自身 stdout/stderr 统一为 UTF-8 + replacement；新增同目录内部 `_console_output.py` helper，并在 `main()` 内尽早调用；不执行 `chcp`、不修改用户环境、不引入第三方依赖。
+- 决定：批准实施 CR-0034。`skills/agents-md-authoring/scripts/` 全部 CLI 入口脚本自身 stdout/stderr 统一为 UTF-8 + replacement；新增同目录内部 `_console_output.py` helper，并在 `main()` 内尽早调用；不执行 `chcp`、不修改用户环境、不引入第三方依赖。
 - 背景/问题：Windows/CP936 capture 环境中多个 checker 退出码正确但中文输出乱码；只有个别脚本有局部 UTF-8 修正，`check_prepush.py` 只避免崩溃而不保证 UTF-8 bytes，脚本间行为漂移。
 - 替代方案：保持现状、只做 errors replacement、要求用户设置 PYTHONUTF8/PYTHONIOENCODING、执行 chcp、全部改英文/ASCII、每脚本复制同一函数、引入 rich/colorama。均不采纳，理由见 CR-0034。
 - 批准证据：用户确认“1.接受 2覆盖全部”，随后指示“执行到合并入main”。
 - 影响：新增 `_console_output.py` 作为 scripts 必要同目录内部依赖；更新全部 CLI 入口、SKILL/references/ARCHITECTURE/DEVELOPMENT 和 bytes 级 CP936 回归测试。下游复制更新后的 scripts 时必须复制所需 helper 或显式项目化等效实现；检查语义和退出码不变。覆盖该 CR 的 commit/push/PR/CI 绿后 merge，不覆盖分支删除、release/tag 或远端设置。
 - 回滚/变更条件：删除 helper 调用与 helper 文件即可回滚，但会重新引入 CP936 capture 中文乱码和脚本间漂移；若 helper 依赖造成下游复制问题，可在新批准后改为每脚本内联等效实现。
+
+### D-0041：skill 源仓库目录更名 skills/ 并沉淀布局治理规范
+
+- 日期：2026-12-07
+- 状态：approved
+- 决定：批准实施 CR-0035。（1）本仓库技能目录 `skill/` 更名为 `skills/` 并原子更新全部引用；（2）governance contract 新增谓词 `ships_agent_skills` 与条件治理项 `skill.repo-layout`，contract_version MINOR 升级 1.4.0→1.5.0；（3）`references/required-files.md` 承载规范人类解释权威，`references/common-pitfalls.md` 新增复盘条目；（4）新增机器检查臂 `scripts/check_skill_repo_layout.py` 并接入本仓库 prepush/CI 做 dogfooding。历史 CR 文本不回改。root-is-skill 布局按不合规 fail、刻意偏离走 scripts 项目化豁免。
+- 背景/问题：本仓库单数 `skill/` 布局偏离生态事实标准（runtime 发现路径、bare skills 仓库、plugin 规范、跨 agent 安装器全部复数 `skills/`），标准消费路径无法发现本技能；review 三连问确认仅文本+contract 枚举不构成可执行约束（coverage validator 强制诚实而非强制完整，参考求值器不扫描文件系统），必须有真实扫描的机器检查臂。
+- 替代方案：保持单数、只沉淀不改名、只改名不沉淀、双目录并存/软链、复用谓词 `library_cli_or_skill`、写入本仓库 AGENTS 约束区、不做机器检查脚本。均不采纳，理由见 CR-0035。
+- 批准证据：用户审阅 CR-0035 草案后以三连问追问执行链有效性，确认机器检查缺口；草案修订后用户指示"cr-0035review通过，执行到合并入main"。修订过程中的身份漂移处置（repo-local identity 设置）经用户单独确认，其系统性强化另行 CR 处理，不属于本决策。
+- 影响：35 个源文件路径引用原子更新；hooks/CI/install/tests/docs 同步；本机 link 模式 junction 需重装；contract MINOR 升级使下游 consumer 覆盖矩阵自动纳入新治理项；companion（ai-project-discovery）事实采集与其自身单数布局整改登记为后续跟进项。覆盖该 CR 的 commit/push/PR/CI 绿后 merge，不覆盖分支删除、release/tag、远端设置或 companion 仓库整改。
+- 回滚/变更条件：`git revert` 更名与沉淀提交、junction/hooks 指回旧路径即可回滚；两者可独立 revert。回滚重新引入生态互操作缺失但不破坏功能。
 
 ## 人工批准记录
 
@@ -588,3 +599,4 @@
 | CR-0032 PR/issue 执行记录与引用格式单一化 | 本地实施、commit、push、创建 PR、CI 绿后 merge；tracking issue #47 | 用户 | 2026-12-07 | 用户指示“review cr-0031和cr-0032通过。执行到这两个合并入main.然后下一个cr需要review” | 不覆盖分支删除或后续 CR 实施 |
 | CR-0033 临时产物 inbox 与保留输入边界 | 本地实施、commit、push、创建 PR、CI 绿后 merge；tracking issue #50 | 用户 | 2026-12-07 | 用户指示“review通过，执行到合并进main，并完成下一个cr的草拟待review” | 不覆盖分支删除、release/tag、远端设置或后续 CR 实施 |
 | CR-0034 checker 控制台中文输出编码边界 | 本地实施、commit、push、创建 PR、CI 绿后 merge；tracking issue #52 | 用户 | 2026-12-07 | 用户确认“1.接受 2覆盖全部”，随后指示“执行到合并入main” | 不覆盖分支删除、release/tag、远端设置或后续 CR 实施 |
+| CR-0035 skill 源仓库目录更名 skills/ 并沉淀布局治理规范 | 本地实施、commit、push、创建 PR、CI 绿后 merge；本机 junction 迁移；tracking issue #54 | 用户 | 2026-12-07 | 用户指示“cr-0035review通过，执行到合并入main” | 不覆盖分支删除、release/tag、远端设置、companion 仓库整改或后续 CR 实施 |

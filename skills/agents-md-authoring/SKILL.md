@@ -162,6 +162,7 @@ metadata:
 - open-main-PR gate：存在其他 base 为 main 的 open PR 时阻止 feature 继续推进。
 - AGENTS 约束区 mutation guard：约束区变更必须附 DECISIONS 中的 D-xxxx 用户批准证据。
 - version/tag 一致性检查。
+- skill 源仓库布局检查：项目产出/分发 agent skill 时，用 `scripts/check_skill_repo_layout.py` 机械扫描分发侧 `SKILL.md` 容器命名（必须复数 `skills/`）；规范权威见 `references/required-files.md`「skill 源仓库布局」。
 - PROJECT_STATUS 活状态语义检查：人工控制基线不得写入 CI/远端等外部实时状态或过渡执行状态，且不得继续维护例行验证快照（`scripts/check_project_status.py`）；需要外部事实时用 `scripts/check_external_status.py` 或 `scripts/report_project_status.py` 现场只读查询。
 - 使用本 skill 作为 companion 时，运行 `scripts/validate_governance_contract.py` 确认 contract 与 required-files 未漂移；用 `scripts/evaluate_governance_contract.py` 和 `references/governance-contract-test-vectors.json` 核对 consumer 协议求值；用 `scripts/validate_governance_coverage.py` 核对 coverage artifact。
 

@@ -115,7 +115,7 @@ def main() -> int:
     compile_inputs = sorted(scripts.glob("*.py")) + sorted((repo / "tests").glob("test_*.py"))
     check("python compile", [py, "-m", "py_compile"] + [str(p) for p in compile_inputs])
     check("markdown links",
-          [py, str(scripts / "check_markdown_links.py"), str(repo), "--exclude", "skill/agents-md-authoring/assets/**"])
+          [py, str(scripts / "check_markdown_links.py"), str(repo), "--exclude", "skills/agents-md-authoring/assets/**"])
     check("templates", [py, str(scripts / "validate_templates.py")])
     check("doc authority",
           [py, str(scripts / "check_doc_authority.py"), "--root", str(repo), "--registry", str(repo / "docs" / "authority-registry.json")])
@@ -123,6 +123,7 @@ def main() -> int:
     for remote_name in args.allow_https_remote:
         git_policy_cmd += ["--allow-https-remote", remote_name]
     check("git policy", git_policy_cmd)
+    check("skill repo layout", [py, str(scripts / "check_skill_repo_layout.py"), "--repo", str(repo)])
     if (repo / "VERSION").exists():
         check("version", [py, str(scripts / "check_version.py"), "--repo-root", str(repo)])
     if (SKILL_DIR / "governance-contract.json").exists():

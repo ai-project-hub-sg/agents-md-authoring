@@ -61,7 +61,7 @@
 ### push
 
 1. push 必须有当次明确授权。
-2. push 前运行 `python skill/agents-md-authoring/scripts/check_prepush.py --repo .`，任一失败不得 push。
+2. push 前运行 `python skills/agents-md-authoring/scripts/check_prepush.py --repo .`，任一失败不得 push。
 3. 按 [GIT_GOVERNANCE](GIT_GOVERNANCE.md) 核对作者身份和 AI 署名政策；本项目不添加 AI 署名，本地创作身份为 `notebook <ai-project-hub@outlook.com>`。
 4. 使用 SSH remote push，例如 `git push -u origin <branch>`；SSH 不可用时停止询问，不静默改 HTTP(S)。
 5. push 后如需创建 PR，继续进行 PR 流程；push 本身不隐含 PR/merge 授权。

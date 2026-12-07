@@ -102,7 +102,7 @@ issue 正文必须自包含、脱敏：
 
 ### CR 格式与 artifact 边界
 
-新 CR 使用 `skill/agents-md-authoring/assets/CR.template.md` 的结构：必备 metadata、必备 section 和 `## 下游传播` 不得省略；条件必备 section 按模板和 CR-0031 的触发规范判断。CR 是设计 artifact，不维护 PR/CI/issue 实时状态；`## 实施计划` 只表达阶段/依赖/手工操作，不使用 checkbox 充当进度板。批准证据唯一权威是 DECISIONS，CR 通过 `关联决策` 链接，不复制完整批准原文。incident/postmortem 承载事故事实；事故后的预防性基线修复才形成 `incident-followup` CR。
+新 CR 使用 `skills/agents-md-authoring/assets/CR.template.md` 的结构：必备 metadata、必备 section 和 `## 下游传播` 不得省略；条件必备 section 按模板和 CR-0031 的触发规范判断。CR 是设计 artifact，不维护 PR/CI/issue 实时状态；`## 实施计划` 只表达阶段/依赖/手工操作，不使用 checkbox 充当进度板。批准证据唯一权威是 DECISIONS，CR 通过 `关联决策` 链接，不复制完整批准原文。incident/postmortem 承载事故事实；事故后的预防性基线修复才形成 `incident-followup` CR。
 
 ### issue 正文与 comment 纪律
 
