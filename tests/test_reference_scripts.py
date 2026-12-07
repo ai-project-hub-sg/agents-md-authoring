@@ -1415,8 +1415,12 @@ class ExecutionRecoveryAndInvocationTests(unittest.TestCase):
     def test_quality_and_prepush_project_status_invocations_aligned(self) -> None:
         quality = (ROOT / ".github" / "workflows" / "quality.yml").read_text(encoding="utf-8")
         prepush = (SCRIPTS / "check_prepush.py").read_text(encoding="utf-8")
-        self.assertIn("check_project_status.py --file docs/PROJECT_STATUS.md --require-sections", quality)
+        self.assertIn("check_prepush.py", quality)
+        self.assertIn("--mode ci", quality)
+        self.assertIn("--allow-https-remote origin", quality)
+        self.assertNotIn("python tests/test_reference_scripts.py", quality, "CI 不得绕过共享 runner 手工枚举测试")
         self.assertIn('"--require-sections"', prepush)
+        self.assertIn('glob("test_*.py")', prepush, "compile/test 枚举必须来自共享 runner")
         self.assertIn("人工控制基线", (SCRIPTS / "check_project_status.py").read_text(encoding="utf-8"))
 
     def test_issue_replacement_uses_forward_refs(self) -> None:

@@ -80,6 +80,9 @@ def main() -> int:
     parser.add_argument("--repo", default=".", help="仓库根目录")
     parser.add_argument("--base", default=None, help="outgoing range 基准引用（默认自动解析）")
     parser.add_argument("--skip-tests", action="store_true", help="跳过行为测试（其余照跑）")
+    parser.add_argument("--mode", choices=("local", "ci"), default="local", help="运行环境模式；CI 平台差异必须显式传入")
+    parser.add_argument("--allow-https-remote", action="append", default=[], help="CI-only 等显式批准的 HTTP(S) remote 例外名")
+    parser.add_argument("--single-commit", action="store_true", help="无 diff base 时只检查 HEAD 单个提交")
     args = parser.parse_args()
 
     repo = Path(args.repo).resolve()
@@ -100,11 +103,13 @@ def main() -> int:
     if base:
         code, out = git(repo, "rev-list", "--count", f"{base}..HEAD")
         n = out.strip() if code == 0 else "?"
-        print(f"outgoing range: {base}..HEAD（{n} 个待 push 提交）")
+        print(f"outgoing range: {base}..HEAD（{n} 个待 push 提交，mode={args.mode}）")
         rng = f"{base}..HEAD"
+        whitespace_rng = f"{base}...HEAD"
     else:
-        print("警告：无 upstream/main 基准，仅检查 HEAD 单个提交")
+        print(f"警告：无 upstream/main 基准，仅检查 HEAD 单个提交（mode={args.mode}）")
         rng = "HEAD"
+        whitespace_rng = "HEAD...HEAD" if not args.single_commit else None
 
     py = sys.executable
     if base and n == "0":
@@ -112,21 +117,27 @@ def main() -> int:
     else:
         check("commit messages（outgoing range）",
               [py, str(scripts / "check_commit_messages.py"), "--git-range", rng, "--repo", str(repo)])
-    check("diff whitespace", ["git", "diff", "--check", rng])
+    if whitespace_rng:
+        check("diff whitespace", ["git", "diff", "--check", whitespace_rng])
+    else:
+        print("[OK] diff whitespace（无 diff base，跳过）")
     check("secrets scan", [py, str(scripts / "check_secrets.py"), str(repo)])
-    check("python compile",
-          [py, "-m", "py_compile"] + [str(p) for p in sorted(scripts.glob("*.py"))])
+    compile_inputs = sorted(scripts.glob("*.py")) + sorted((repo / "tests").glob("test_*.py"))
+    check("python compile", [py, "-m", "py_compile"] + [str(p) for p in compile_inputs])
     check("markdown links",
           [py, str(scripts / "check_markdown_links.py"), str(repo), "--exclude", "skill/agents-md-authoring/assets/**"])
     check("templates", [py, str(scripts / "validate_templates.py")])
     check("doc authority",
           [py, str(scripts / "check_doc_authority.py"), "--root", str(repo), "--registry", str(repo / "docs" / "authority-registry.json")])
-    check("git policy", [py, str(scripts / "check_git_policy.py")])
+    git_policy_cmd = [py, str(scripts / "check_git_policy.py"), "--repo-root", str(repo)]
+    for remote_name in args.allow_https_remote:
+        git_policy_cmd += ["--allow-https-remote", remote_name]
+    check("git policy", git_policy_cmd)
     if (repo / "VERSION").exists():
-        check("version", [py, str(scripts / "check_version.py")])
+        check("version", [py, str(scripts / "check_version.py"), "--repo-root", str(repo)])
     if (SKILL_DIR / "governance-contract.json").exists():
         check("governance contract", [py, str(scripts / "validate_governance_contract.py")])
-    check("project status 活状态语义", [py, str(scripts / "check_project_status.py"), "--require-sections"])
+    check("project status 活状态语义", [py, str(scripts / "check_project_status.py"), "--file", str(repo / "docs" / "PROJECT_STATUS.md"), "--require-sections"])
     if (repo / "docs" / "DECISIONS.md").exists():
         check("doc lifecycle", [py, str(scripts / "check_doc_lifecycle.py"), "--root", str(repo)])
     if base:

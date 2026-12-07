@@ -418,6 +418,17 @@
 - 影响：创建 CR-0024/0025/0026 proposal 与 umbrella issue #32；R4/R9/R10/R11/R12/R13 留待后续逐项决策；R5/R6/R8 当前不进入实施 backlog。push、PR、merge 和各 CR 内容实施均需另行授权。
 - 回滚/变更条件：删除三个 CR proposal 与本决策即可回滚；若用户后续改变范围，按新决策更新或 supersede。
 
+### D-0030：quality gate 单一事实源与 CI/prepush 漂移修正
+
+- 日期：2026-12-07
+- 状态：approved
+- 决定：批准实施 CR-0024。`check_prepush.py` 作为本地与 CI 共享 quality gate 单一事实源；CI 只负责 checkout、Python 环境和 diff base 解析，并以 `--mode ci` 显式传入平台参数；统一测试枚举、compile 输入和三点 diff whitespace 语义；不得再维护第二份手工同步的检查清单。
+- 背景/问题：quality.yml 漏跑 `test_prepush_env.py`，且 compile、测试枚举、git policy 参数和 diff 语义与 prepush 手工复制，漂移已实际发生。
+- 替代方案：文本 parity（只能发现浅层漂移）；直接套用 pre-commit/tox/nox/just（引入额外框架依赖）；继续人工同步（已失败）。
+- 批准证据：用户指示“同意，逐个cr实施，逐个cr完整走完合并入main流程后进入下一个cr。”
+- 影响：更新 check_prepush.py、quality.yml、CI_CD、DEVELOPMENT 与测试。CR-0024 由 umbrella issue #32 跟踪；本批准覆盖该 CR 的 commit/push/PR/CI 绿后 merge 流程，不覆盖分支删除。
+- 回滚/变更条件：恢复 quality.yml 分步清单与旧 prepush 实现即可回滚，但会重新引入漏跑和语义漂移。
+
 ## 人工批准记录
 
 | 批准对象 | 批准范围 | 批准人/来源 | 日期 | 证据 | 备注 |
@@ -455,3 +466,4 @@
 | fix/prepush-unicode-output 已合并分支清理 | 删除对应 worktree、本地分支和远端分支 | 用户 | 2026-12-07 | 用户指示“1.删除之前的合并分支 2.批准cr-0020实施” | 删除前已核验 head 已合并进 origin/main 且 worktree clean |
 | CR-0023 execution tracking umbrella 协议 | 本地实施 CR-0023、创建 issue #31 并写 implementation start comment、创建 umbrella issue #32 供 external-solutions-review CR 批组使用 | 用户 | 2026-12-07 | 用户指出一个 issue 可对应多个 CR 并指示“按推荐执行” | 不覆盖 commit、push、创建/合并 PR，也不表示 CR-0024/0025/0026 内容已获实施批准 |
 | 外部方案评审第一批 CR 草案 | 起草 CR-0024/0025/0026、记录 R5/R6/R8 暂不采纳原因与重新评估条件；不合并 research 分支 | 用户 | 2026-12-07 | 用户逐项指示第一批 CR 范围和 R5/R6/R8 处理边界 | 仅授权本地草案与决策记录；各 CR 内容实施、commit、push、PR、merge 均需另行授权 |
+| CR-0024 quality gate 单一事实源 | 本地实施、commit、push、创建 PR、CI 绿后 merge；tracking 使用 umbrella issue #32 | 用户 | 2026-12-07 | 用户指示“同意，逐个cr实施，逐个cr完整走完合并入main流程后进入下一个cr。” | 不覆盖分支删除、release/tag、远端设置或后续 CR 实施 |
