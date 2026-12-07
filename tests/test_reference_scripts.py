@@ -1064,6 +1064,25 @@ class ProjectStatusCheckTests(unittest.TestCase):
             result = self.write_and_run(Path(tmp), incident, "--require-sections")
             self.assertEqual(result.returncode, 0, result.stdout)
 
+    def test_resolved_open_question_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            bad = self.CLEAN.replace("| Q-0001 | x | x | x | open |", "| Q-0001 | x | x | x | resolved |")
+            result = self.write_and_run(Path(tmp), bad, "--require-sections")
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("RESOLVED_QUESTIONS", result.stdout)
+
+    def test_incident_order_and_status_are_checked(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            rows = chr(10).join([
+                "| 2026-12-03 | old | x | resolved |",
+                "| 2026-12-07 | new | x | 已修复 |",
+            ])
+            bad = self.CLEAN.replace("| 时间 | 事故 | 处置 | 状态 |", "| 时间 | 事故 | 处置 | 状态 |" + chr(10) + rows)
+            result = self.write_and_run(Path(tmp), bad, "--require-sections")
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("倒序", result.stdout)
+            self.assertIn("open/mitigated/resolved", result.stdout)
+
     def test_missing_sections_fail_with_require_sections(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             minimal = chr(10).join(["# 状态", "", "## 人工控制基线", "", "| 字段 | 当前值 |", "|---|---|", "| 阶段 | x |"])

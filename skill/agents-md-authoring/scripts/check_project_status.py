@@ -125,6 +125,41 @@ def scan_legacy_structure(text: str) -> list[str]:
     return errors
 
 
+def scan_open_questions(text: str) -> list[str]:
+    errors: list[str] = []
+    extracted = extract_section(text, "未决问题")
+    if extracted is None:
+        return errors
+    start_line, content = extracted
+    for offset, line in enumerate(content.splitlines()):
+        if line.startswith('| Q-') and line.rstrip().endswith('| resolved |'):
+            errors.append(f'第 {start_line + offset} 行是已解决问题；解决后应迁移到 RESOLVED_QUESTIONS，未决问题只保留 open')
+    return errors
+
+
+def scan_incidents(text: str) -> list[str]:
+    errors: list[str] = []
+    extracted = extract_section(text, "事故记录")
+    if extracted is None:
+        return errors
+    start_line, content = extracted
+    rows=[]
+    for offset,line in enumerate(content.splitlines()):
+        if not line.startswith('| 20'):
+            continue
+        parts=[p.strip() for p in line.strip('|').split('|')]
+        if len(parts)>=4:
+            rows.append((start_line+offset,parts[0],parts[-1]))
+    dates=[r[1].split()[0] for r in rows]
+    if dates != sorted(dates, reverse=True):
+        errors.append('事故记录必须按时间倒序排列，最新事故在前')
+    allowed={'open','mitigated','resolved'}
+    for lineno,_date,status in rows:
+        if status not in allowed:
+            errors.append(f'第 {lineno} 行事故状态 `{status}` 非法；必须为 open/mitigated/resolved')
+    return errors
+
+
 def check_required_sections(text: str) -> list[str]:
     errors: list[str] = []
     for section in REQUIRED_SECTIONS:
@@ -136,6 +171,8 @@ def check_required_sections(text: str) -> list[str]:
 def check_text(text: str, section_name: str = "人工控制基线", require_sections: bool = False) -> list[str]:
     errors = scan_snapshot(text, section_name)
     errors.extend(scan_legacy_structure(text))
+    errors.extend(scan_open_questions(text))
+    errors.extend(scan_incidents(text))
     if require_sections:
         errors.extend(check_required_sections(text))
     return errors

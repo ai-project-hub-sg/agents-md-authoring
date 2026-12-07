@@ -34,3 +34,5 @@
 2. 同一事实已在多处复制时，保留权威来源，其余改链接或删除。
 3. 对机器解析字段使用固定枚举，不用近义词替代。
 4. 本文件变化时同步检查 `docs/authority-registry.json`。
+
+| 已解决问题归档 | [RESOLVED_QUESTIONS](RESOLVED_QUESTIONS.md) | 解决后从 PROJECT_STATUS 迁移，记录 CR/D/issue 回溯证据 |

@@ -137,6 +137,15 @@
         "docs/INFORMATION_AUTHORITY.md",
         "docs/DEVELOPMENT.md"
       ]
+    },
+    {
+      "fact": "resolved-questions-archive",
+      "authority": "docs/RESOLVED_QUESTIONS.md",
+      "description": "已解决问题归档；PROJECT_STATUS 未决问题只保留 open，解决后迁移到该文件并记录 CR/D/issue 证据",
+      "allowedIn": [
+        "docs/RESOLVED_QUESTIONS.md"
+      ],
+      "forbiddenElsewhere": []
     }
   ],
   "scan": {
