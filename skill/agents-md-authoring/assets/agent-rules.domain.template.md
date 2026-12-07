@@ -1,3 +1,10 @@
+---
+# 可选：删除本 frontmatter 也合法；若保留，applies-to 必须是真实最小 glob。
+applies-to:
+  - "<cmd/**>"
+  - "<internal/pkg/**>"
+---
+
 # <domain> 领域规则
 
 本文件管理 **<domain>** 领域的开发约束和经验沉淀。与根 [AGENTS](../../AGENTS.md) 冲突时根文件优先；本文件只能收紧根约束，不得豁免、覆盖或弱化。
@@ -6,7 +13,7 @@
 
 | 字段 | 值 |
 |---|---|
-| 覆盖目录 | `<cmd/>, <internal/pkg/>` |
+| 覆盖目录 | `<cmd/>, <internal/pkg/>；若使用 frontmatter，以 `applies-to` 为机器可解析入口，正文不得与之矛盾` |
 | 覆盖任务类型 | `<实现/review/重构>` |
 | 覆盖分支/worktree | `<按 BRANCHING 分工；不适用写 N/A>` |
 | 何时必读 | `<修改覆盖目录内文件前>` |

@@ -82,7 +82,7 @@
 
 | 文件 | 作用 |
 |---|---|
-| `docs/agent-rules/<domain>.md` | 逻辑领域规则文件；只能收紧根约束；多领域/多模块项目推荐（默认领域机制） |
+| `docs/agent-rules/<domain>.md` | 逻辑领域规则文件；只能收紧根约束；多领域/多模块项目推荐（默认领域机制）。可选 `applies-to` frontmatter 只作机器可判定适用范围元数据，不改变默认加载语义 |
 | `scripts/check_agents_mutation.py` | AGENTS*.md 约束区变更必须附 DECISIONS D-xxxx 证据；guard 自身修改视同 mutation |
 
 约束区标记（`<!-- CONSTRAINTS:BEGIN/END -->`）写入 `AGENTS.md` 模板；无标记的既有文件按全文件约束面保守处理。细节见 `references/agents-mutation-guard.md`。
