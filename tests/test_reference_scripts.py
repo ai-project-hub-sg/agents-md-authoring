@@ -974,24 +974,33 @@ class GovernanceCoverageValidatorTests(unittest.TestCase):
 
 
 class ProjectStatusCheckTests(unittest.TestCase):
-    """check_project_status.py 合成测试：干净快照通过，SHA/CI 当前值/缺结构失败。"""
+    """check_project_status.py 合成测试：新活状态模型正负例。"""
 
-    CLEAN = (
-        "# 状态\n\n"
-        "## 当前快照（仓库/人工控制状态）\n\n"
-        "| 字段 | 当前值 | 证据 | 更新时间 |\n"
-        "|---|---|---|---|\n"
-        "| 当前阶段 | 实施中 | CR-0001 | 2026-12-03 |\n"
-        "| 下一审核门 | 用户审核 | 本文件 | 2026-12-03 |\n\n"
-        "## 外部可变事实索引\n\n"
-        "| 外部事实 | 权威来源 | 何时必须核对 | 仓库内允许记录 |\n"
-        "|---|---|---|---|\n"
-        "| CI 运行结果 | GitHub Actions | push 后 | 查询入口 |\n\n"
-        "## 验证快照（历史观察）\n\n"
-        "| 时间 | 命令 | 结果 | 限制 |\n"
-        "|---|---|---|---|\n"
-        "| 2026-12-03 | `python x.py` | pass | 提交前工作树 |\n"
-    )
+    CLEAN = chr(10).join([
+        "# 状态", "",
+        "## 状态使用规则", "",
+        "执行状态现场查询 git/GitHub/tracking issue。", "",
+        "## 人工控制基线", "",
+        "| 字段 | 当前值 | 证据 | 更新时间 |",
+        "|---|---|---|---|",
+        "| 项目生命周期 | 维护中 | PRD | 2026-12-07 |",
+        "| 常规授权边界 | push/PR/merge 需当次明确授权 | GIT_GOVERNANCE | 2026-12-07 |", "",
+        "## 外部可变事实索引", "",
+        "| 外部事实 | 权威来源 | 何时必须核对 | 仓库内允许记录 |",
+        "|---|---|---|---|",
+        "| CI 运行结果 | GitHub Actions | push 后 | 查询入口 |", "",
+        "## 验证证据入口", "",
+        "| 对象 | 权威载体 |",
+        "|---|---|",
+        "| commit 前验证 | commit message |", "",
+        "## 未决问题", "",
+        "| ID | 问题 | 阻塞什么 | 提议处理 | 状态 |",
+        "|---|---|---|---|---|",
+        "| Q-0001 | x | x | x | open |", "",
+        "## 事故记录（incidents）", "",
+        "| 时间 | 事故 | 处置 | 状态 |",
+        "|---|---|---|---|",
+    ])
 
     def write_and_run(self, root: Path, text: str, *extra: str) -> subprocess.CompletedProcess[str]:
         target = root / "PROJECT_STATUS.md"
@@ -1006,8 +1015,8 @@ class ProjectStatusCheckTests(unittest.TestCase):
     def test_sha_in_snapshot_fails(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             bad = self.CLEAN.replace(
-                "| 当前阶段 | 实施中 | CR-0001 | 2026-12-03 |",
-                "| CI/远端状态 | 远端为 2f09deecc7eac9fdbb86f18612a4bfc0e0691936 | 观察 | 2026-12-03 |",
+                "| 项目生命周期 | 维护中 | PRD | 2026-12-07 |",
+                "| 远端状态 | 远端为 2f09deecc7eac9fdbb86f18612a4bfc0e0691936 | 观察 | 2026-12-07 |",
             )
             result = self.write_and_run(Path(tmp), bad)
             self.assertEqual(result.returncode, 1)
@@ -1016,25 +1025,48 @@ class ProjectStatusCheckTests(unittest.TestCase):
     def test_ci_claim_in_snapshot_fails(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             bad = self.CLEAN.replace(
-                "| 当前阶段 | 实施中 | CR-0001 | 2026-12-03 |",
-                "| CI 状态 | CI 已通过 | 观察 | 2026-12-03 |",
+                "| 项目生命周期 | 维护中 | PRD | 2026-12-07 |",
+                "| CI 状态 | CI 已通过 | 观察 | 2026-12-07 |",
             )
             result = self.write_and_run(Path(tmp), bad)
             self.assertEqual(result.returncode, 1)
             self.assertIn("CI", result.stdout)
 
-    def test_history_sha_in_validation_section_allowed(self) -> None:
+    def test_transitional_execution_state_fails(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
-            text = self.CLEAN.replace(
-                "| 2026-12-03 | `python x.py` | pass | 提交前工作树 |",
-                "| 2026-12-03 | `git push` | pass | 当时远端 main 为 2f09deecc7eac9fdbb86f18612a4bfc0e0691936 |",
+            bad = self.CLEAN.replace(
+                "| 项目生命周期 | 维护中 | PRD | 2026-12-07 |",
+                "| CR 状态 | CR-0020 待 push | 观察 | 2026-12-07 |",
             )
-            result = self.write_and_run(Path(tmp), text, "--require-sections")
+            result = self.write_and_run(Path(tmp), bad)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("过渡执行状态", result.stdout)
+
+    def test_legacy_validation_snapshot_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            legacy = self.CLEAN + chr(10).join([
+                "", "## 验证快照（历史观察）", "",
+                "| 时间 | 命令 | 结果 | 限制 |",
+                "|---|---|---|---|",
+                "| 2026-12-03 | `python x.py` | pass | 提交前工作树 |",
+            ])
+            result = self.write_and_run(Path(tmp), legacy, "--require-sections")
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("验证快照", result.stdout)
+            self.assertIn("例行验证流水", result.stdout)
+
+    def test_incident_record_with_external_failure_facts_passes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            incident = self.CLEAN.replace(
+                "| 时间 | 事故 | 处置 | 状态 |",
+                "| 时间 | 事故 | 处置 | 状态 |" + chr(10) + "| 2026-12-03 | main CI 失败且需后续处置 | 已修复根因 | resolved |",
+            )
+            result = self.write_and_run(Path(tmp), incident, "--require-sections")
             self.assertEqual(result.returncode, 0, result.stdout)
 
     def test_missing_sections_fail_with_require_sections(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
-            minimal = "# 状态\n\n## 当前快照\n\n| 字段 | 当前值 |\n|---|---|\n| 阶段 | x |\n"
+            minimal = chr(10).join(["# 状态", "", "## 人工控制基线", "", "| 字段 | 当前值 |", "|---|---|", "| 阶段 | x |"])
             result = self.write_and_run(Path(tmp), minimal, "--require-sections")
             self.assertEqual(result.returncode, 1)
             self.assertIn("外部可变事实索引", result.stdout)

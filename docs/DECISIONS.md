@@ -141,6 +141,7 @@
 
 - 日期：2026-12-03
 - 状态：approved
+- 后续修正：D-0025/CR-0020 部分取代第 1 项中的“历史观察/验证快照”层和第 5 项 checker 语义；外部事实不写回仓库、现场查询和 CI 不自动写回的原则继续有效。
 - 决定：
   1. `PROJECT_STATUS`（模板与本仓库实例）重构为三层：仓库/人工控制状态（可写当前值）、外部可变事实索引（只写权威来源/查询方式/核对时机）、历史观察/验证快照（带时间戳的历史事实）。
   2. 禁止在当前快照写：当前 HEAD SHA、远端当前 SHA、CI 当前 pass/fail、分支保护当前配置、open PR 当前数量、runtime 当前安装状态。
@@ -349,6 +350,26 @@
 - 影响：新增项目级 GitHub 操作 runbook；本批准覆盖本地实施以及本地验证通过后的 commit、push、创建 PR、等待 CI 绿后 merge。不覆盖 release/tag、远端设置、branch protection/secrets 修改、分支删除或 helper 产品化。
 - 回滚/变更条件：删除 `docs/GITHUB_OPERATIONS.md` 及 AGENTS/ARCHITECTURE/INFORMATION_AUTHORITY/authority registry 入口即可回滚；既有 GIT_GOVERNANCE 等政策文件不受影响。修改通道语义、项目身份绑定或 `gh` 禁用边界需新决策。
 
+
+### D-0025：PROJECT_STATUS 活状态模型与 execution tracking 协议
+
+- 日期：2026-12-07
+- 状态：approved
+- 决定：
+  1. 批准实施 CR-0020：重构 `PROJECT_STATUS` 为状态索引、未决问题登记、事故记录和外部事实索引；取消例行“验证快照（历史观察）”机制，验证证据按 commit message、PR body、CI Checks、incident/未决问题和 release/审计材料分层归属。
+  2. 批准建立 execution tracking 协议：CR proposal 进入正式批准流程前创建 `[tracking] CR-xxxx:` issue；CR 文件记录稳定 `执行追踪` 字段；批准实施后写 implementation start comment；T1 后实施 commit 使用组合 `Refs: CR-xxxx, #N`（有决策时并列 `D-xxxx`）；issue closeout 记录未批准/放弃/替代/暂缓等结局；非 CR 大型/跨会话/多阶段/高手工操作工作按同一风险原则创建 tracking issue。
+  3. execution tracking 的仓库内协议权威为 `docs/COLLABORATION.md`；`docs/GITHUB_OPERATIONS.md` 只承载操作顺序、通道、凭据和授权边界；`docs/GIT_GOVERNANCE.md` 只引用 merge/closeout 相关政策。
+  4. `report_project_status.py` 是本 CR 必需交付物，但分两阶段：v1 覆盖本地事实、CR `执行追踪` 字段扫描、仓库内可证明 missing-tracking 子集、查询入口和可选 `--check-github`；v2 再评估完整线上聚合/PR warning workflow。
+  5. v1 不做自动 tracking context 硬推断，不把缺失 commit `Refs:` 变为泛化 pre-push/CI 硬失败；缺失发现依靠 CR 稳定字段、PR 声明、report reconciliation 和 merge 前停止点。
+  6. 本 CR 不新增 governance contract item；待 issue tracker、change-control、CR 字段三者在下游项目中的谓词/证据模型清楚后，另建小 CR 评估。
+  7. CR-0020 按 PR-1/2/3 分阶段实施；作为首个自应用实例，已创建 tracking issue #22 并写 implementation start comment，CR-0020 向前补齐 `执行追踪：#22`。
+- 背景/问题：PROJECT_STATUS 当前快照和例行验证快照结构性滞后并制造状态簿记循环；批准实施后到首次 PR 前缺少可恢复的执行锚点；简单硬门禁又会误伤条件式 tracking 规则。用户经多轮审计讨论后确认采用时点制度、稳定字段、组合引用和分层缺失检测。
+- 替代方案：继续勤更新当前模型（结构性滞后仍存在）；保留例行验证快照（继续制造验证簿记循环）；merge 后自动状态提交（自指和审计噪音）；完全删除 PROJECT_STATUS（丢失索引价值）；只靠 PR（pre-PR 中断无锚点）；所有 PR 强制 linked issue hard check（条件式规则误伤成本高）；用唯一含字段 CR 自动推断 tracking context 并硬 fail（长期不可靠）。
+- 批准证据：用户指示“1.删除之前的合并分支 2.批准cr-0020实施”。
+- 影响：批准本地实施 CR-0020，并覆盖 CR 明确列出的首个自应用远端写操作（创建 tracking issue、写 implementation start comment、补齐 CR `执行追踪` 字段）。本地 commit、`git push`、创建/合并 PR、release/tag、仓库设置和其他分支删除仍需当次明确授权；已合并的 `fix/prepush-unicode-output` worktree/本地/远端分支删除由同一用户指示单独授权并已执行。
+- 回滚/变更条件：恢复旧 PROJECT_STATUS 模板/checker/references、删除 execution tracking 协议和 report 脚本即可回滚；但这会重新引入状态滞后、验证簿记循环和 pre-PR 中断恢复缺口。
+
+
 ## 人工批准记录
 
 | 批准对象 | 批准范围 | 批准人/来源 | 日期 | 证据 | 备注 |
@@ -379,3 +400,6 @@
 | CR-0017 prepush 事故登记 | 追溯登记文档，不改代码 | 用户 | 2026-12-04 | 用户指示“建立cr记录，这值得被登记” | 同上流程授权 |
 | CR-0018 验证行宽容化与创建前门禁 | checker 验证 section 宽容化、commit-msg 样板、诊断/测试与文档同步；含本地实施 | 用户 | 2026-12-06 | 用户指示“批准执行cr-0018,同意使用cr的建议” | 仅批准本地实施；commit、push、PR、merge、release/tag、远端设置与 hook 安装均需另行授权 |
 | CR-0019 GitHub 使用操作规范 | 新增 GitHub 操作 runbook、项目身份绑定、通道语义与凭据边界；含本地实施及验证通过后的 commit/push/PR/CI 绿后 merge | 用户 | 2026-12-07 | 用户指示“执行cr-0019，本地验证通过后直接commit，push,ci，pr,ci绿后合并” | 不含 release/tag、远端设置、branch protection/secrets 修改、分支删除或 helper 产品化 |
+| CR-0020 PROJECT_STATUS 活状态与 execution tracking | CR-0020 本地实施及 CR 明确的 tracking issue #22 首个自应用写操作；按 PR-1/2/3 分阶段实施 | 用户 | 2026-12-07 | 用户指示“1.删除之前的合并分支 2.批准cr-0020实施” | 不覆盖本地 commit、push、创建/合并 PR、release/tag、仓库设置或其他分支删除 |
+| AGENTS 约束区状态查询语义修正 | 将“远端当前状态见 PROJECT_STATUS”修正为现场查询 git/GitHub、PROJECT_STATUS 只作查询入口 | 用户 | 2026-12-07 | 用户指示“授权完整流程，另外授权改动约束区，修正到与项目真实情况符合” | 仅限该约束句的最小语义修正；不放宽 push/merge/分支清理授权边界 |
+| fix/prepush-unicode-output 已合并分支清理 | 删除对应 worktree、本地分支和远端分支 | 用户 | 2026-12-07 | 用户指示“1.删除之前的合并分支 2.批准cr-0020实施” | 删除前已核验 head 已合并进 origin/main 且 worktree clean |

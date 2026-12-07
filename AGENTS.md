@@ -17,7 +17,7 @@
 > 修改约定请直接编辑本行；详细记录、检查流程和变更日志见 [GIT_GOVERNANCE](docs/GIT_GOVERNANCE.md)。
 <!-- CONSTRAINTS:END -->
 
-本文件只保存稳定约束、必读入口和文档地图。当前阶段、验证结果、批准状态、未决事项和临时工作范围不写在本文，统一读写 [PROJECT_STATUS](docs/PROJECT_STATUS.md)。
+本文件只保存稳定约束、必读入口和文档地图。长期基线、未决事项、事故记录和外部事实索引统一读写 [PROJECT_STATUS](docs/PROJECT_STATUS.md)；执行状态、验证证据和外部实时事实按事实源查询，不写死在本文。
 
 ## 每次任务开始时的最低阅读
 
@@ -38,12 +38,12 @@
 
 | 目的/任务 | 先读 | 修改后记录到哪里 |
 |---|---|---|
-| 当前状态、验证结果、未决事项 | [PROJECT_STATUS](docs/PROJECT_STATUS.md) | [PROJECT_STATUS](docs/PROJECT_STATUS.md) |
+| 状态索引、未决事项、事故记录 | [PROJECT_STATUS](docs/PROJECT_STATUS.md) | [PROJECT_STATUS](docs/PROJECT_STATUS.md) |
 | 项目目标、范围、验收标准 | [PRD](docs/PRD.md) | 批准后实质变化先建 `docs/changes/CR-<id>.md` |
 | 调研证据、参考项目分析、共性问题来源 | [PROJECT_DISCOVERY](docs/PROJECT_DISCOVERY.md) | 新证据写入该文件；形成选择后同步 [DECISIONS](docs/DECISIONS.md) |
 | 仓库结构、skill 组成、模板和脚本边界 | [ARCHITECTURE](docs/ARCHITECTURE.md) | 结构变化时更新 |
-| 开发命令、验证方式、仓库维护流程 | [DEVELOPMENT](docs/DEVELOPMENT.md) | 命令或流程变化时更新，验证快照写 PROJECT_STATUS |
-| 测试策略与验收测试设计 | [TEST_PLAN](docs/TEST_PLAN.md) | 测试策略变化时更新，实际结果写 PROJECT_STATUS |
+| 开发命令、验证方式、仓库维护流程 | [DEVELOPMENT](docs/DEVELOPMENT.md) | 命令或流程变化时更新；commit/PR/CI 验证证据分别写 commit message、PR body 和 Checks |
+| 测试策略与验收测试设计 | [TEST_PLAN](docs/TEST_PLAN.md) | 测试策略变化时更新；失败/事故写 PROJECT_STATUS，例行结果不写流水 |
 | 决策、批准证据、替代方案 | [DECISIONS](docs/DECISIONS.md) | 新决策或批准立即更新 |
 | AI 署名、作者身份、push 前检查、远端传输与凭据边界 | [GIT_GOVERNANCE](docs/GIT_GOVERNANCE.md) | 政策和证据变化时更新 |
 | GitHub issue/PR/merge/push/pull/fetch 操作路径与项目身份/凭据使用 | [GITHUB_OPERATIONS](docs/GITHUB_OPERATIONS.md) | 操作路径或凭据边界变化时更新 |
@@ -73,7 +73,7 @@
 ## Git 与提交约束
 
 - 默认分支：`main`。
-- push 远端需当次明确授权；远端当前状态见 GIT_GOVERNANCE 和 PROJECT_STATUS。
+- push 远端需当次明确授权；远端/CI 当前状态必须现场查询 git/GitHub，治理政策见 GIT_GOVERNANCE，查询入口见 PROJECT_STATUS。
 - 分支流程、commit/push/merge 权限和身份检查见 [GIT_GOVERNANCE](docs/GIT_GOVERNANCE.md)。
 - 提交信息必须符合 [COMMIT_MESSAGES](docs/COMMIT_MESSAGES.md)；不得写 `update`、`fix`、`misc` 等无信息量摘要。
 - 提交前检查工作区、diff、staged diff、作者身份、AI 署名和敏感信息。
@@ -87,7 +87,7 @@
 - 本仓库主要是 Markdown、Python 脚本和 shell/PowerShell 安装辅助脚本。
 - Python 脚本需能用 `python -m py_compile` 编译。
 - Markdown 链接和模板占位符检查命令见 [DEVELOPMENT](docs/DEVELOPMENT.md)。
-- 未运行不宣称通过；验证快照写 [PROJECT_STATUS](docs/PROJECT_STATUS.md)。
+- 未运行不宣称通过；commit 前验证写 commit message，PR 级验证写 PR body，CI 结果以 Checks 现场查询为准。
 
 ## 变更控制
 

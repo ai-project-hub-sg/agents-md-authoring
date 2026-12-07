@@ -55,8 +55,8 @@ merge API 返回成功不等于工作完成。每次 merge 后必须当场完成
 1. 核对 main 最新 CI 是否通过；失败立即按 incident 处理，不当作完成。
 2. 立即 fetch 并将本地 `main` fast-forward 到 `origin/main`；本地 `main` 不得与远端 main 长期分离。若主 `main` 工作树是 runtime link 来源，这一步同时使 runtime 消费最新 main；无法 fast-forward 时必须停止并报告，不得静默忽略。
 3. 处理 head branch：删除需用户明确授权（本仓库不启用 auto-delete，D-0015）；保留须写明原因。
-4. 关闭对应 issue，或说明为什么还不能关闭。
-5. 若 PROJECT_STATUS 有本仓库控制状态需要更新，后续小 PR/提交处理；任何外部实时状态（CI/分支/issue 状态）不写回仓库文档冒充当前值。
+4. 处理对应 tracking issue：自动关闭后核对剩余手工事项；手工关闭必须写 closeout comment，说明结局类别、原因和后续 artifact；无 issue 时说明豁免或小改动理由及批准证据位置。
+5. 不为了“修正当前状态”追加 PROJECT_STATUS 状态提交；执行状态以 git、GitHub PR/Checks 和 tracking issue 现场查询为准。只有长期人工控制基线、未决问题、事故记录或外部事实索引本身变化时，才按变更控制更新 PROJECT_STATUS；任何外部实时状态（CI/分支/issue 状态）不写回仓库文档冒充当前值。
 
 **完成态定义与时序硬规则**：一次 merge 的"完成"= main CI 绿 + 清场记录**当场**写完。在开始下一件实现工作（新分支/新代码）之前必须完成当次清场记录；**禁止批量补记**——批量补记必然滞后，会话中断重启后状态即失真（2026-12-03 CR-0011 实施实测教训：PR 合并很久后 issue 才更新）。
 
@@ -118,3 +118,4 @@ merge API 返回成功不等于工作完成。每次 merge 后必须当场完成
 | 2026-12-03 | 修正 PR 合并方式为 merge commit；GitHub PR merge commit 作者身份改记为政策未决而非“未来如发生” | CR-0014/D-0018 文档审计；身份政策仍需用户另行决策（Q-0016） |
 | 2026-12-04 | AI 署名约定纠正：首版记录“每次单独询问”与用户真实决策不符，更正为“本项目不添加 AI 署名” | 用户确认“ai署名纠正确定修改。本项目不添加AI署名” |
 | 2026-12-04 | GitHub PR merge commit 身份政策确立：不适用例外（平台集成点非贡献者创作） | D-0021；用户审阅 CR-0016 分析后指示“cr-0016按推荐执行” |
+| 2026-12-07 | 删除已合并的 `fix/prepush-unicode-output` worktree/本地/远端分支；merge 后清场改为 tracking issue closeout 与事实源核对，不再追加 PROJECT_STATUS 滞后状态提交 | 用户当次明确授权删除；CR-0020/D-0025 批准活状态模型与 execution tracking 协议 |

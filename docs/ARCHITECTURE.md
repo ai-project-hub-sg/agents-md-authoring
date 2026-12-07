@@ -52,7 +52,7 @@ agents-md-authoring/
 4. 按 required-files 选择文档骨架。
 5. 使用 assets 生成/修改文档。
 6. 使用 scripts 做验证。
-7. 将状态和验证结果写入目标项目 `PROJECT_STATUS`，不是 AGENTS。
+7. 将长期基线、未决问题、事故记录或外部事实索引写入目标项目 `PROJECT_STATUS`；执行状态现场查询，commit/PR/CI 验证证据分别写 commit message、PR body 和 Checks，不写例行验证流水。
 
 ## 技术选择
 
