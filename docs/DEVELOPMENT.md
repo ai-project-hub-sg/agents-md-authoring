@@ -64,6 +64,8 @@ git log --format=%B -n 1 | python skill/agents-md-authoring/scripts/check_commit
 python skill/agents-md-authoring/scripts/check_commit_messages.py --git-range HEAD --repo .
 ```
 
+`tests/test_reference_scripts.py` 还包含 SKILL frontmatter metadata 回归检查：`license` 固定为 LGPL-2.1-only，`metadata.version` 必须等于根 `VERSION`，`compatibility` 不超过规范长度；项目版本与 governance contract version 不得混用。
+
 `check_agents_mutation.py` 是 AGENTS 约束区 mutation tripwire 参考实现；本仓库 AGENTS.md 已启用分区标记作为示范。`check_git_policy.py` 检查 remote transport、SSH alias、token-in-URL 与 URL rewrite；本仓库 `origin` 已配置为 `git@github-ai:ai-project-hub-sg/agents-md-authoring.git`，因此可检查 SSH alias 与 rewrite，但它不证明 GitHub Actions 已配置。`check_branch_ownership.py` 与 `check_main_pr_gate.py` 是给多分支项目复制的参考实现；本仓库当前未启用多分支并行开发，因此不把它们作为仓库常规门禁。它们的行为验证方式见 [TEST_PLAN](TEST_PLAN.md)。
 
 本仓库 CI policy 见 [CI_CD](CI_CD.md)，可执行配置为 `.github/workflows/quality.yml`。CI 中 `actions/checkout` 使用 D-0008 批准的 CI-only HTTP(S) 例外，因此共享 quality gate 显式传入 `--allow-https-remote origin`；这不改变本机/agent SSH-first 规则。

@@ -1401,6 +1401,24 @@ class ExecutionTrackingTests(unittest.TestCase):
             self.assertEqual(run_script("check_doc_lifecycle.py", "--root", str(root)).returncode, 0)
 
 
+class SkillMetadataTests(unittest.TestCase):
+    def test_skill_frontmatter_metadata_matches_project_version(self) -> None:
+        text = (ROOT / "skill" / "agents-md-authoring" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertTrue(text.startswith("---\n"))
+        frontmatter = text.split("---\n", 2)[1]
+        self.assertIn("name: agents-md-authoring\n", frontmatter)
+        self.assertIn("description:", frontmatter)
+        self.assertIn("license: LGPL-2.1-only\n", frontmatter)
+        self.assertIn("compatibility:", frontmatter)
+        compatibility = next(line.split(":", 1)[1].strip() for line in frontmatter.splitlines() if line.startswith("compatibility:"))
+        self.assertLessEqual(len(compatibility), 500)
+        self.assertIn("metadata:\n  version: ", frontmatter)
+        version = next(line.split(":", 1)[1].strip() for line in frontmatter.splitlines() if line.startswith("  version: "))
+        self.assertEqual(version, (ROOT / "VERSION").read_text(encoding="utf-8").strip())
+        contract = (ROOT / "skill" / "agents-md-authoring" / "governance-contract.json").read_text(encoding="utf-8")
+        self.assertNotIn('"contract_version": "' + version + '"', contract, "项目版本与 contract version 不得混用")
+
+
 class ExecutionRecoveryAndInvocationTests(unittest.TestCase):
     def test_recovery_required_semantics_stub(self) -> None:
         module = load_module("report_project_status")
