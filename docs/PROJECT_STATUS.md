@@ -22,6 +22,7 @@
 | 项目生命周期 | 自我治理迭代中 | [PRD](PRD.md)、[DECISIONS](DECISIONS.md) | 2026-12-07 |
 | 常规授权边界 | push、创建/合并 PR、release/tag、仓库设置和分支删除按当次明确授权执行 | [GIT_GOVERNANCE](GIT_GOVERNANCE.md)、[GITHUB_OPERATIONS](GITHUB_OPERATIONS.md) | 2026-12-07 |
 | 状态查询方式 | 执行状态不写入本文件；需要时按“状态使用规则”现场查询 git、GitHub 和 tracking issue | 本文件、[COLLABORATION](COLLABORATION.md) | 2026-12-07 |
+| 协议分层重构批组 | D-0042 已批准方向：四层架构、先拆单一 agents-md-governance-tools、contract v2 立项；Phase 1 仓内整顿实施中（CR-0037），Phase 2/3/4 待逐个立项 review | [DECISIONS](DECISIONS.md) D-0042、umbrella issue #57 | 2026-12-08 |
 
 ## 外部可变事实索引
 
@@ -51,7 +52,7 @@
 
 | ID | 问题 | 阻塞什么 | 提议处理 | 状态 |
 |---|---|---|---|---|
-| Q-2026-12-07-1 | companion（ai-project-discovery）事实采集尚不能回答新谓词 `ships_agent_skills`，coverage 遇该谓词将 unknown/blocked | companion 消费 contract 1.5.0 时的治理生成完成性 | 在 companion 仓库按变更控制更新事实采集（SKILL.md 存在性可作 repo_evidence） | open |
+| Q-2026-12-07-1 | companion（ai-project-discovery）事实采集尚不能回答新谓词 `ships_agent_skills`，coverage 遇该谓词将 unknown/blocked | companion 消费 contract 1.5.0+ 时的治理生成完成性 | 在 companion 仓库按变更控制更新事实采集（SKILL.md 存在性可作 repo_evidence） | open |
 | Q-2026-12-07-2 | companion 仓库 ai-project-discovery 自身也是单数 `skill/` 布局，违反 skill.repo-layout 规范 | 该仓库自身的生态互操作与 dogfooding 一致性 | 在 companion 仓库按变更控制独立整改（参照 CR-0035 模式） | open |
 
 
@@ -59,6 +60,7 @@
 
 | 时间 | 事故 | 处置 | 状态 |
 |---|---|---|---|
+| 2026-12-08 | umbrella tracking issue 重复创建：创建脚本对非幂等 POST 盲重试，首次提交实际成功（#56）但响应在网络抖动中丢失，重试产生 #57；两份正文一致 | #56 已写 closeout 说明并关闭互链，#57 为权威版本；整改：非幂等写操作禁止盲重试，重试前必须先查询目标是否已创建（PR 创建脚本已按此改造） | resolved |
 | 2026-12-07 发现 | CR-0020 实施流程偏差：stacked/update-branch merge 造成 main 历史循环指向和低可读 merge 正文；测试矩阵一度从 76 回退到 74；issue #22 被 `Closes` 在 PR #26 和 closeout 前自动关闭；阶段 comment 未按设计书写 | 已用 PR #26 恢复测试并在 issue #22 写 correction comment；CR-0021 修正协议，不改写 main 历史 | resolved |
 | 2026-12-04 发现 | pre-push hook 注入的 `GIT_DIR` 等环境变量泄漏进门禁测试子进程：合成仓库的 git init/branch/commit 被重定向到真实仓库，分支 ref 被垃圾提交覆盖、共享 config 被写入 bare 与 tester 身份、HEAD 被移到合成分支 | push 被门禁中止，远端零污染；经 reflog/备份完整恢复，零数据损失；根因修复 `fix(prepush)`（子进程统一净化 GIT_*）+ 独立回归测试已随 PR #15 合并；追溯登记见 CR-0017 | resolved |
 | 2026-12-03 发现 | main 上 PR #1/#2 两个 merge commit 的 CI 为 failure：GitHub 机器生成 merge message 被自家 commit checker 判失败；merge 后未核对 post-merge CI，无 branch protection，事故无提示 | CR-0010 已合并：checker 豁免 merge commit、merge 后强制核对流程；post-merge 清场规则与协作通道已落地（PR #8）；实施中发现 main 实际已配置 strict required check（PR #6 merge 曾被 behind 拒绝，平台强制生效实证）；三个滞留分支已删（D-0015）；历史 SHA 上红色 check 不可变，不重写历史 | resolved |

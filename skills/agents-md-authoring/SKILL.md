@@ -26,21 +26,18 @@ metadata:
 
 不适用：只修一个小 bug 且不涉及工作规则；或用户只要方案讨论而明确不要修改文件。
 
-## 必读参考
+## 参考索引（按需读取，不要凭记忆套模板）
 
-按任务需要读取本 skill 目录下资料，不要凭记忆套模板：
+默认不预读全部；做到哪一步读哪一份：
 
-- `references/principles.md`：核心原则与事实分类方法。
-- `references/required-files.md`：必备/条件必备文件清单（人类解释权威）。
-- `references/governance-contract.md` + `governance-contract.json`：机器可读治理契约（机器枚举权威）与消费规则。
-- `references/common-pitfalls.md`：从多个项目复盘出的共性问题。
-- `references/commit-messages.md`：中文 commit message 规范。
-- `references/git-identity-and-remote-transport.md`：本地仓库显式身份、SSH-first 远端传输、SSH alias 检查和 HTTPS API/PR 边界。
-- `references/branching-and-pr-gates.md`：多分支并行、feature freshness 与 open-main-PR 门禁。
-- `references/agents-mutation-guard.md`：AGENTS 约束区 mutation 授权标准、沉淀上升机制与分层模型。
-- `assets/AGENTS.template.md`：根文件骨架。
-- `assets/` 其他模板：状态、决策、Git 治理、commit 规范、分支治理、审核讲解、领域规则、authority registry。
-- `scripts/`：可复制的通用检查脚本。
+- 原则与事实分类：`references/principles.md`；共性问题复盘：`references/common-pitfalls.md`
+- 文件骨架决策：`references/required-files.md`（人类解释权威）+ `governance-contract.json`（机器枚举权威）
+- Git 身份/远端传输：`references/git-identity-and-remote-transport.md`；分支与 PR 门禁：`references/branching-and-pr-gates.md`；commit 规范：`references/commit-messages.md`
+- 约束区 mutation 授权：`references/agents-mutation-guard.md`
+- companion 消费契约语义：`references/governance-contract.md`
+- 模板：`assets/`（根文件、状态、决策、Git 治理等）；检查脚本：`scripts/`
+
+`scripts/` 分两层：**协议一致性工具**（`evaluate/validate_governance_*` 与 test vectors——协议的验钞机，consumer 应原样使用）与**业务检查参考实现**（其余脚本——可复制可替换，项目化调整后等价实现同样满足治理要求；安装器同属参考实现性质）。
 
 ## 不可违反的原则
 
@@ -68,16 +65,7 @@ metadata:
 
 ### 2. 收集事实
 
-至少检查：
-
-- 现有 `AGENTS.md`、`AGENTS.override.md`、README、CONTRIBUTING、SECURITY。
-- `docs/` 中的 PRD、架构、开发、测试、状态、决策、部署文档。
-- `git status`、最近提交、分支、远程、open PR 状态、`.gitignore`、`.gitattributes`、CI 配置。
-- 本地仓库 `user.name`/`user.email` 是否经用户显式指定；remote URL 使用 SSH 还是 HTTP(S)；OpenSSH config 中可确认的 `Host` alias（只记录高层事实，不复制私钥路径/内容）。
-- `LICENSE`、README 许可证声明、包管理 metadata 中的许可证字段是否一致。
-- 包管理文件、锁文件、入口、测试、构建、部署文件。
-- 是否有 UI、数据库、秘密材料、多分支并行、远端协作、发布需求。
-- `AGENTS*.md`（含嵌套）是否已有约束区标记；`docs/agent-rules/` 是否存在领域规则。
+至少检查：现有 `AGENTS*.md`（含嵌套约束区标记）、README、docs 骨架、git 状态/历史/分支/远端与 open PR、CI 配置、本地身份指定方式与 SSH alias 高层事实、许可证一致性、包管理与构建测试入口、秘密材料痕迹、`docs/agent-rules/` 存在性。
 
 输出或内部记录要区分：**事实 / 推断 / 建议 / 待确认**。不读取或复制 `.env`、token、私钥等秘密值。
 
@@ -100,12 +88,7 @@ metadata:
 
 ### 4. 选择文件骨架
 
-按 `references/required-files.md` 选择：
-
-- **核心必备**：`AGENTS.md`、`README.md`、`docs/PRD.md`、`docs/ARCHITECTURE.md`、`docs/DEVELOPMENT.md`、`docs/TEST_PLAN.md`、`docs/PROJECT_DISCOVERY.md`、`docs/PROJECT_STATUS.md`、`docs/DECISIONS.md`。
-- **Git 协作必备**：`docs/GIT_GOVERNANCE.md`、`docs/COMMIT_MESSAGES.md`。
-- **多文档/长期项目推荐**：`docs/INFORMATION_AUTHORITY.md`、`docs/authority-registry.json`。
-- **条件必备**：CI/CD、版本、分支 ownership/open-main-PR gate、威胁模型、部署、许可证、UI 线框/高保真/Demo 基线、CR 目录等。
+按 `references/required-files.md` 选择核心必备、Git 协作必备、推荐与条件必备文件；机器枚举以 contract `core.docs-skeleton` 等治理项为准。
 
 小项目可以裁剪，但必须在 `AGENTS.md` 或状态文档说明：哪些不适用、为什么、何时需要补。
 
@@ -134,37 +117,17 @@ metadata:
 
 ### 6. 补齐 Git 与 commit 治理
 
-即使项目很小，也要明确：
+红线（不可省）：
 
-- 本地允许作者身份：agent 创建仓库时必须让用户显式指定具体 `user.name`/`user.email`，发现其他作者怎么办。
-- 远端 Git transport：clone/fetch/pull/push 默认 SSH-first；设置远端前检查 OpenSSH `Host` alias；无可用 SSH 时不得静默 fallback 到 HTTP(S)，HTTP(S) 只能是显式记录的例外。
-- token + HTTPS 的边界：PR/API/release 等非 Git transport 操作如获授权可用；不得把 token、密码或敏感 userinfo 写入 remote URL。
-- AI 署名是允许、剥离还是每次询问。
-- 是否禁止直接 push `main`；若禁止，PR/CI 门禁是什么。
-- commit type、语言、正文信息密度、验证记录要求。
-- merge commit、PR squash/rebase 等合并方式，以及 merge commit message 与 GitHub merge 身份是否例外。
-- 多分支并行时，`origin/main` freshness、文件 ownership、integration queue、open-main-PR gate 和 merged branch cleanup 如何执行。
-- CR proposal/大型跨会话工作是否使用 execution tracking issue；若使用，标题前缀、CR `执行追踪` 字段、commit/PR 组合引用、closeout 和中断恢复边界是什么。
+- agent 创建仓库时必须让用户显式指定具体 `user.name`/`user.email`，不得静默继承全局身份；身份取值只以 git config 为权威，文档不复制取值。
+- 远端 Git transport 默认 SSH-first；无可用 SSH 配置时不得静默 fallback 到 HTTP(S) remote；token 不得写入 remote URL。
+- AI 署名、直接 push main 与否、合并方式，必须显式决策，不得采用 agent 自创的默认值。
 
-默认采用 `references/commit-messages.md` 的中文规范，除非项目已有明确且一致的约定。不要把 commit 规范只写“Conventional Commits 英文”就结束；那不足以支持后续回看。
+细则（commit 结构、传输例外、分支并行、tracking issue 边界）按 `references/git-identity-and-remote-transport.md`、`references/branching-and-pr-gates.md`、`references/commit-messages.md` 执行；机器枚举见 contract 中 `git.*`/`branch.*` 治理项。
 
 ### 7. 机器化验证
 
-按项目规模选择检查：
-
-- Markdown 本地链接检查。
-- 文档地图完整性：每个 `.md` 是否登记，登记项是否存在。
-- stale phrase 扫描：状态词句是否出现在非权威文档。
-- secret scan。
-- commit message 结构检查。
-- git policy：remote transport SSH-first、SSH alias、token-in-URL、URL rewrite 与可选 repo-local identity 检查。
-- branch ownership、feature freshness、integration queue 检查。
-- open-main-PR gate：存在其他 base 为 main 的 open PR 时阻止 feature 继续推进。
-- AGENTS 约束区 mutation guard：约束区变更必须附 DECISIONS 中的 D-xxxx 用户批准证据。
-- version/tag 一致性检查。
-- skill 源仓库布局检查：项目产出/分发 agent skill 时，用 `scripts/check_skill_repo_layout.py` 机械扫描分发侧 `SKILL.md` 容器命名（必须复数 `skills/`）；规范权威见 `references/required-files.md`「skill 源仓库布局」。
-- PROJECT_STATUS 活状态语义检查：人工控制基线不得写入 CI/远端等外部实时状态或过渡执行状态，且不得继续维护例行验证快照（`scripts/check_project_status.py`）；需要外部事实时用 `scripts/check_external_status.py` 或 `scripts/report_project_status.py` 现场只读查询。
-- 使用本 skill 作为 companion 时，运行 `scripts/validate_governance_contract.py` 确认 contract 与 required-files 未漂移；用 `scripts/evaluate_governance_contract.py` 和 `references/governance-contract-test-vectors.json` 核对 consumer 协议求值；用 `scripts/validate_governance_coverage.py` 核对 coverage artifact。
+按项目规模从 `scripts/` 参考实现选择检查臂并接入 CI/prepush：markdown 链接、文档地图完整性、stale phrase、secret scan、commit message 结构、git policy、branch ownership/freshness、open-main-PR gate、约束区 mutation guard、version 一致性、skill 仓库布局、PROJECT_STATUS 活状态语义等。各检查臂的语义与接入方式见对应脚本 docstring 与 references；治理要求的机器枚举权威是 contract，不是本清单。
 
 复制 `scripts/` 中的通用脚本时必须项目化：路径、分支名、文档名、豁免规则都要按实际调整；不要保留不适用的硬编码。`validate_governance_coverage.py` 依赖同目录的 `evaluate_governance_contract.py`；CLI 入口还依赖同目录内部 `_console_output.py` 固定 stdout/stderr UTF-8 输出。复制时必须一起复制所需依赖，或显式项目化等效实现。
 
