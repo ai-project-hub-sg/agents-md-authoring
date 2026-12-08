@@ -551,6 +551,17 @@
 - 影响：35 个源文件路径引用原子更新；hooks/CI/install/tests/docs 同步；本机 link 模式 junction 需重装；contract MINOR 升级使下游 consumer 覆盖矩阵自动纳入新治理项；companion（ai-project-discovery）事实采集与其自身单数布局整改登记为后续跟进项。覆盖该 CR 的 commit/push/PR/CI 绿后 merge，不覆盖分支删除、release/tag、远端设置或 companion 仓库整改。
 - 回滚/变更条件：`git revert` 更名与沉淀提交、junction/hooks 指回旧路径即可回滚；两者可独立 revert。回滚重新引入生态互操作缺失但不破坏功能。
 
+### D-0042：协议分层重构方向——四层架构、单一工具包、contract v2 立项
+
+- 日期：2026-12-08
+- 状态：approved
+- 决定：批准协议边界审计（retained-inputs/2026-12-08-protocol-layer-audit.md 及其配套解读）提出的重构方向，三个拍板问题全部按报告推荐执行：（1）目标架构采用**四层模型**——核心协议（底线语义）+ 命名 Profiles（可勾选高标准套餐）+ 实现工具 companions + 项目实例；（2）业务检查脚本拆分时**先合成 1 个**统一 `agents-md-governance-tools` 工具包，`ai-signature-guard`/`author-drift-guard` 保持独立，后续按需再细分；（3）正式立项 **contract v2.0.0**（MAJOR）重设计——核心证据从 `target_path` 固定路径升级为「能力义务 + 项目映射（capability/mapping)」，v1.5.x 保留兼容过渡窗口。落地按 Phase 1（仓内无损整顿）→ Phase 2（v2+Profile 设计）→ Phase 3（拆工具仓）→ Phase 4（v1 退役）推进，禁止大爆炸式迁移。
+- 背景/问题：审计实证本仓库存在层泄漏（F1 小项目合并文档被 9 个固定路径误判、F2 参考实现脚本路径写成必填证据、F3 反向防漂移逼举例入契约、F5 局部谓词膨胀卡死下游、F7 文档过期撒谎、F8 渐进披露名存实亡）；脚本+测试 6770 行超过全部原则文档与模板总和，仓库定位从「AGENTS.md 编写指南」漂移为小型软件系统。同时 CR-0036（git 身份协议）五轮评审揭示：身份约定枚举块+行为表本质是 Profile 层产物，在无分层架构时无正确安置位置。
+- 替代方案：两层模型（核心协议+实现 skills）——高标准无合法安置位置，报告死胡同 B/C 已论证否决；只做 v1.x 修补——target_path 死绑根因不治，否决；Big-bang 一次性迁移——工程风险过高，否决。
+- 批准证据：用户指示「决策为 四层 一个工具 v2立项」「开始进入重构阶段」（2026-12-08）。
+- 影响：CR-0036 标记 superseded——其枚举约定块+行为表设计作为 Phase 2 身份治理 Profile 的设计素材保留，其 GIT_GOVERNANCE 过期文本修正部分被 Phase 1（CR-0037）吸收；author-drift-guard 收到协议规范移交 issue（ai-project-hub-sg/author-drift-guard#1），实现归该仓库自主；重构批组执行追踪为 umbrella issue #57。各 Phase 的具体 CR 仍须逐个 review 批准，本决策不构成预先批准。
+- 回滚/变更条件：Phase 1 为零破坏仓内整顿可逐项 revert；Phase 2/3 启动后如需调整方向，按新 CR/决策处理。
+
 ## 人工批准记录
 
 | 批准对象 | 批准范围 | 批准人/来源 | 日期 | 证据 | 备注 |
@@ -600,3 +611,4 @@
 | CR-0033 临时产物 inbox 与保留输入边界 | 本地实施、commit、push、创建 PR、CI 绿后 merge；tracking issue #50 | 用户 | 2026-12-07 | 用户指示“review通过，执行到合并进main，并完成下一个cr的草拟待review” | 不覆盖分支删除、release/tag、远端设置或后续 CR 实施 |
 | CR-0034 checker 控制台中文输出编码边界 | 本地实施、commit、push、创建 PR、CI 绿后 merge；tracking issue #52 | 用户 | 2026-12-07 | 用户确认“1.接受 2覆盖全部”，随后指示“执行到合并入main” | 不覆盖分支删除、release/tag、远端设置或后续 CR 实施 |
 | CR-0035 skill 源仓库目录更名 skills/ 并沉淀布局治理规范 | 本地实施、commit、push、创建 PR、CI 绿后 merge；本机 junction 迁移；tracking issue #54 | 用户 | 2026-12-07 | 用户指示“cr-0035review通过，执行到合并入main” | 不覆盖分支删除、release/tag、远端设置、companion 仓库整改或后续 CR 实施 |
+| 协议分层重构方向（四层/单一工具包/contract v2） | D-0042 三项拍板与重构启动；CR-0036 superseded 拆解；调研文件归档 retained-inputs/ | 用户 | 2026-12-08 | 用户指示「决策为 四层 一个工具 v2立项」「将调研分支三个文件放入永久保存的保存文件夹进行保存」「开始进入重构阶段」 | 各 Phase CR 逐个 review；不构成预先批准 |
