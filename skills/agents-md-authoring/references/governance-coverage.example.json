@@ -5,8 +5,8 @@
   "companion": {
     "name": "agents-md-authoring",
     "status": "available",
-    "contract_version": "1.5.0",
-    "contract_sha256": "2f304598d794eaecc9fa00db763637a51ac5b7cb20bd27fa7a4cdab24b716718"
+    "contract_version": "1.6.0",
+    "contract_sha256": "b4cacb2b8fc1a61f7155fa787f77b1211e7e15eb55275908731b300e3b801930"
   },
   "predicates": {
     "long_lived_project": {
@@ -92,11 +92,15 @@
         },
         {
           "type": "target_path",
-          "value": "docs/PROJECT_STATUS.md"
+          "value": "README.md"
         },
         {
-          "type": "target_path",
-          "value": "docs/DECISIONS.md"
+          "type": "decision",
+          "value": "示例：决策记录说明文档骨架采用标准形态，事实归属见 AGENTS.md 文档地图"
+        },
+        {
+          "type": "human_review",
+          "value": "示例：人工复核确认文档集合覆盖 PRD/架构/开发/测试/状态/决策/调研事实域"
         }
       ]
     },

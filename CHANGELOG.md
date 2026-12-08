@@ -22,6 +22,10 @@
 
 ### Changed
 
+- governance contract MINOR 升级 `1.5.0`→`1.6.0`（CR-0037）：`core.docs-skeleton` 不再把 7 个 `docs/*` 固定路径作为必填 target_path 证据，改为「AGENTS.md+README.md 必备路径 + 文档骨架决策 + 人工复核事实域覆盖」组合证据，小项目合并文档形态不再被核心项机器误判；推荐标准骨架降级为 notes 说明。`agents.constraint-mutation-guard` 的 `scripts/check_agents_mutation.py` 从必填证据中移除，明确参考实现地位（等价自写实现同样满足）——契约与 notes 自述不再自相矛盾。证据语义只放宽不收紧，谓词与治理项 id 不变，consumer 无需同步修改。
+- `SKILL.md` 瘦身恢复渐进披露（CR-0037）：必读清单改为按需路由索引，Git 治理细则与检查脚本枚举压缩为红线+指引；明示 scripts 分层——协议一致性工具（evaluate/validate_governance_* 与 test vectors）vs 业务检查参考实现（其余脚本，可复制可替换）。
+
+
 - `PROJECT_STATUS` 模板与本仓库状态文档先重构为三层时间语义（CR-0007），随后由 CR-0020 进一步改为活状态权威模型：只保留状态使用规则、长期人工控制基线、外部事实索引、验证证据入口、未决问题和事故记录；取消例行验证快照，禁止过渡执行状态入库。
 - `references/required-files.md` 建立运行时安装方式与来源的显式决策要求：copy/link 为语义平等的一等选择（copy=冻结快照+独立副本互不影响；link=即时生效+共享同源一改全改），治理要求是显式决策并理解语义，不强制特定来源（CR-0005/CR-0006 初建，CR-0008 修正框架）。
 - 新增 `install.ps1`/`install.sh` 安装器：copy 默认、link 显式、中文/Unicode 路径一等支持、非空目标拒绝覆盖、force 先备份、非递归摘除 junction/symlink、dry-run；配套行为测试 `tests/test_installer.py`（CR-0008）。

@@ -1,5 +1,5 @@
 {
-  "contract_version": "1.5.0",
+  "contract_version": "1.6.0",
   "skill": "agents-md-authoring",
   "description": "机器可读治理契约。companion/consumer skill 逐项枚举 items，不允许用硬编码清单替代。人类可理解的解释、裁剪原则和失败后果以 references/required-files.md 为权威；两者冲突时不得自行选择，必须标记冲突并走变更控制。语义细节见 references/governance-contract.md。",
   "levels": {
@@ -95,32 +95,12 @@
           "value": "README.md"
         },
         {
-          "type": "target_path",
-          "value": "docs/PRD.md"
+          "type": "decision",
+          "value": "文档骨架与事实归属决策：哪些事实域由哪些文档承载、合并或拆分形态及理由"
         },
         {
-          "type": "target_path",
-          "value": "docs/ARCHITECTURE.md"
-        },
-        {
-          "type": "target_path",
-          "value": "docs/DEVELOPMENT.md"
-        },
-        {
-          "type": "target_path",
-          "value": "docs/TEST_PLAN.md"
-        },
-        {
-          "type": "target_path",
-          "value": "docs/PROJECT_DISCOVERY.md"
-        },
-        {
-          "type": "target_path",
-          "value": "docs/PROJECT_STATUS.md"
-        },
-        {
-          "type": "target_path",
-          "value": "docs/DECISIONS.md"
+          "type": "human_review",
+          "value": "文档集合覆盖 PRD、架构、开发、测试、状态、决策、调研等事实域，且每条事实有唯一权威位置"
         }
       ],
       "provided_assets": {
@@ -135,7 +115,7 @@
         ],
         "scripts": []
       },
-      "notes": "小项目可合并部分内容，但不能没有归属；裁剪必须是显式决策。"
+      "notes": "小项目可合并剪裁，但合并后没有规则或决策记录形式是红旗。推荐标准骨架（非强制逐文件）：docs/PRD.md、docs/ARCHITECTURE.md、docs/DEVELOPMENT.md、docs/TEST_PLAN.md、docs/PROJECT_DISCOVERY.md、docs/PROJECT_STATUS.md、docs/DECISIONS.md；采用合并形态的项目应在决策记录中说明事实归属映射。"
     },
     {
       "id": "git.commit-governance",
@@ -223,10 +203,6 @@
         {
           "type": "decision",
           "value": "约束区 mutation 授权标准（什么构成授权、模糊指令如何处理）"
-        },
-        {
-          "type": "target_path",
-          "value": "scripts/check_agents_mutation.py"
         }
       ],
       "provided_assets": {
@@ -240,7 +216,7 @@
           "scripts/check_agents_mutation.py"
         ]
       },
-      "notes": "scripts/check_agents_mutation.py 是复制进目标项目的参考实现；目标项目可按实际调整路径与豁免。"
+      "notes": "scripts/check_agents_mutation.py 是复制给目标项目的参考实现（非必填证据），目标项目可按实际调整路径与逻辑，用自写脚本或 CI 服务等价实现同样满足本项。"
     },
     {
       "id": "agents.domain-rules",

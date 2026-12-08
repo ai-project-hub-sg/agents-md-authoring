@@ -69,7 +69,7 @@ OpenSSF Allstar 代表另一种模式：org/repo 级安全政策持续执行器�
 
 - `references`：深入原则/政策解释。
 - `templates`：可复制模板，实例化时必须替换为项目事实。
-- `scripts`：可复制检查脚本；复制进目标项目后必须项目化（路径、分支名、豁免）。
+- `scripts`：分两层——协议一致性工具（`evaluate_governance_contract.py`、`validate_governance_contract.py`、`validate_governance_coverage.py` 与 test vectors，是协议语义的参考判定，consumer 应原样采用）与业务检查参考实现（其余脚本，可复制进目标项目；复制后必须项目化（路径、分支名、豁免），用自写脚本或 CI 服务等价实现同样满足治理要求）。
 
 ## canonical hash
 
