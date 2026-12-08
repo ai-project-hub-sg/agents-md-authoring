@@ -612,3 +612,4 @@
 | CR-0034 checker 控制台中文输出编码边界 | 本地实施、commit、push、创建 PR、CI 绿后 merge；tracking issue #52 | 用户 | 2026-12-07 | 用户确认“1.接受 2覆盖全部”，随后指示“执行到合并入main” | 不覆盖分支删除、release/tag、远端设置或后续 CR 实施 |
 | CR-0035 skill 源仓库目录更名 skills/ 并沉淀布局治理规范 | 本地实施、commit、push、创建 PR、CI 绿后 merge；本机 junction 迁移；tracking issue #54 | 用户 | 2026-12-07 | 用户指示“cr-0035review通过，执行到合并入main” | 不覆盖分支删除、release/tag、远端设置、companion 仓库整改或后续 CR 实施 |
 | 协议分层重构方向（四层/单一工具包/contract v2） | D-0042 三项拍板与重构启动；CR-0036 superseded 拆解；调研文件归档 retained-inputs/ | 用户 | 2026-12-08 | 用户指示「决策为 四层 一个工具 v2立项」「将调研分支三个文件放入永久保存的保存文件夹进行保存」「开始进入重构阶段」 | 各 Phase CR 逐个 review；不构成预先批准 |
+| CR-0037 Phase 1 仓内无损边界整顿实施 | 本地实施、commit、push、创建 PR、CI 绿后 merge；契约 MINOR 1.5.0→1.6.0；tracking 归 umbrella #57 | 用户 | 2026-12-08 | 用户指示「批准cr-0037」 | 不覆盖分支删除、release/tag、Phase 2/3 立项、contract v2 设计或约束区变更 |
