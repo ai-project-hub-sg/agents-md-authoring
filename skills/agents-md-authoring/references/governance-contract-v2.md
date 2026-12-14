@@ -218,6 +218,10 @@ profile 不得发明新 requirement 类型。新类型只能由 core MINOR 新�
 3. 未 opt-in profile 的 predicates/obligations 对 core completion 零影响：不再因为相邻治理域新增 predicate 而全局阻塞 consumer（修复 v1 谓词爆炸半径）。
 4. 谓词值三态与 `unknown` 传播规则不变；profile predicate 的 unknown 只阻塞该 profile 的 completion 维度（见第 8 节 completion 语义）。
 5. `uses_agents_constraints` 入选 rationale（回应"近乎恒真"质疑）：生态中大量 AGENTS.md 是纯信息入口、没有约束区；该谓词把 `core.constraint-integrity` 正确圈定在使用约束区的项目范围内。约束区是本治理契约机器可检性的承重结构——对采用者，其完整性保护是核心治理而非高标准细则。曾考虑的两个替代：(a) 降为 2 个谓词并把 constraint-integrity 改无条件——会让不使用约束区的项目背负 vacuous 义务的 decision 证据负担；(b) 整体移出 core 进 profile——会推迟到无名 profile 就绪才保护约束区完整性，而约束区漂移恰是本仓库事故史中真实造成损失的域。维持 3 谓词，但该取舍必须在 CR review 决策表中显式批准。
+6. 谓词判定细则（问题文本的语义域边界，与本节同为 normative）：
+   - `uses_git`：以项目自身协作是否经 git commit/push 进行为准；仅作为下游镜像或被克隆来源不使本谓词为 true。
+   - `public_or_distributed`：询问项目的分发事实与明确意图，而非仅当前可见性设置。计入：公开仓库；以任何形态（源码/二进制/包/镜像）交付给本法律实体之外的接收方——含外部客户、承包商、公开 registry，即便有合同/NDA 覆盖仍计入（license 卫生成本低于误判代价）。不计入：仅在同一法律实体内部使用与内部分发（兄弟团队、不对外开放的内部 registry）。私有但已有明确公开/分发计划（仓库内可举证）按 true 计。
+   - `uses_agents_constraints`：以机器可辨别约束区标记（`CONSTRAINTS:BEGIN`/`CONSTRAINTS:END`）为准；无标记的 prose 纪律文本不计入——其完整性保护本就不可机器化。
 
 ## 6. Profile 框架
 
