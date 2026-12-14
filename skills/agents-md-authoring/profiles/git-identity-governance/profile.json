@@ -6,7 +6,7 @@
   "compatible_core_majors": [2],
   "spec_document": {
     "path": "references/profiles/git-identity-governance.md",
-    "sha256": "57abc8ff79b7b8513b3a08c4fc8e51c9741d310dd91cb97435981fb3b8a22f18"
+    "sha256": "4292304f49af43267921d9b57a51295950e6ba03bac6b45d9766dadfffbb7f1c"
   },
   "predicates": {
     "git-identity-governance:multi_contributor": {

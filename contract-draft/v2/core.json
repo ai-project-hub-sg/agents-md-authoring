@@ -3,7 +3,7 @@
   "contract_version": "2.0.0",
   "spec_document": {
     "path": "references/governance-contract-v2.md",
-    "sha256": "918a62167e107662f331d4868ec9ee8adfe8106a3da0ae7c3a4a5e453a27e673"
+    "sha256": "4a04c5e94c0c015049649215c9bbd800705837472de50e7f031ed33bab6e2695"
   },
   "obligation_levels": {
     "core": "无条件必备；不得有 applies_when。缺失即治理不完整，只有用户显式裁剪决策才能豁免。",

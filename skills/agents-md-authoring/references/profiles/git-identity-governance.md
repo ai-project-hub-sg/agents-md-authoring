@@ -80,6 +80,13 @@
 |---|---|---|---|
 | `git-identity-governance:multi_contributor` | boolean | blocks_completion（仅本 profile 维度） | 项目是否预期存在多个合法作者身份（多设备/多协作者/bot）？ |
 
+`multi_contributor` 判定细则（问题文本的语义域边界，与表格同为 normative）：
+
+1. **语义域**：本谓词询问「项目自身 authoring 预期出现的合法身份字符串」的数量——即项目运营者以自己的身份直接 authoring（commit/push/merge）时可能使用的身份字符串集合；不是 git 历史中出现过的全部作者。
+2. **review 路径身份不计入**：外部贡献者与第三方 bot（如 dependabot）的提交经 PR review 信任路径进入，不在本谓词语义域内；roster 不枚举他们，其出现也不需要 roster 确认事件。
+3. **运营者平台侧 authoring 计入**：项目运营者使用平台 merge/squash/rebase 按钮产生的提交，作者为运营者的平台身份字符串——与本地 git 身份属同一人的多个合法身份字符串，正是本谓词要捕获的形态，应计入并纳入 roster。
+4. **bot 计入规则**：仅当 bot 以项目身份直接 authoring（如自动化不经 review 直接提交到分支）时计入；经 PR review 路径进入的 bot 提交不计入。
+
 设计克制说明：初版只引入一个谓词。机制选举不依赖谓词——它是所有 uses_git 项目的义务；roster 治理是唯一条件义务。未来新增谓词须论证无法由现有证据表达。
 
 ## 6. `git-identity-governance:identity_drift_enforcement` conformance 条款
