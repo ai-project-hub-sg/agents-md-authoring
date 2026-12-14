@@ -1,0 +1,113 @@
+{
+  "profile_type": "agents-md-governance.profile",
+  "id": "git-identity-governance",
+  "version": "1.0.0",
+  "description": "git 作者身份与身份漂移治理：身份机制选举、取值零硬编码、漂移的人为确认门。使用 git 且需要防止身份在不知情下被推送到远端的的项目 opt-in（多设备/多协作者场景尤其适用）",
+  "compatible_core_majors": [2],
+  "spec_document": {
+    "path": "references/profiles/git-identity-governance.md",
+    "sha256": "57abc8ff79b7b8513b3a08c4fc8e51c9741d310dd91cb97435981fb3b8a22f18"
+  },
+  "predicates": {
+    "git-identity-governance:multi_contributor": {
+      "type": "boolean",
+      "unknown": "blocks_completion",
+      "question": "项目是否预期存在多个合法作者身份（多设备/多协作者/bot）？"
+    }
+  },
+  "capabilities": {
+    "git-identity-governance:identity_drift_enforcement": {
+      "description": "身份漂移执法机制：扫描 push 新引入提交的作者身份，结构矛盾硬报错、身份漂移人为确认。机制语义行为最低要求（conformance 条款）见 spec 第 6 节；可映射 author-drift-guard hook、CI 检查、等价自写机制或显式人工流程。",
+      "kind": "mechanism",
+      "default": null,
+      "overridable": true
+    }
+  },
+  "obligations": [
+    {
+      "id": "identity-mechanism-election",
+      "title": "身份机制选举",
+      "level": "conditional",
+      "applies_when": "uses_git",
+      "spec_ref": "references/profiles/git-identity-governance.md#4-obligationsmanifest-ready",
+      "requirements": [
+        {
+          "type": "decision",
+          "value": "身份机制选举：repo-local config（一等默认）/ 逐提交 `-c`（条件合法）/ 等价机制（显式例外），含选择理由"
+        }
+      ]
+    },
+    {
+      "id": "identity-value-hygiene",
+      "title": "身份取值零硬编码",
+      "level": "conditional",
+      "applies_when": "uses_git",
+      "spec_ref": "references/profiles/git-identity-governance.md#4-obligationsmanifest-ready",
+      "requirements": [
+        {
+          "type": "human_review",
+          "value": "项目约束区/治理文档不把 acting identity 取值写为规范值；约束块内 `允许身份：` roster 行之外不得出现 email 形 token——存在即结构违规，无论是否与当前 config 一致"
+        }
+      ]
+    },
+    {
+      "id": "identity-drift-enforcement",
+      "title": "身份漂移执法机制",
+      "level": "conditional",
+      "applies_when": "uses_git",
+      "spec_ref": "references/profiles/git-identity-governance.md#4-obligationsmanifest-ready",
+      "requirements": [
+        {
+          "type": "capability_mapping",
+          "capability": "git-identity-governance:identity_drift_enforcement"
+        },
+        {
+          "type": "decision",
+          "value": "漂移执法机制的选举与载体"
+        },
+        {
+          "type": "human_review",
+          "value": "所映射机制满足第 6 节 conformance 条款"
+        }
+      ]
+    },
+    {
+      "id": "allowed-roster-governance",
+      "title": "允许身份名单治理",
+      "level": "conditional",
+      "applies_when": "git-identity-governance:multi_contributor",
+      "spec_ref": "references/profiles/git-identity-governance.md#4-obligationsmanifest-ready",
+      "requirements": [
+        {
+          "type": "decision",
+          "value": "roster 单一机器可解析权威位置的声明"
+        },
+        {
+          "type": "human_review",
+          "value": "roster 增删有独立确认事件留痕；已抹除/拒绝的身份细节未写入任何入库内容"
+        }
+      ]
+    },
+    {
+      "id": "drift-confirmation-recording",
+      "title": "漂移确认记录事先声明",
+      "level": "conditional",
+      "applies_when": "uses_git",
+      "spec_ref": "references/profiles/git-identity-governance.md#4-obligationsmanifest-ready",
+      "requirements": [
+        {
+          "type": "decision",
+          "value": "漂移确认事件（如发生）的记录位置与格式的事先声明"
+        }
+      ]
+    }
+  ],
+  "default_mappings": {},
+  "narrows": ["core.git-collaboration"],
+  "assets": {
+    "references": [],
+    "templates": [],
+    "tools": []
+  },
+  "extensions": {}
+}

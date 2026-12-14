@@ -146,16 +146,84 @@
         "docs/RESOLVED_QUESTIONS.md"
       ],
       "forbiddenElsewhere": []
+    },
+    {
+      "id": "contract-v2-design",
+      "description": "contract v2 框架设计（四层对象、capability/mapping、Profile 框架、normativity、兼容规则）；design-not-active",
+      "authority": "skills/agents-md-authoring/references/governance-contract-v2.md",
+      "forbiddenElsewhere": [
+        "v2 已激活",
+        "v2 为现行协议",
+        "contract 2.0.0 为现行",
+        "v1 已退役"
+      ],
+      "allowedIn": [
+        "skills/agents-md-authoring/references/governance-contract-v2.md",
+        "skills/agents-md-authoring/references/governance-v1-v2-migration.md",
+        "docs/INFORMATION_AUTHORITY.md",
+        "docs/ARCHITECTURE.md",
+        "skills/agents-md-authoring/references/governance-contract.md",
+        "CHANGELOG.md",
+        "docs/PROJECT_STATUS.md",
+        "docs/DECISIONS.md",
+        "skills/agents-md-authoring/references/profiles/git-identity-governance.md"
+      ]
+    },
+    {
+      "id": "v1-v2-migration-design",
+      "description": "v1→v2 迁移设计（处置矩阵、并存时序、consumer 迁移、provided_assets 跨阶段）；design-not-active",
+      "authority": "skills/agents-md-authoring/references/governance-v1-v2-migration.md",
+      "forbiddenElsewhere": [
+        "v2 已激活",
+        "v2 为现行协议",
+        "contract 2.0.0 为现行",
+        "v1 已退役"
+      ],
+      "allowedIn": [
+        "skills/agents-md-authoring/references/governance-v1-v2-migration.md",
+        "docs/INFORMATION_AUTHORITY.md",
+        "docs/ARCHITECTURE.md",
+        "skills/agents-md-authoring/references/governance-contract.md",
+        "CHANGELOG.md",
+        "docs/PROJECT_STATUS.md",
+        "docs/DECISIONS.md",
+        "skills/agents-md-authoring/references/governance-contract-v2.md",
+        "skills/agents-md-authoring/references/profiles/git-identity-governance.md"
+      ]
+    },
+    {
+      "id": "git-identity-profile-design",
+      "description": "git 身份治理 Profile 设计（取值零硬编码、机制枚举、扫描语义、两类检查门）；design-not-active",
+      "authority": "skills/agents-md-authoring/references/profiles/git-identity-governance.md",
+      "forbiddenElsewhere": [
+        "v2 已激活",
+        "v2 为现行协议",
+        "contract 2.0.0 为现行",
+        "v1 已退役"
+      ],
+      "allowedIn": [
+        "skills/agents-md-authoring/references/profiles/git-identity-governance.md",
+        "docs/INFORMATION_AUTHORITY.md",
+        "docs/ARCHITECTURE.md",
+        "skills/agents-md-authoring/references/governance-contract.md",
+        "CHANGELOG.md",
+        "docs/PROJECT_STATUS.md",
+        "docs/DECISIONS.md",
+        "skills/agents-md-authoring/references/governance-contract-v2.md",
+        "skills/agents-md-authoring/references/governance-v1-v2-migration.md"
+      ]
     }
   ],
   "scan": {
     "include": [
       "*.md",
-      "docs/**/*.md"
+      "docs/**/*.md",
+      "skills/agents-md-authoring/references/**/*.md"
     ],
     "exclude": [
       "docs/changes/**",
-      "skills/**"
+      "skills/agents-md-authoring/assets/**",
+      "skills/agents-md-authoring/scripts/**"
     ]
   }
 }

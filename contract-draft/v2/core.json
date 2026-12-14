@@ -1,0 +1,172 @@
+{
+  "contract_type": "agents-md-governance.core-contract",
+  "contract_version": "2.0.0",
+  "spec_document": {
+    "path": "references/governance-contract-v2.md",
+    "sha256": "918a62167e107662f331d4868ec9ee8adfe8106a3da0ae7c3a4a5e453a27e673"
+  },
+  "obligation_levels": {
+    "core": "无条件必备；不得有 applies_when。缺失即治理不完整，只有用户显式裁剪决策才能豁免。",
+    "conditional": "applies_when 为 true 时必备；为 false 时记 not applicable；任何相关谓词 unknown 时不得声称完成。",
+    "recommended": "强烈推荐；缺失必须显式记录为裁剪/暂缓决策，不能只字不提。"
+  },
+  "predicates": {
+    "uses_git": {
+      "type": "boolean",
+      "unknown": "blocks_completion",
+      "question": "项目是否会使用 git 提交或推送？"
+    },
+    "public_or_distributed": {
+      "type": "boolean",
+      "unknown": "blocks_completion",
+      "question": "项目是否公开、分发或提供给第三方复用？"
+    },
+    "uses_agents_constraints": {
+      "type": "boolean",
+      "unknown": "blocks_completion",
+      "question": "项目是否在 AGENTS*.md 中维护约束区/硬约束？"
+    }
+  },
+  "capabilities": {
+    "agent_entry_document": {
+      "description": "agent 入口文档：第 0 层生态的构成性入口，agent 治理附着的唯一确定门径。",
+      "kind": "path",
+      "default": "AGENTS.md",
+      "overridable": true
+    },
+    "decision_log": {
+      "description": "决策记录：项目治理决策与批准证据的单一可定位载体。无 core 默认，项目必须显式映射或经 profile 默认补全。最小合法形态：单一文件或文件内单一小节，一条决策一条记录，引用可唯一定位。",
+      "kind": "path",
+      "default": null,
+      "overridable": true
+    },
+    "license_file": {
+      "description": "许可证文件：公开/分发项目的法律授权构成性 artifact；缺失意味着默认保留所有权利、下游法律上不可用。",
+      "kind": "path",
+      "default": ["LICENSE", "COPYING"],
+      "overridable": true
+    }
+  },
+  "obligations": [
+    {
+      "id": "core.agent-entry-document",
+      "title": "agent 入口文档存在性",
+      "level": "core",
+      "spec_ref": "references/governance-contract-v2.md#101-coreagent-entry-document",
+      "requirements": [
+        {
+          "type": "capability_mapping",
+          "capability": "agent_entry_document"
+        }
+      ]
+    },
+    {
+      "id": "core.change-control",
+      "title": "已批准基线的变更控制",
+      "level": "core",
+      "spec_ref": "references/governance-contract-v2.md#102-corechange-control",
+      "requirements": [
+        {
+          "type": "capability_mapping",
+          "capability": "decision_log"
+        },
+        {
+          "type": "decision",
+          "value": "已批准基线的实质变化有显式人工批准证据"
+        }
+      ]
+    },
+    {
+      "id": "core.git-collaboration",
+      "title": "git 协作治理决策",
+      "level": "conditional",
+      "applies_when": "uses_git",
+      "spec_ref": "references/governance-contract-v2.md#103-coregit-collaboration",
+      "requirements": [
+        {
+          "type": "decision",
+          "value": "身份机制、push/merge 授权边界、远端传输政策的显式决策"
+        }
+      ]
+    },
+    {
+      "id": "core.single-authority",
+      "title": "事实唯一权威来源",
+      "level": "core",
+      "spec_ref": "references/governance-contract-v2.md#104-coresingle-authority",
+      "requirements": [
+        {
+          "type": "decision",
+          "value": "事实分类与唯一权威归属"
+        },
+        {
+          "type": "human_review",
+          "value": "同一事实无多点失步复制"
+        }
+      ]
+    },
+    {
+      "id": "core.license",
+      "title": "许可证存在与一致性",
+      "level": "conditional",
+      "applies_when": "public_or_distributed",
+      "spec_ref": "references/governance-contract-v2.md#105-corelicense",
+      "requirements": [
+        {
+          "type": "capability_mapping",
+          "capability": "license_file"
+        },
+        {
+          "type": "decision",
+          "value": "许可证选择与批准证据"
+        },
+        {
+          "type": "human_review",
+          "value": "license 文件与包元数据（如存在）中的许可证声明一致；若存在 README，其声明亦须一致"
+        }
+      ]
+    },
+    {
+      "id": "core.secrets-hygiene",
+      "title": "secrets 不入库",
+      "level": "core",
+      "spec_ref": "references/governance-contract-v2.md#106-coresecrets-hygiene",
+      "requirements": [
+        {
+          "type": "human_review",
+          "value": "仓库不提交 token/密钥/凭据/真实私有配置"
+        }
+      ]
+    },
+    {
+      "id": "core.constraint-integrity",
+      "title": "约束区完整性",
+      "level": "conditional",
+      "applies_when": "uses_agents_constraints",
+      "spec_ref": "references/governance-contract-v2.md#107-coreconstraint-integrity",
+      "requirements": [
+        {
+          "type": "decision",
+          "value": "约束区 mutation 授权标准"
+        },
+        {
+          "type": "human_review",
+          "value": "分层/嵌套规则只窄化不豁免"
+        }
+      ]
+    },
+    {
+      "id": "core.external-fact-freshness",
+      "title": "外部事实不冻结",
+      "level": "core",
+      "spec_ref": "references/governance-contract-v2.md#108-coreexternal-fact-freshness",
+      "requirements": [
+        {
+          "type": "human_review",
+          "value": "外部可变事实不冻结为仓库内“当前值”；现场查询入口明确"
+        }
+      ]
+    }
+  ],
+  "extensions": {}
+}

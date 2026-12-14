@@ -2,6 +2,8 @@
 
 `governance-contract.json` 是本 skill 提供给 companion/consumer skill 的机器可读治理契约。它解决的问题是：其他 skill 不应再硬编码第二份治理清单，而是逐项枚举 contract items 来生成目标项目的治理覆盖。
 
+> ℹ️ **v2 设计状态（信息性告示）**：contract v2 与 Profile 框架的设计文档已存在但 **design-not-active**——`references/governance-contract-v2.md`、`references/governance-v1-v2-migration.md`、`references/profiles/git-identity-governance.md`（CR-0038）。它们不是现行协议；active 协议以本文与 `governance-contract.json`（v1.x）为唯一权威。consumer 与检查脚本不得按 v2 设计文档执行；v2 activation 需另行 CR。
+
 ## 权威边界
 
 | 内容 | 权威来源 |

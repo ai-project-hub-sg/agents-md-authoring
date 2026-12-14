@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agents-md-governance/schemas/coverage-2.0.schema.json",
+  "title": "agents-md-governance coverage artifact v2 schema",
+  "$comment": "闭/开边界（spec 第 7.3 节）：核心定义字段集 closed validation；extensions 开放（must-ignore 透传）。obligation 行以 (scope, id) 联合键索引，禁止跨 scope 合并（spec 第 8.1 节）。completion 三态语义：complete=全部 applicable core/conditional covered/waived（waiver 三元组有效）；blocked=任一 applicable obligation applicability/status 为 unknown（recommended 的 unknown 仍阻塞）；incomplete=无 unknown 但存在 missing 的 applicable core/conditional；recommended 的 missing 不参与三态计算。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "artifact_type",
+    "schema_version",
+    "generated_at",
+    "protocol",
+    "companion",
+    "profiles",
+    "mappings",
+    "predicates",
+    "obligations",
+    "completion",
+    "project_specific_extensions",
+    "extensions"
+  ],
+  "properties": {
+    "artifact_type": { "const": "agents-md-governance.coverage" },
+    "schema_version": { "type": "string", "pattern": "^2\\." },
+    "generated_at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}[Tt]\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?([Zz]|[+-]\\d{2}:\\d{2})$"
+    },
+    "protocol": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["major", "selected_by"],
+      "properties": {
+        "major": { "const": 2 },
+        "selected_by": { "enum": ["explicit_input", "decision_log", "coverage_pin", "default_prefer_v2"] },
+        "pin_ref": { "type": "string", "description": "pin 证据引用（decision_log 位置或 coverage 来源）；无 pin 证据时省略" }
+      }
+    },
+    "companion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "status", "contract_version", "contract_sha256"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "status": { "enum": ["available", "unavailable", "ambiguous", "incompatible"] },
+        "contract_version": { "type": "string" },
+        "contract_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "profiles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "version", "sha256", "spec_sha256", "status", "opt_in_source"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "version": { "type": "string" },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "spec_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "status": { "enum": ["enabled", "unavailable", "incompatible"] },
+          "opt_in_source": { "enum": ["explicit_input", "decision_log", "reconfirmed_prompt"] }
+        }
+      }
+    },
+    "mappings": {
+      "type": "object",
+      "description": "capability → 实际 mapping 值与来源；v2 一等机器语义",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["value", "source"],
+        "properties": {
+          "value": {
+            "oneOf": [
+              { "type": "string" },
+              { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+            ]
+          },
+          "source": { "enum": ["core_default", "profile_default", "project_custom"] },
+          "evidence": { "type": "string", "description": "可选——定制理由或决策引用" }
+        }
+      }
+    },
+    "predicates": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["value"],
+        "properties": {
+          "value": {
+            "description": "true/false 布尔或字符串 'unknown'——unknown 不得当 false",
+            "oneOf": [{ "type": "boolean" }, { "const": "unknown" }]
+          },
+          "source": { "type": "string" },
+          "evidence": { "type": "string" }
+        }
+      }
+    },
+    "obligations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "scope", "applicability", "status"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "scope": { "type": "string", "minLength": 1, "description": "core 或 <profile-id>；(scope, id) 联合键唯一" },
+          "applicability": { "enum": ["applicable", "not_applicable", "unknown"] },
+          "status": { "enum": ["covered", "missing", "waived", "not_applicable", "unknown"] },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["type"],
+              "properties": {
+                "type": { "type": "string", "minLength": 1, "description": "不封闭枚举——forward-compat 与 requirement 类型同哲学" },
+                "value": { "type": "string" },
+                "note": { "type": "string" }
+              }
+            }
+          },
+          "waiver": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["approved_by", "evidence", "revisit_when"],
+            "properties": {
+              "approved_by": { "type": "string" },
+              "evidence": { "type": "string" },
+              "revisit_when": { "type": "string" }
+            },
+            "description": "waived 必须有三元组，否则按 missing 计（spec 第 8.1 节）"
+          }
+        }
+      }
+    },
+    "completion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["core", "profiles"],
+      "properties": {
+        "core": { "$ref": "#/$defs/dimensionCompletion" },
+        "profiles": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/dimensionCompletion" }
+        }
+      }
+    },
+    "project_specific_extensions": { "type": "array" },
+    "extensions": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[^.\\s]+\\.[^.\\s]+" }
+    }
+  },
+  "$defs": {
+    "dimensionCompletion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "blocking_reasons"],
+      "properties": {
+        "status": { "enum": ["complete", "blocked", "incomplete"] },
+        "blocking_reasons": { "type": "array" }
+      }
+    }
+  }
+}
