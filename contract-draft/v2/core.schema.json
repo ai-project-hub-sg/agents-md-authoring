@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agents-md-governance/schemas/core-contract-2.0.schema.json",
+  "title": "agents-md-governance core contract v2 artifact schema",
+  "$comment": "闭/开边界（spec 第 7.3 节）：核心定义字段集 closed validation（additionalProperties: false）；extensions map 开放（键必须 <owner>.<name>，must-ignore 透传）。requirements[].type 刻意不封闭枚举——未知类型字符串不是 schema 失败（consumer 按 unknown 降级），已知字段类型错误才是 schema 失败；两用例在 test-vectors.json 中分别固定。requirement 对象闭键集 {type, capability, value}：未来新 requirement 类型须适配该信封（MINOR），需要更丰富形状属 MAJOR 变更。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_type",
+    "contract_version",
+    "spec_document",
+    "obligation_levels",
+    "predicates",
+    "capabilities",
+    "obligations",
+    "extensions"
+  ],
+  "properties": {
+    "contract_type": { "const": "agents-md-governance.core-contract" },
+    "contract_version": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-((?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\\+([0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*))?$"
+    },
+    "spec_document": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1, "description": "相对 skill-root 解析（与 v1 provided_assets 同一基准）" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "obligation_levels": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["core", "conditional", "recommended"],
+      "properties": {
+        "core": { "type": "string" },
+        "conditional": { "type": "string" },
+        "recommended": { "type": "string" }
+      }
+    },
+    "predicates": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type", "unknown", "question"],
+        "properties": {
+          "type": { "const": "boolean" },
+          "unknown": { "const": "blocks_completion" },
+          "question": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["description", "kind", "default", "overridable"],
+        "properties": {
+          "description": { "type": "string", "minLength": 1 },
+          "kind": { "enum": ["path", "mechanism"] },
+          "default": {
+            "description": "null、单个路径字符串，或 any_of 字符串数组（consumer 按数组顺序取第一个存在的映射目标）",
+            "oneOf": [
+              { "type": "null" },
+              { "type": "string" },
+              { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+            ]
+          },
+          "overridable": { "type": "boolean" }
+        }
+      }
+    },
+    "obligations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "level", "spec_ref", "requirements"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "title": { "type": "string", "minLength": 1 },
+          "level": { "enum": ["core", "conditional", "recommended"] },
+          "applies_when": { "$ref": "#/$defs/appliesWhen" },
+          "spec_ref": { "type": "string", "pattern": "\\.md#", "description": "<path>#<anchor> 形态；锚点必须解析到 spec prose 中合规 normativity 小节（spec 第 9.2 节，机器校验见 validate_core.py）" },
+          "requirements": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "$ref": "#/$defs/requirement" }
+          }
+        }
+      }
+    },
+    "extensions": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[^.\\s]+\\.[^.\\s]+" },
+      "description": "开放命名空间；键必须 <owner>.<name>；consumer must-ignore 透传"
+    }
+  },
+  "$defs": {
+    "appliesWhen": {
+      "description": "字符串谓词，或单键 any/all/not 对象（递归）；不引入通用表达式语言",
+      "oneOf": [
+        { "type": "string" },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 1,
+          "properties": {
+            "any": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/appliesWhen" } },
+            "all": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/appliesWhen" } },
+            "not": { "$ref": "#/$defs/appliesWhen" }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "requirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "minLength": 1,
+          "description": "刻意不封闭枚举：初始闭集 capability_mapping|decision|external_query|human_review 由 spec 第 4.3 节定义；未知类型字符串在 consumer 侧按 unknown 降级而非 schema 失败"
+        },
+        "capability": { "type": "string", "minLength": 1 },
+        "value": { "type": "string", "minLength": 1 }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "capability_mapping" } } },
+          "then": {
+            "required": ["capability"],
+            "not": { "required": ["value"] }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "enum": ["decision", "external_query", "human_review"] } } },
+          "then": {
+            "required": ["value"],
+            "not": { "required": ["capability"] }
+          }
+        }
+      ]
+    }
+  }
+}
