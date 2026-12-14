@@ -7,6 +7,7 @@ __pycache__/
 Thumbs.db
 *~
 *.swp
+.workbuddy-ai/
 
 # local environment / secrets
 .env
