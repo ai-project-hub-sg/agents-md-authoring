@@ -584,6 +584,17 @@
 - 影响：本仓 dogfooding 与高标准临时自我实现桥单独立 CR 送审（编号经用户确认为下一序号，文件创建前本文不引用），方向以本条先行登记；CR 文档本身仍须 review 批准后才实施；约束区身份块改造未预授权，实施前须展示最小 diff 并获当次确认（核心不变量 8）；mapping 切换 PR 属事件驱动后续，届时逐项授权。
 - 回滚/变更条件：若 partial mapping 暴露协议表达缺陷，按 D-0043 的 fix-forward 路径修正 spec；若 conforming implementation 长期不成熟，重新评估高标准安置，不无限期维持临时桥而不决策。
 
+### D-0045：核心不变量第 9 条上升为模板通用约束——传播裁决与传播分析缺口登记
+
+- 日期：2026-12-23
+- 状态：approved
+- 决定：D-0043 落地的本仓约束区第 9 条定性为**应上升的通用治理原则**，其泛化形式写入 `skills/agents-md-authoring/assets/AGENTS.template.md` 核心不变量通用清单（模板原第 9 条占位符顺延为第 10 条）；失败模式的深度案例与根因仍由 `references/common-pitfalls.md` 第 37 条承载，模板行保持克制不复制案例细节；`references/principles.md` 不改动——其定位为 AGENTS.md 编写原则而非治理行为原则，且重复承载同一原则违反单一权威来源。
+- 背景/问题：第 9 条登记批把不变量插入本仓约束区时，执行方案与实施均未提出传播评估问题；用户在 review 中指出本仓 AGENTS.md 核心内容与 skill 传播面存在通道，「该变更与 skill 无关」的定性错误。核查确认：`assets/AGENTS.template.md` 核心不变量节确实承载泛化传播面（模板清单与本仓清单为筛选式泛化关系，既非镜像复制也非彼此无关，模板末条为项目特有占位符）；传播评估缺口真实存在。
+- 替代方案：定为项目特有约束、仅以 pitfall 37 承载泛化教训——用户裁决否决（该原则对 agent 运营的项目普适，缺失代价高于纳入代价）。
+- 批准证据：用户 2026-12-23 裁决「应该上升」；模板传播面事实核查（模板核心不变量节、CR 模板下游传播机制）于当次对话展示。
+- 影响：`assets/AGENTS.template.md` 核心不变量新增第 9 条泛化表述、占位符顺延；本仓 `AGENTS.md` 第 9 条原文不变（其逐字措辞已经用户确认，模板化是下游起点变化、不影响本仓约束区权威）。传播缺口暴露的机制性问题——skill 生产仓缺少区分项目自身治理文档与 skill 承载文档的角色机制、转换规则与对应关系登记——经用户指示登记为 issue #67 后续梳理，不属本决策实施范围；本决策不预授权 #67 的任何机制设计结论。
+- 回滚/变更条件：若下游采用反馈表明该条普适性不足或措辞引发误用，按变更控制修订模板。
+
 ## 人工批准记录
 
 | 批准对象 | 批准范围 | 批准人/来源 | 日期 | 证据 | 备注 |
@@ -637,3 +648,4 @@
 | CR-0037 Phase 1 仓内无损边界整顿实施 | 本地实施、commit、push、创建 PR、CI 绿后 merge；契约 MINOR 1.5.0→1.6.0；tracking 归 umbrella #57 | 用户 | 2026-12-08 | 用户指示「批准cr-0037」 | 不覆盖分支删除、release/tag、Phase 2/3 立项、contract v2 设计或约束区变更 |
 | activation 与外部验证解绑及决策延迟原则（D-0043） | migration 三处修订为平行轨道、AGENTS 约束区新增第 9 条、CR-0038 前提修订、ARCHITECTURE/common-pitfalls/CHANGELOG 同步；决策登记 PR 的本地实施、commit、push、创建 PR；#62/#63 resolution 与关闭（merge 后） | 用户 | 2026-12-23 | 用户指示「本项目不再依赖 ai-project-discovery 的外部反馈。假设 consumer 成功。继续演进」及决策延迟论述；第 9 条逐字措辞确认；migration §1 第 2 条修订文本确认 | merge 未授权，CI 绿后须再问；不含 activation 实施、Phase C/D 或分支删除 |
 | 高标准临时自我实现桥与 opt-in 切换方向（D-0044） | activation 前 opt-in pilot profile 照 D3 冻结原文、如实 partial mapping、事件驱动切换回 opt-in 依赖 | 用户 | 2026-12-23 | 用户指示临时方案 wrapper 自我实现、v2 后改回 opt-in 依赖、检测自定义 mapping 与切换；决策点 A/B 与触发器口径确认 | 方向级批准；对应 CR 文档本身仍须 review；约束区身份块改造未预授权 |
+| 第 9 条上升模板通用约束（D-0045） | `assets/AGENTS.template.md` 核心不变量新增泛化条目与占位符顺延、DECISIONS 登记、并入决策登记 PR 的 commit 与 push；issue #67 登记 | 用户 | 2026-12-23 | 用户裁决「应该上升」及「开一个 issue 记录文档角色二分机制需求」 | principles.md 与本仓 AGENTS.md 第 9 条不改动；merge 仍未授权；#67 机制设计结论不预授权 |
