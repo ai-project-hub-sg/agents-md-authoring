@@ -19,7 +19,7 @@
 <!-- normativity: normative -->
 
 1. **additive only**：v2 artifact 的引入不得覆盖、重命名或删除 v1 active artifact（`governance-contract.json` 及 v1 scripts/references）；v1 在兼容窗口内保持完全可用。
-2. **consumer 先行**：任何 active 切换以至少一个 consumer 完成 v2 支持并验证为前置；v1 退役（Phase 4）不属于本 CR 范围，不由 Phase 2/3 预批准。
+2. **consumer 验证平行化**（2026-12-23 修订，依据 D-0043）：consumer validation 是与 activation 平行推进的验证轨道，不再构成 active 切换的阻塞性前置；activation 后发现的协议缺陷经外部 issue 报告、fix 分支与 spec PATCH 版本向前修正。v1 退役（Phase 4）不属于本 CR 范围，不由 Phase 2/3 预批准。（原文「consumer 先行：任何 active 切换以至少一个 consumer 完成 v2 支持并验证为前置」被本修订取代；Phase 4 前置条件不在本修订范围内，届时按变更控制评估。）
 3. **双栈可辨**：coverage artifact 显式记录 `protocol.major`；禁止把 v1 artifact 静默当 v2 消费或反向。
 4. **回滚方向安全**：v2 activation 后若发现阻断缺陷，consumer 可回退 v1 消费路径，因为 v1 artifact 始终未被破坏。
 5. **无大爆炸**：Phase 2（设计/实施 v2 artifact）、Phase 3（业务脚本迁往工具仓）、Phase 4（v1 退役）顺序执行，不合并。
@@ -94,7 +94,7 @@ Phase 4（v1 退役）             前置：consumer 迁移完成 + dogfooding �
                               覆盖降级的决策记录；不属于本 CR 范围
 ```
 
-1. Phase 2b/2c/2d 的划分是设计指导，实际执行的工作打包可以合并或进一步拆分，但「consumer 验证先于 activation」「activation 先于 v1 任何削弱」两条顺序不可颠倒。
+1. Phase 2b/2c/2d 的划分是设计指导，实际执行的工作打包可以合并或进一步拆分。（2026-12-23 修订，依据 D-0043：）「consumer 验证先于 activation」顺序解除——consumer validation 改为与 activation 平行推进的验证轨道，不再构成 activation 前置；activation 后发现的协议缺陷按 issue → fix 分支 → spec PATCH 版本向前修正。「activation 先于 v1 任何削弱」顺序保留，不可颠倒。
 2. activation 的权威定义在 v2 设计第 2.2 节（仅此一处，本节不重述）：artifact 位置移动是唯一 artifact 变更；SKILL.md 路由接入与 `governance-contract.md` 边界小节改写是伴随的仓库文档 wiring，在 activation 同次变更中呈现 diff 但不属 artifact 变更。激活前任何文档不得把 v2 描述为现行义务。
 3. **activation 对存量项目的影响如实披露（修正上轮高估）**：v1 coverage artifact **没有 `protocol` 字段**——存量 v1 项目的 pin 只能靠发现协议的 `companion.contract_version` 主版本回退推导，且前提是该项目的 v1 coverage **确实被持久化保存**（v1 允许不保存）。因此 activation 后：(a) 保存了 v1 coverage 的项目自动 pin 到 1，升级是显式决策；(b) 未保存 v1 coverage 的项目无 pin 证据，默认按 v2 评估，须一次性完成 `decision_log` capability 映射等接入动作——这个一次性成本是 activation 的真实代价，consumer 迁移指南必须以醒目方式告知；(c) 项目级 pin 的最可靠形态是 decision_log 中的显式协议版本决策，迁移指南应引导存量项目在 activation 前写入该决策而非依赖 coverage 残留。
 
@@ -119,7 +119,7 @@ ai-project-discovery 当前 v1 依赖点（现场核查事实）：
 2. 实现 v2 三态求值与 capability/mapping 处理，用 `contract/v2/test-vectors.json` 自检。
 3. 双栈运行：同项目分别产出 v1/v2 coverage，人工比对差异清单。
 4. dogfooding：在真实项目（含本仓库自身）完成至少一轮 v2 覆盖生成与人工审核。
-5. 以上证据齐备后，才允许进入 v2 activation 阶段；activation 后 consumer 按发现协议优先级消费（无 pin 证据时默认 v2），v1 pin 与显式回退入口保留。
+5.（2026-12-23 修订，依据 D-0043：）以上证据清单仍作为 consumer validation 验收口径继续收集，但不再构成 activation 前置；activation 后发现的协议缺陷经 fix 分支与 spec PATCH 版本向前修正。activation 后 consumer 按发现协议优先级消费（无 pin 证据时默认 v2），v1 pin 与显式回退入口保留。
 
 约束：consumer 仓库的实现节奏与技术路线归该仓库自主变更控制；本设计只定义协议侧接口与验证证据要求，不规定其代码结构。
 

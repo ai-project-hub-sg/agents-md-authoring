@@ -52,7 +52,7 @@ agents-md-authoring/
 D-0042 批准的目标架构为四层：核心协议（core contract）、命名 Profiles、实现工具 companions、项目实例。当前处于过渡态：
 
 - **active**：v1.x 单层 contract（`governance-contract.json` + `references/governance-contract.md`）。
-- **draft 待激活**：v2 框架与首个 Profile（CR-0038）。spec prose（`references/governance-contract-v2.md`、`references/profiles/git-identity-governance.md`）字节已冻结并与 artifact hash 配对；机器 artifact 落稿于仓库根 `contract-draft/v2/`（skill-root 分发树外，对发现协议不可见），active 状态由位置表达——activation（纯 `git mv` 入 `<skill-root>/contract/v2/`）是 CR-0038 内阶段，以 2c consumer 验证证据为前置；迁移设计文档（`references/governance-v1-v2-migration.md`）保留 `artifact-status` 标记至 activation 按普通文档维护。不接入 `SKILL.md` 路由。
+- **draft 待激活**：v2 框架与首个 Profile（CR-0038）。spec prose（`references/governance-contract-v2.md`、`references/profiles/git-identity-governance.md`）字节已冻结并与 artifact hash 配对；机器 artifact 落稿于仓库根 `contract-draft/v2/`（skill-root 分发树外，对发现协议不可见），active 状态由位置表达——activation（纯 `git mv` 入 `<skill-root>/contract/v2/`）是 CR-0038 内阶段；consumer validation 为平行验证轨道，不再构成 activation 前置（2026-12-23 修订，依据 D-0043）；迁移设计文档（`references/governance-v1-v2-migration.md`）保留 `artifact-status` 标记至 activation 按普通文档维护。不接入 `SKILL.md` 路由。
 - 后续阶段：v2 implementation/activation（Phase 2）→ 业务脚本迁往 `agents-md-governance-tools`（Phase 3，不属于 CR-0038）→ v1 退役（Phase 4，须 consumer 迁移完成前置，不属于 CR-0038）。
 
 ## 关键数据流

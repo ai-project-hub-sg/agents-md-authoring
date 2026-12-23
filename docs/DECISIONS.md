@@ -562,6 +562,39 @@
 - 影响：CR-0036 标记 superseded——其枚举约定块+行为表设计作为 Phase 2 身份治理 Profile 的设计素材保留，其 GIT_GOVERNANCE 过期文本修正部分被 Phase 1（CR-0037）吸收；author-drift-guard 收到协议规范移交 issue（ai-project-hub-sg/author-drift-guard#1），实现归该仓库自主；重构批组执行追踪为 umbrella issue #57。各 Phase 的具体 CR 仍须逐个 review 批准，本决策不构成预先批准。
 - 回滚/变更条件：Phase 1 为零破坏仓内整顿可逐项 revert；Phase 2/3 启动后如需调整方向，按新 CR/决策处理。
 
+### D-0043：v2 activation 与外部 consumer 验证解绑——决策延迟代价高于错误决策
+
+- 日期：2026-12-23
+- 状态：approved
+- 决定：解除 migration 设计「consumer 验证先于 activation」的顺序约束——consumer validation 降级为与 activation 平行推进的验证轨道，不再构成 activation 或任何 active 切换的阻塞性前置；「activation 先于 v1 任何削弱」顺序保留，不可颠倒。activation 后发现的协议缺陷按外部 issue 报告 → fix 分支 → spec PATCH 版本演进向前修正（PR #61 为首次实例）。本原则同时落地为本仓 `AGENTS.md` 约束区第 9 条（逐字措辞经用户确认），作为约束区变更的决策依据。
+- 背景/问题：activation 以「2c consumer 验证证据」为硬前置，而 consumer 验证依赖外部仓库 ai-project-discovery 的工作节奏——其 consumer 实现虽已基本完成但相对 main 零提交、两线混杂，activation 因此被外部验证节奏劫持 9 天（2026-12-14 → 12-23）。期间无协议本身阻断缺陷的证据，停滞纯由等待外部配合产生；不决策造成的停滞代价比可修正的错误决策更高，且等待期间不产生任何新信息。
+- 替代方案：继续等待外部 consumer 验证完成再 activation——停滞无截止时间、不产生信息，否决；推翻 v2 设计重来——无证据表明设计存在阻断缺陷，否决。
+- 批准证据：用户 2026-12-23 指示「本项目不再依赖 ai-project-discovery 的外部反馈。假设 consumer 成功。继续演进」，并论述错误决策可经外部 issue 报告和 fix 分支修正、不决策的停滞代价更高；约束区第 9 条逐字措辞经用户确认。
+- 影响：`references/governance-v1-v2-migration.md` §1 第 2 条/§3 第 1 条/§4 第 5 步修订为平行轨道口径；CR-0038 追加前提修订说明（原文保留、明确被取代）；`docs/ARCHITECTURE.md` 同步；`AGENTS.md` 约束区新增第 9 条；`references/common-pitfalls.md` 新增复盘条目；issue #62/#63 在决策登记 PR merge 后按本决策写 resolution 并关闭。风险边界：v1 原地 active 不受影响；v2 core 仅 8 条底线义务，误伤面小；activation 是纯位置移动可 `git mv` 回滚；最大 spec 缺陷类别已经 PR #61 shook out。
+- 回滚/变更条件：activation 后若发现阻断级协议缺陷，consumer 回退 v1 消费路径、artifact 位置移回 `contract-draft/v2/`；缺陷经 fix 分支与 PATCH 版本向前修正而非撤销决策本身。若外部验证证据日后证明「假设 consumer 成功」不成立，按同一 fix-forward 路径处理，不逆转 activation 时序决策。
+
+### D-0044：高标准临时自我实现桥与 opt-in 切换测试
+
+- 日期：2026-12-23
+- 状态：approved
+- 决定：本仓在 v2 activation 前 opt-in pilot profile `git-identity-governance`（照 profile §9 D3 冻结原文执行，零 spec 修订，最快路径）；自定义 mechanism 采用如实 partial mapping——以本仓现有脚本加 agent 人工核对为机制本体，不写新实现代码，coverage 对 `identity-drift-enforcement` 维度诚实标注 partial/unknown；不重复建设 author-drift-guard 在途实现。mapping 切换回 opt-in 依赖的触发器为事件驱动：v2 重构完成后、author-drift-guard 等 conforming implementation 证据到达时执行切换 PR。本过程刻意 dogfooding project_custom mapping 与 mapping 切换两条 v2 核心路径。
+- 背景/问题：pilot profile 的高标准要求（identity drift enforcement）完整实现尚在 author-drift-guard 在途，若以完整实现为 opt-in 前置，activation 将继续被外部节奏绑定（与 D-0043 解除的劫持同源）；但 D3 绑定要求本仓 opt-in 不晚于 v2 activation，且约束区身份块改造与 opt-in 同步。高标准层因此需要一座有时限、有退出条件的临时桥。
+- 替代方案：等 author-drift-guard conformance 证据到达再 opt-in——继续外部依赖，与 D-0043 原则直接冲突，否决；本仓自行完整实现 drift enforcement——重复建设外部在途工作，且实现归 author-drift-guard 仓库自主，否决。
+- 批准证据：用户 2026-12-23 指示先完成 v2 重构、高标准暂时用临时方案（将原有方案 wrapper 成本项目自己实现）、v2 重构完成后改换回 opt-in 依赖、顺便检测自定义 mapping 与切换 opt-in 是否有问题；三项确认（决策点 A activation 前 opt-in 照 D3 冻结原文、决策点 B/A1 如实 partial mapping、约束区第 9 条措辞）；切换触发器口径经用户确认为事件驱动（外部实现证据到达）。
+- 影响：本仓 dogfooding 与高标准临时自我实现桥单独立 CR 送审（编号经用户确认为下一序号，文件创建前本文不引用），方向以本条先行登记；CR 文档本身仍须 review 批准后才实施；约束区身份块改造未预授权，实施前须展示最小 diff 并获当次确认（核心不变量 8）；mapping 切换 PR 属事件驱动后续，届时逐项授权。
+- 回滚/变更条件：若 partial mapping 暴露协议表达缺陷，按 D-0043 的 fix-forward 路径修正 spec；若 conforming implementation 长期不成熟，重新评估高标准安置，不无限期维持临时桥而不决策。
+
+### D-0045：核心不变量第 9 条上升为模板通用约束——传播裁决与传播分析缺口登记
+
+- 日期：2026-12-23
+- 状态：approved
+- 决定：D-0043 落地的本仓约束区第 9 条定性为**应上升的通用治理原则**，其泛化形式写入 `skills/agents-md-authoring/assets/AGENTS.template.md` 核心不变量通用清单（模板原第 9 条占位符顺延为第 10 条）；失败模式的深度案例与根因仍由 `references/common-pitfalls.md` 第 37 条承载，模板行保持克制不复制案例细节；`references/principles.md` 不改动——其定位为 AGENTS.md 编写原则而非治理行为原则，且重复承载同一原则违反单一权威来源。
+- 背景/问题：第 9 条登记批把不变量插入本仓约束区时，执行方案与实施均未提出传播评估问题；用户在 review 中指出本仓 AGENTS.md 核心内容与 skill 传播面存在通道，「该变更与 skill 无关」的定性错误。核查确认：`assets/AGENTS.template.md` 核心不变量节确实承载泛化传播面（模板清单与本仓清单为筛选式泛化关系，既非镜像复制也非彼此无关，模板末条为项目特有占位符）；传播评估缺口真实存在。
+- 替代方案：定为项目特有约束、仅以 pitfall 37 承载泛化教训——用户裁决否决（该原则对 agent 运营的项目普适，缺失代价高于纳入代价）。
+- 批准证据：用户 2026-12-23 裁决「应该上升」；模板传播面事实核查（模板核心不变量节、CR 模板下游传播机制）于当次对话展示。
+- 影响：`assets/AGENTS.template.md` 核心不变量新增第 9 条泛化表述、占位符顺延；本仓 `AGENTS.md` 第 9 条原文不变（其逐字措辞已经用户确认，模板化是下游起点变化、不影响本仓约束区权威）。传播缺口暴露的机制性问题——skill 生产仓缺少区分项目自身治理文档与 skill 承载文档的角色机制、转换规则与对应关系登记——经用户指示登记为 issue #67 后续梳理，不属本决策实施范围；本决策不预授权 #67 的任何机制设计结论。
+- 回滚/变更条件：若下游采用反馈表明该条普适性不足或措辞引发误用，按变更控制修订模板。
+
 ## 人工批准记录
 
 | 批准对象 | 批准范围 | 批准人/来源 | 日期 | 证据 | 备注 |
@@ -613,3 +646,6 @@
 | CR-0035 skill 源仓库目录更名 skills/ 并沉淀布局治理规范 | 本地实施、commit、push、创建 PR、CI 绿后 merge；本机 junction 迁移；tracking issue #54 | 用户 | 2026-12-07 | 用户指示“cr-0035review通过，执行到合并入main” | 不覆盖分支删除、release/tag、远端设置、companion 仓库整改或后续 CR 实施 |
 | 协议分层重构方向（四层/单一工具包/contract v2） | D-0042 三项拍板与重构启动；CR-0036 superseded 拆解；调研文件归档 retained-inputs/ | 用户 | 2026-12-08 | 用户指示「决策为 四层 一个工具 v2立项」「将调研分支三个文件放入永久保存的保存文件夹进行保存」「开始进入重构阶段」 | 各 Phase CR 逐个 review；不构成预先批准 |
 | CR-0037 Phase 1 仓内无损边界整顿实施 | 本地实施、commit、push、创建 PR、CI 绿后 merge；契约 MINOR 1.5.0→1.6.0；tracking 归 umbrella #57 | 用户 | 2026-12-08 | 用户指示「批准cr-0037」 | 不覆盖分支删除、release/tag、Phase 2/3 立项、contract v2 设计或约束区变更 |
+| activation 与外部验证解绑及决策延迟原则（D-0043） | migration 三处修订为平行轨道、AGENTS 约束区新增第 9 条、CR-0038 前提修订、ARCHITECTURE/common-pitfalls/CHANGELOG 同步；决策登记 PR 的本地实施、commit、push、创建 PR；#62/#63 resolution 与关闭（merge 后） | 用户 | 2026-12-23 | 用户指示「本项目不再依赖 ai-project-discovery 的外部反馈。假设 consumer 成功。继续演进」及决策延迟论述；第 9 条逐字措辞确认；migration §1 第 2 条修订文本确认 | merge 未授权，CI 绿后须再问；不含 activation 实施、Phase C/D 或分支删除 |
+| 高标准临时自我实现桥与 opt-in 切换方向（D-0044） | activation 前 opt-in pilot profile 照 D3 冻结原文、如实 partial mapping、事件驱动切换回 opt-in 依赖 | 用户 | 2026-12-23 | 用户指示临时方案 wrapper 自我实现、v2 后改回 opt-in 依赖、检测自定义 mapping 与切换；决策点 A/B 与触发器口径确认 | 方向级批准；对应 CR 文档本身仍须 review；约束区身份块改造未预授权 |
+| 第 9 条上升模板通用约束（D-0045） | `assets/AGENTS.template.md` 核心不变量新增泛化条目与占位符顺延、DECISIONS 登记、并入决策登记 PR 的 commit 与 push；issue #67 登记 | 用户 | 2026-12-23 | 用户裁决「应该上升」及「开一个 issue 记录文档角色二分机制需求」 | principles.md 与本仓 AGENTS.md 第 9 条不改动；merge 仍未授权；#67 机制设计结论不预授权 |
