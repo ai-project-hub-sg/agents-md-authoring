@@ -29,6 +29,15 @@
       ]
     },
     {
+      "id": "identity-roster",
+      "description": "身份名单（roster）数据权威：本仓库认可的合法作者身份条目（layer-4 实例数据）；roster 语义与 mutation policy 的政策权威在 docs/GIT_GOVERNANCE.md 身份名单节",
+      "authority": "governance/identity-roster.jsonl",
+      "forbiddenElsewhere": [],
+      "allowedIn": [
+        "governance/identity-roster.jsonl"
+      ]
+    },
+    {
       "id": "commit-policy",
       "description": "commit message 结构、语言、正文与验证要求",
       "authority": "docs/COMMIT_MESSAGES.md",

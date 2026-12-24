@@ -60,6 +60,7 @@
 
 | 时间 | 事故 | 处置 | 状态 |
 |---|---|---|---|
+| 2026-12-24 登记（事发 2026-12-03） | 作者身份漂移事件：本机两个 update-branch merge commit 使用了非本机登记创作身份的一次性身份，与 CR-0020 流程偏差同期；按防回泄原则去细节化登记，不记录身份字符串细节（该身份在 git 历史本身中可查） | 用户 2026-12-23 裁决：该身份为本人一次性使用身份，不入 roster（roster 是面向未来的合法性认可）；历史不改写，仅定性登记；防漂移机制经 CR-0039 阶段 1 建立——roster 单一权威、约束区两重期望语义与 push 前人工核对（D-0046/D-0047）；未来该身份再现由暂停+询问门处置 | resolved |
 | 2026-12-08 | umbrella tracking issue 重复创建：创建脚本对非幂等 POST 盲重试，首次提交实际成功（#56）但响应在网络抖动中丢失，重试产生 #57；两份正文一致 | #56 已写 closeout 说明并关闭互链，#57 为权威版本；整改：非幂等写操作禁止盲重试，重试前必须先查询目标是否已创建（PR 创建脚本已按此改造） | resolved |
 | 2026-12-07 发现 | CR-0020 实施流程偏差：stacked/update-branch merge 造成 main 历史循环指向和低可读 merge 正文；测试矩阵一度从 76 回退到 74；issue #22 被 `Closes` 在 PR #26 和 closeout 前自动关闭；阶段 comment 未按设计书写 | 已用 PR #26 恢复测试并在 issue #22 写 correction comment；CR-0021 修正协议，不改写 main 历史 | resolved |
 | 2026-12-04 发现 | pre-push hook 注入的 `GIT_DIR` 等环境变量泄漏进门禁测试子进程：合成仓库的 git init/branch/commit 被重定向到真实仓库，分支 ref 被垃圾提交覆盖、共享 config 被写入 bare 与 tester 身份、HEAD 被移到合成分支 | push 被门禁中止，远端零污染；经 reflog/备份完整恢复，零数据损失；根因修复 `fix(prepush)`（子进程统一净化 GIT_*）+ 独立回归测试已随 PR #15 合并；追溯登记见 CR-0017 | resolved |

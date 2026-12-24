@@ -7,6 +7,7 @@
 | 状态使用规则、长期人工控制基线、外部事实索引、未决事项和事故记录 | `docs/PROJECT_STATUS.md` | 简短链接或引用；不复制执行进度或验证流水 |
 | 用户批准、项目决策、替代方案 | `docs/DECISIONS.md` | 摘要引用，不复制完整证据 |
 | 作者身份、AI 署名、push/merge 权限、远端传输与凭据边界 | `docs/GIT_GOVERNANCE.md` | AGENTS 顶部即时摘要 |
+| 身份名单（roster）身份条目实体 | `governance/identity-roster.jsonl`（数据权威，位置登记于 `docs/authority-registry.json`）；roster 语义与 mutation policy 的政策权威为 `docs/GIT_GOVERNANCE.md` 身份名单节 | 任何文档不复制身份取值与文件路径；约束区只承载行为红线语义 |
 | GitHub issue/PR/merge/push/pull/fetch 的操作顺序、通道选择、项目身份绑定与凭据使用 | `docs/GITHUB_OPERATIONS.md` | 其他文档引用；政策细节仍归 GIT_GOVERNANCE/COLLABORATION/CI_CD |
 | execution tracking issue 时点制度、CR `执行追踪` 字段、commit/PR 引用、中断恢复、closeout 与缺失 reconciliation 边界 | `docs/COLLABORATION.md` | GITHUB_OPERATIONS 只写操作顺序/通道/凭据；GIT_GOVERNANCE 只引用 merge/closeout 政策 |
 | 许可证文本与选择/批准证据 | `LICENSE`（法律文本）；`docs/DECISIONS.md`（选择理由与批准证据） | README 只引用，不单独解释 |
