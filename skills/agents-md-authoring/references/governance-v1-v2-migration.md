@@ -1,10 +1,6 @@
-<!-- artifact-status: design-not-active -->
-
 # Governance Contract v1→v2 迁移设计
 
-> ⚠️ **状态：design-not-active**。本文件是 CR-0038 的迁移设计草案，供 review。
-> 它不描述已发生的迁移：active 协议仍是 v1.x（`governance-contract.json` + `references/governance-contract.md`），
-> 本文不接入 `SKILL.md` 按需路由。v2 activation 前，本文所有步骤都只是设计。
+> **状态**：v2 core artifact 已按 CR-0038 Phase 2d 移入 `<skill-root>/contract/v2/` active 位置；v1 在兼容窗口内保持 active。本文是 v1→v2 处置矩阵、并存/切换/回滚、consumer 迁移与 provided_assets 跨阶段处置的权威。v1 退役仍属 Phase 4，不由本文预批准。
 
 ## 权威边界
 
@@ -150,10 +146,10 @@ v1 现实：`provided_assets.scripts` 逐条登记本仓 scripts 相对路径，
 
 <!-- normativity: normative -->
 
-1. `assets/AGENTS.template.md` 现行约束区模板把作者身份取值以 `<name> <<email>>` 形占位写入约束区（第 7 行）。pilot profile 确立「取值零硬编码 + 机制/指针式约束块」后，模板须在 v2 activation 前完成改造或明确迁移路径；该改造是 activation 的依赖项，另见 profile 设计文档第 9 节。本 CR 只登记依赖，不改模板。
-2. 本仓库自身 AGENTS.md 约束区当前嵌有本地作者身份取值。本仓库 opt-in pilot profile（dogfooding）时，约束区须按 profile 改造为机制+指针形式——约束区变更须按既有规则单独明确授权，不在 Phase 2 任何 CR 中预授权。
-3. `references/git-identity-and-remote-transport.md` 中属 profile 层的高标准细则（身份机制枚举、漂移处置），在 profile 激活后从该 reference 降级为指向 profile 的引用，避免双权威；核心初始化规则（首次提交显式确认身份）留 core 语义。具体文本迁移在 activation 阶段实施。
-4. `SKILL.md` 在 activation 前不得新增任何指向 v2 设计文档的路由入口；activation 阶段才接入路由。activation 时还须同步修正两处正文（否则变成假陈述）：(a) 「`scripts/` 分两层：协议一致性工具（`evaluate/validate_governance_*`……）」——v2 协议工具位于 `contract/v2/` 而非 scripts/；(b) 「v1.x 中它是推荐而非强制格式」（coverage）——v2 对 consumer 已升级为必需互操作格式。两处修改在 activation 同次变更中呈现 diff。
+1. `assets/AGENTS.template.md` 原约束区模板把作者身份取值以 `<name> <<email>>` 形占位写入约束区。pilot profile 确立「取值零硬编码 + 机制/指针式约束块」后，该模板与配套 `assets/GIT_GOVERNANCE.template.md` 已在 v2 activation 同次变更中改造为机制+指针形式（约束区不含身份取值、roster 条目或机器文件位置，并保留 conforming/legacy 兼容的 `每次单独询问` 独立行）；后续实例化项目可按项目机制裁剪，但不得恢复取值硬编码。
+2. 本仓库自身 AGENTS.md 约束区原嵌有本地作者身份取值；该约束区已在 CR-0039 本仓 opt-in pilot profile 时按授权改造为机制+指针形式。约束区变更规则不因 v2 activation 放宽。
+3. `references/git-identity-and-remote-transport.md` 中属 profile 层的高标准细则（身份机制枚举、漂移处置）已在 activation 同次变更中降级为指向 profile 的引用，避免双权威；核心初始化规则（首次提交显式确认身份）保留为 core 语义。
+4. `SKILL.md` 已在 activation 同次变更中接入 v2 路由，并同步修正两处正文：(a) v2 协议工具位于 `contract/v2/` 而非 `scripts/`；(b) v2 coverage 对 consumer 是必需互操作格式，不再沿用 v1.x 的推荐级表述。
 
 ## 8. 回滚与失败处置
 

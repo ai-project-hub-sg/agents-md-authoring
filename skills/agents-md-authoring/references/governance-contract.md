@@ -1,8 +1,10 @@
 # Governance Contract 语义与消费规则
 
-`governance-contract.json` 是本 skill 提供给 companion/consumer skill 的机器可读治理契约。它解决的问题是：其他 skill 不应再硬编码第二份治理清单，而是逐项枚举 contract items 来生成目标项目的治理覆盖。
+`governance-contract.json` 是本 skill 提供给 companion/consumer skill 的 **v1 legacy** 机器可读治理契约。它解决的问题是：选择 v1 消费路径的 skill 不应再硬编码第二份治理清单，而是逐项枚举 contract items 来生成目标项目的治理覆盖。
 
-> ℹ️ **v2 设计状态（信息性告示）**：contract v2 与 Profile 框架的设计文档已存在但 **design-not-active**——`references/governance-contract-v2.md`、`references/governance-v1-v2-migration.md`、`references/profiles/git-identity-governance.md`（CR-0038）。它们不是现行协议；active 协议以本文与 `governance-contract.json`（v1.x）为唯一权威。consumer 与检查脚本不得按 v2 设计文档执行；v2 activation 需另行 CR。
+> ℹ️ **contract v2 已激活（兼容窗口）**：v2 core artifact 位于 `contract/v2/core.json`，语义权威为 `references/governance-contract-v2.md`；首个 Profile `git-identity-governance` 位于 `profiles/git-identity-governance/`。v1（本文 + `governance-contract.json`）在兼容窗口内仍保持 active，退役属于 Phase 4、尚未发生。
+>
+> consumer 的 protocol major 选择、失败语义与迁移路径以 `references/governance-contract-v2.md` 和 `references/governance-v1-v2-migration.md` 为准；本文继续作为 v1 语义权威，不再单独声明“唯一 active 协议”。
 
 ## 权威边界
 

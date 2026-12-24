@@ -31,13 +31,14 @@ metadata:
 默认不预读全部；做到哪一步读哪一份：
 
 - 原则与事实分类：`references/principles.md`；共性问题复盘：`references/common-pitfalls.md`
-- 文件骨架决策：`references/required-files.md`（人类解释权威）+ `governance-contract.json`（机器枚举权威）
+- 文件骨架决策：`references/required-files.md`（人类解释权威）+ `governance-contract.json`（v1 机器枚举权威）
 - Git 身份/远端传输：`references/git-identity-and-remote-transport.md`；分支与 PR 门禁：`references/branching-and-pr-gates.md`；commit 规范：`references/commit-messages.md`
 - 约束区 mutation 授权：`references/agents-mutation-guard.md`
-- companion 消费契约语义：`references/governance-contract.md`
+- companion 消费契约语义：v1 `references/governance-contract.md`；v2 `references/governance-contract-v2.md`；迁移/兼容窗口 `references/governance-v1-v2-migration.md`
+- git 身份治理 Profile：`references/profiles/git-identity-governance.md` + `profiles/git-identity-governance/profile.json`（项目 opt-in 后生效）
 - 模板：`assets/`（根文件、状态、决策、Git 治理等）；检查脚本：`scripts/`
 
-`scripts/` 分两层：**协议一致性工具**（`evaluate/validate_governance_*` 与 test vectors——协议的验钞机，consumer 应原样使用）与**业务检查参考实现**（其余脚本——可复制可替换，项目化调整后等价实现同样满足治理要求；安装器同属参考实现性质）。
+`scripts/` 分两层：**v1 协议一致性工具**（`evaluate/validate_governance_*` 与 test vectors）与**业务检查参考实现**（其余脚本——可复制可替换，项目化调整后等价实现同样满足治理要求；安装器同属参考实现性质）。v2 协议一致性工具位于 `contract/v2/`，不在 `scripts/`。
 
 ## 不可违反的原则
 
@@ -127,23 +128,33 @@ metadata:
 
 ### 7. 机器化验证
 
-按项目规模从 `scripts/` 参考实现选择检查臂并接入 CI/prepush：markdown 链接、文档地图完整性、stale phrase、secret scan、commit message 结构、git policy、branch ownership/freshness、open-main-PR gate、约束区 mutation guard、version 一致性、skill 仓库布局、PROJECT_STATUS 活状态语义等。各检查臂的语义与接入方式见对应脚本 docstring 与 references；治理要求的机器枚举权威是 contract，不是本清单。
+按项目规模从 `scripts/` 参考实现选择检查臂并接入 CI/prepush：markdown 链接、文档地图完整性、stale phrase、secret scan、commit message 结构、git policy、branch ownership/freshness、open-main-PR gate、约束区 mutation guard、version 一致性、skill 仓库布局、PROJECT_STATUS 活状态语义等。各检查臂的语义与接入方式见对应脚本 docstring 与 references；治理要求的机器枚举权威是项目当前 protocol major 对应的 contract artifact，不是本清单。
 
-复制 `scripts/` 中的通用脚本时必须项目化：路径、分支名、文档名、豁免规则都要按实际调整；不要保留不适用的硬编码。`validate_governance_coverage.py` 依赖同目录的 `evaluate_governance_contract.py`；CLI 入口还依赖同目录内部 `_console_output.py` 固定 stdout/stderr UTF-8 输出。复制时必须一起复制所需依赖，或显式项目化等效实现。
+复制 `scripts/` 中的通用脚本时必须项目化：路径、分支名、文档名、豁免规则都要按实际调整；不要保留不适用的硬编码。`scripts/validate_governance_coverage.py` 依赖同目录的 `evaluate_governance_contract.py`；CLI 入口还依赖同目录内部 `_console_output.py` 固定 stdout/stderr UTF-8 输出。复制时必须一起复制所需依赖，或显式项目化等效实现。v2 协议工具请从 `contract/v2/` 整体复制或引用，不与 v1 脚本混用。
 
 ### 8. companion/consumer 的 machine-readable contract
 
-当其他 skill 把本 skill 作为治理依赖（companion）消费时，不得硬编码第二份治理清单；必须读取本 skill 根目录的 `governance-contract.json` 并逐项枚举：
+兼容窗口内 v1/v2 artifacts 并存，protocol major 选择不得硬编码：显式输入 > decision_log 协议决策 > 持久化 coverage 推导 > 默认 prefer-v2；完整发现、pin 与失败语义见 `references/governance-contract-v2.md` §2.2，迁移规则见 `references/governance-v1-v2-migration.md`。v1 legacy artifact 是根 `governance-contract.json`；v2 core artifact 是 `contract/v2/core.json`。两者同时 active，禁止把一者当另一者解析或静默 fallback。
+
+v2 消费路径：
+
+- 机器枚举权威是 `contract/v2/core.json`；语义权威是 `references/governance-contract-v2.md`；profile 语义与 manifest 分别见 `references/profiles/` 与 `profiles/`。
+- consumer 逐项枚举 core obligations/capabilities/predicates 与项目 opt-in 的 profile manifest，不硬编码第二份治理清单。
+- capability mapping 按 `project_custom` > `profile_default` > `core_default`；`decision_log` 无 core 默认，缺失时必须询问并记录。
+- v2 coverage 是 consumer 必需互操作格式，包含 `protocol.major`、`selected_by`/`pin_ref`、capability mappings、opt-in profiles 与分维度 completion；schema/validator 在 `contract/v2/`。
+- `contract/v2/evaluate.py`、`validate_core.py`、`validate_coverage.py` 与 `test-vectors.json` 是协议一致性工具；consumer 应原样使用或用 test vectors 自检等价实现。
+
+v1 legacy 消费路径：
 
 - contract 拥有机器枚举事实：治理项 ID、必备级别、适用条件、证据类型、资产清单。
 - `references/required-files.md` 拥有人类可理解的解释与裁剪原则。两者冲突时标记冲突并走变更控制，不得自行选择。
 - 谓词三态求值、unknown fail-closed、版本兼容规则、canonical hash、coverage artifact 和 companion 定位/失败语义见 `references/governance-contract.md`。
 - `scripts/evaluate_governance_contract.py` 是协议参考求值器，只处理 hash、版本、`applies_when` 三态求值和逐项枚举；它不是完整 consumer，不扫描目标仓库或生成治理文档。
 - `references/governance-contract-test-vectors.json` 是跨语言 test vectors；consumer 应用它自检三态逻辑、fail-closed 和 MINOR 新 item 自动枚举。
-- `references/governance-coverage.schema.json` / `governance-coverage.example.json` / `scripts/validate_governance_coverage.py` 定义并验证推荐的 machine-readable coverage artifact；v1.x 中它是推荐而非强制格式。
+- `references/governance-coverage.schema.json` / `governance-coverage.example.json` / `scripts/validate_governance_coverage.py` 定义并验证 v1 推荐的 machine-readable coverage artifact；该推荐级表述只适用于 v1，不得外推到 v2。
 - contract version 与本 skill 项目版本号（根 `VERSION`）相互独立：前者描述机器接口兼容性，后者描述产物演进。
 
-本 skill 自用场景（直接为某个项目编写/审计 AGENTS）可以不解析 JSON，但治理项判断必须与 contract/required-files 一致；`scripts/validate_governance_contract.py` 负责双向防漂移。
+本 skill 自用场景（直接为某个项目编写/审计 AGENTS）可以不解析 JSON，但治理项判断必须与适用 contract/required-files 一致；`scripts/validate_governance_contract.py` 负责 v1/required-files 双向防漂移，`contract/v2/validate_core.py` 负责 v2 artifact/profile 结构校验。
 
 ### 9. 交付审核包
 
