@@ -18,6 +18,21 @@
 
 `git -c user.name=... -c user.email=...` 逐提交显式传入仅作为 repo-local 尚未写入环境的过渡操作，不是本仓库默认形态。「不修改 git config」是 agent 运行环境通用约束（防止未经批准擅改机器状态），不是本仓库治理依据；本仓库写入 repo-local config 已经用户明确授权，与该约束不冲突。
 
+push 前作者身份核对执行两重期望（对应约束区行为红线）：outgoing 提交作者逐 commit 与本机当前 repo-local git config 生效取值比对；与本机推送历史身份比对（上次 push 引入作者为人工近似基准）；roster 合法集合对照（数据位置经 `docs/authority-registry.json` 解析），名单成员资格不单独构成放行理由；任一不一致即暂停并询问。机制自动化缺位期间本流程由 agent 行为层人工执行，无机器兜底（如实边界见 D-0047）。
+
+## 身份名单（roster）
+
+roster 是项目级合法性认可：列入其中的身份字符串是本仓库认可的合法作者身份。**roster 不构成设备上下文的使用许可**——同一开发者在多台设备上的身份均合法时，某台设备出现另一台设备的身份仍属漂移。设备与身份的绑定关系不落入任何持久 artifact，由每台设备的 repo-local git config 现场表达。
+
+- 数据权威：roster 身份条目实体只有一个权威位置，其路径登记于 `docs/authority-registry.json` 的 `identity-roster` 条（机器验证存在性）；本文不复制身份取值，也不复制文件路径。
+- mutation policy：roster 增删须用户当次明确批准并记录于 [DECISIONS](DECISIONS.md)；agent 不得自行增删。
+- 格式：`identity-roster-jsonl-v1`（author-drift-guard 冻结闭集接口），选用理由为 conforming implementation 原生消费同一文件、mapping 切换零格式迁移（D-0046/D-0047）。
+- 本仓库 `multi_contributor` 谓词值为 true：运营者平台侧 authoring（GitHub 平台 merge commit 作者串）按 profile `git-identity-governance` §5 判定细则第 3 条计入，roster 治理义务适用；判定证据见 D-0046。
+
+## 漂移确认记录事先声明
+
+漂移确认事件（如发生）的去身份化记录位置：[DECISIONS](DECISIONS.md) 人工批准记录表/决策条目——只记计数、处置与理由，不写身份细节（防回泄原则同样适用于历史登记）。机制自动化缺位期间，确认以对话形式人工执行，记录义务不变；机器层事件语义以 author-drift-guard confirmation-event 接口为准，本仓库当前以人工记录承载，不冒充该接口的机器实现。
+
 ## 本地仓库初始化身份确认
 
 如果 agent 应用户要求创建本地 git 仓库，首次提交前必须让用户显式指定具体 `user.name` 和 `user.email`。“使用 github-ai”这类 alias 不是完整答案，必须落实为具体名称和邮箱。全局 git config 只能作为候选，不得静默继承。
@@ -116,3 +131,4 @@ merge API 返回成功不等于工作完成。每次 merge 后必须当场完成
 | 2026-12-04 | GitHub PR merge commit 身份政策确立：不适用例外（平台集成点非贡献者创作） | D-0021；用户审阅 CR-0016 分析后指示“cr-0016按推荐执行” |
 | 2026-12-07 | 删除已合并的 `fix/prepush-unicode-output` worktree/本地/远端分支；merge 后清场改为 tracking issue closeout 与事实源核对，不再追加 PROJECT_STATUS 滞后状态提交 | 用户当次明确授权删除；CR-0020/D-0025 批准活状态模型与 execution tracking 协议 |
 | 2026-12-08 | 身份机制事实修正：repo-local config 已经用户确认生效，删除「当前不写入仓库本地 config」过期文本与取值硬编码字面值；确立取值零硬编码原则（取值权威=git config，文档不复制）；`-c` 逐提交传入降为过渡操作 | CR-0037 实施；用户 2026-12-08 指示设置 repo-local config 并批准 CR-0037 |
+| 2026-12-24 | 新增「身份名单（roster）」与「漂移确认记录事先声明」两节：roster 语义（项目级合法性认可≠设备使用许可）、mutation policy、multi_contributor 判定与 drift 事件去身份化记录位置；作者身份政策节新增 push 前两重期望核对流程段 | CR-0039 阶段 1 实施；用户 2026-12-23 逐项裁决、2026-12-24 授权实施（D-0046/D-0047） |

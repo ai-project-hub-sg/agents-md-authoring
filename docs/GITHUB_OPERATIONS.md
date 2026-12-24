@@ -20,7 +20,7 @@
 | GitHub actor/account | `ai-project-hub-sg` | issue、PR、merge、Checks/API 操作主体 |
 | SSH alias | `github-ai` | Git clone/fetch/pull/push 的 SSH 通道 |
 | Windows credential | `github-ai` | GitHub HTTPS API token 的本机凭据名称 |
-| 本地 commit author | `notebook <ai-project-hub@outlook.com>` | 本地创作提交身份 |
+| 本地 commit author | 以 repo-local git config 生效取值为准（本文不复制取值，`git config user.name`/`user.email` 现场查询） | 本地创作提交身份 |
 | 远端仓库 | `git@github-ai:ai-project-hub-sg/agents-md-authoring.git` | 本项目 Git remote |
 
 项目不枚举、不管理设备上的其他 GitHub 账号或身份。其他身份与本项目无关；若确需其他账号协助，必须由用户当次显式指定账号、凭据和通道。agent 不得自行发现、推断、扫描或复用其他身份。
@@ -62,7 +62,7 @@
 
 1. push 必须有当次明确授权。
 2. push 前运行 `python skills/agents-md-authoring/scripts/check_prepush.py --repo .`，任一失败不得 push。
-3. 按 [GIT_GOVERNANCE](GIT_GOVERNANCE.md) 核对作者身份和 AI 署名政策；本项目不添加 AI 署名，本地创作身份为 `notebook <ai-project-hub@outlook.com>`。
+3. 按 [GIT_GOVERNANCE](GIT_GOVERNANCE.md) 核对作者身份和 AI 署名政策；本项目不添加 AI 署名。作者身份以 repo-local git config 生效取值为准（本文不复制取值）；push 前两重期望核对流程见 GIT_GOVERNANCE 作者身份政策节。
 4. 使用 SSH remote push，例如 `git push -u origin <branch>`；SSH 不可用时停止询问，不静默改 HTTP(S)。
 5. push 后如需创建 PR，继续进行 PR 流程；push 本身不隐含 PR/merge 授权。
 

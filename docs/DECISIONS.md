@@ -595,6 +595,30 @@
 - 影响：`assets/AGENTS.template.md` 核心不变量新增第 9 条泛化表述、占位符顺延；本仓 `AGENTS.md` 第 9 条原文不变（其逐字措辞已经用户确认，模板化是下游起点变化、不影响本仓约束区权威）。传播缺口暴露的机制性问题——skill 生产仓缺少区分项目自身治理文档与 skill 承载文档的角色机制、转换规则与对应关系登记——经用户指示登记为 issue #67 后续梳理，不属本决策实施范围；本决策不预授权 #67 的任何机制设计结论。
 - 回滚/变更条件：若下游采用反馈表明该条普适性不足或措辞引发误用，按变更控制修订模板。
 
+### D-0046：opt-in git-identity-governance 与配套实例声明
+
+- 日期：2026-12-24
+- 状态：approved
+- 决定：本仓 opt-in profile `git-identity-governance`，`opt_in_source` 为 decision_log（v2 §6.3 opt-in 证据首优先级）。version/sha256 **不复制进本决策**——以 `skills/agents-md-authoring/profiles/git-identity-governance/profile.json` 现场值为准：manifest 是版本与 hash 的唯一权威载体，coverage 生成时机器化 pin 当时值；profile 演进经 PATCH+ 版本纪律表达，本 opt-in 持续有效直至显式 opt-out 或重新评估。两项配套实例声明：
+  1. **roster 单一机器可解析权威位置**（`allowed-roster-governance` obligation 的 decision 要求）为 `governance/identity-roster.jsonl`（`identity-roster-jsonl-v1` 冻结接口），位置权威登记于 `docs/authority-registry.json` 的 `identity-roster` 条；mutation policy：roster 增删须用户当次明确批准并记录于本文件，agent 不得自行增删。
+  2. **漂移确认事件（如发生）的记录位置**（`drift-confirmation-recording` obligation 的事先声明要求）为本文件人工批准记录表/决策条目，去身份化表达（只记计数、处置、理由，不记身份细节）；语义参照 author-drift-guard 的 confirmation event 模型，本仓暂以人工记录承载。
+- 背景/问题：D-0044 已批准 activation 前 opt-in 方向；CR-0039 阶段 1 第 1/4/5 条要求三项声明入档。`git-identity-governance:multi_contributor` 谓词判定为 true（运营者平台侧 merge authoring 计入，profile §5 判定细则第 3 条），`allowed-roster-governance` obligation 适用。
+- 替代方案：version/sha256 字面值 pin 进决策文本——否决：字节级 pin 复制进决策即制造第二权威，profile PATCH 递增立即使决策文本失步；时点 pin 的合法载体是 coverage artifact（生成时机器化记录 id/version/hash/spec_sha256）。
+- 批准证据：CR-0039 经用户 2026-12-24 当次明确授权 merge（PR #68）构成批准；roster 形态、位置权威与 mutation policy 文案经用户 2026-12-23 逐项裁决确认。
+- 影响：本仓自本决策起处于该 profile opt-in 状态，profile obligations 在 coverage 中按自身 scope 求值并与 core completion 分别报告。roster 数据文件、GIT_GOVERNANCE 政策节、registry 登记随 CR-0039 阶段 1 实施同步建立。
+- 回滚/变更条件：opt-out 或 pin 方式变更属新决策；profile 语义演进（MINOR/MAJOR）到达时重新评估 opt-in 延续性。
+
+### D-0047：identity-drift-enforcement 机制选举——project_custom 人工桥 mapping
+
+- 日期：2026-12-24
+- 状态：approved
+- 决定：`git-identity-governance:identity_drift_enforcement` capability 映射为 project_custom mapping（v2 §4.2 来源优先级最高级）：「agent-mediated push 前人工核对 + 本仓 prepush 既有门禁」为机制本体，零新增执法实现代码。人工核对判定语义与约束区两重期望一致：outgoing 作者逐 commit 与本机当前 git config 一致性比对、与上次 push 引入作者的人工比对（baseline 人工近似）、roster 合法集合对照（人工读取 roster，位置经 authority-registry 解析）；发现偏离即暂停并询问，**不以名单成员资格单独放行**（设备绑定语义——白名单成员资格不构成设备上下文的使用许可）。**如实能力边界**：(1) 无机器强制层——drift 检查 hook 未安装，机制靠 agent 行为层人工执行；(2) baseline 为人工近似而非 reflog 自动化还原，精度与可靠性如实降级；(3) 无结构硬报错扫描器；(4) roster 格式无本地机器校验（schema 校验属 conforming implementation 职责）；(5) 确认闭集以对话形式人工执行。本 mapping 是 D-0044 批准的**临时桥**，退出条件为 conforming implementation 证据到达（事件驱动切换回 opt-in 依赖）。**叠加声明（CR-0039 切换层 A 项）**：`author-drift-guard.json` 机制 config 提前落位于仓库根，**inert 状态**——机器层未安装、声明先行，config 存在不构成机器强制已在位的证据；其 `roster.path` 与 authority-registry 登记指向同一文件，创建时点一致性已经 author-drift-guard 实现端到端机器验证（2026-12-23：config 解析、roster 加载、email hygiene 扫描全绿），切换时点将再次人工核对。
+- 背景/问题：高标准层完整实现归 author-drift-guard 在途建设；以其成熟为 opt-in 前置则重陷外部节奏绑定（与 D-0043 解除的劫持同源），D3 绑定时序又要求 opt-in 不晚于 activation。本 mapping 同时是 project_custom 路径与「producer 充当 consumer」两条协议路径的首次端到端实例。补充现场事实（2026-12-23）：author-drift-guard 仓自述 v2 改造完成（self-assessed，以该仓现场为准）——切换触发器可能比预期更近，但不改变桥设计：两条 dogfooding 路径的协议测试价值独立于外部就绪度。
+- 替代方案：本仓完整自实现 drift enforcement——重复建设外部在途工作，否决（D-0044）；不做桥直接以 missing 标注入 opt-in——不满足高标准层立项意图且放弃协议路径测试价值，否决。
+- 批准证据：D-0044 桥方向批准；CR-0039 merge 批准；用户 2026-12-23 裁决切换层「C 为体、A 可选叠加」、设备绑定两重期望语义入约束区、不以名单成员资格单独放行。
+- 影响：coverage 中 `identity-drift-enforcement` 维度如实标 partial 并引用本条边界清单；约束区「暂停并询问」软门语义不变。机制自动化缺位期间，push 前人工核对责任在 agent 行为层，无机器兜底。
+- 回滚/变更条件：桥暴露协议表达缺陷按 D-0043 fix-forward 路径处理；conforming implementation 长期不成熟则重新评估高标准安置（D-0044 回滚条款），不无限期维持临时桥而不决策；mapping 切换 PR 届时逐项授权，本决策不预授权。
+
 ## 人工批准记录
 
 | 批准对象 | 批准范围 | 批准人/来源 | 日期 | 证据 | 备注 |
@@ -649,3 +673,5 @@
 | activation 与外部验证解绑及决策延迟原则（D-0043） | migration 三处修订为平行轨道、AGENTS 约束区新增第 9 条、CR-0038 前提修订、ARCHITECTURE/common-pitfalls/CHANGELOG 同步；决策登记 PR 的本地实施、commit、push、创建 PR；#62/#63 resolution 与关闭（merge 后） | 用户 | 2026-12-23 | 用户指示「本项目不再依赖 ai-project-discovery 的外部反馈。假设 consumer 成功。继续演进」及决策延迟论述；第 9 条逐字措辞确认；migration §1 第 2 条修订文本确认 | merge 未授权，CI 绿后须再问；不含 activation 实施、Phase C/D 或分支删除 |
 | 高标准临时自我实现桥与 opt-in 切换方向（D-0044） | activation 前 opt-in pilot profile 照 D3 冻结原文、如实 partial mapping、事件驱动切换回 opt-in 依赖 | 用户 | 2026-12-23 | 用户指示临时方案 wrapper 自我实现、v2 后改回 opt-in 依赖、检测自定义 mapping 与切换；决策点 A/B 与触发器口径确认 | 方向级批准；对应 CR 文档本身仍须 review；约束区身份块改造未预授权 |
 | 第 9 条上升模板通用约束（D-0045） | `assets/AGENTS.template.md` 核心不变量新增泛化条目与占位符顺延、DECISIONS 登记、并入决策登记 PR 的 commit 与 push；issue #67 登记 | 用户 | 2026-12-23 | 用户裁决「应该上升」及「开一个 issue 记录文档角色二分机制需求」 | principles.md 与本仓 AGENTS.md 第 9 条不改动；merge 仍未授权；#67 机制设计结论不预授权 |
+| CR-0039 v2 dogfooding 与临时自我实现桥提案 | 提案 review 与 merge——merge 构成 CR 批准（变更控制）；实施按 CR 阶段拆分另行提交 | 用户 | 2026-12-24 | 用户当次明确指示「授权merge」 | 阶段 1 必须先于 activation PR 合入（D3 绑定时序）；约束区改造 diff 按核心不变量 8 当次确认、未预授权；coverage 裁决不入库 |
+| CR-0039 阶段 1 实施与约束区身份块改造 | 阶段 1 实施范围：opt-in 决策入档、roster 建立、文档群登记、GITHUB_OPERATIONS 指针化、机制选举入档、inert config 叠加落位；约束区身份块单行改造 diff 经展示并当次确认 | 用户 | 2026-12-24 | 用户指示「授权，启动吧」；约束区 diff 经展示后回复「1.约束区确认diff」 | commit/push/PR 按当次授权另行确认；AI 署名块与远端传输块不动；inert config 以接口现场核对为前提，两个如实声明义务适用 |

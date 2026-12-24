@@ -1,0 +1,3 @@
+{"_meta":{"format":"identity-roster","version":1,"authority":"docs/GIT_GOVERNANCE.md#身份名单","mutation_policy":"roster 增删须用户当次明确批准并记录于 docs/DECISIONS.md；agent 不得自行增删"}}
+{"name":"notebook","email":"ai-project-hub@outlook.com","context":"本地创作身份（repo-local git config 机制）","added":"2026-12-24"}
+{"name":"ai-project-hub-sg","email":"ai-project-hub@outlook.com","context":"运营者平台侧身份（GitHub 平台 merge commit 作者串）","added":"2026-12-24"}

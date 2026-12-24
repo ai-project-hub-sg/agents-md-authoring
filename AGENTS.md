@@ -8,7 +8,7 @@
 >
 > ⚠️ **贡献者身份约定**（Author Identity Policy）
 > 记录于 2026-11-27。
-> 约定：本地提交使用 `notebook <ai-project-hub@outlook.com>`；发现其他作者身份时暂停并询问。
+> 约定：本地提交身份机制为 repo-local git config（取值权威为 git config 本身，本文不复制取值）；本机创作提交的作者应等于本机当前 git config 身份且与本机推送历史身份一致——允许身份名单是项目级合法性认可，不构成在本机使用的许可，同一开发者其他设备身份在本机出现同样属漂移；发现与上述期望不一致的作者时暂停并询问。
 > 修改约定请直接编辑本行；详细记录、检查流程和变更日志见 [GIT_GOVERNANCE](docs/GIT_GOVERNANCE.md)。
 >
 > ⚠️ **远端传输约定**（Remote Transport Policy）
