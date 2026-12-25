@@ -146,7 +146,7 @@ v1 现实：`provided_assets.scripts` 逐条登记本仓 scripts 相对路径，
 
 <!-- normativity: normative -->
 
-1. `assets/AGENTS.template.md` 原约束区模板把作者身份取值以 `<name> <<email>>` 形占位写入约束区。pilot profile 确立「取值零硬编码 + 机制/指针式约束块」后，该模板与配套 `assets/GIT_GOVERNANCE.template.md` 已在 v2 activation 同次变更中改造为机制+指针形式（约束区不含身份取值、roster 条目或机器文件位置，并保留 conforming/legacy 兼容的 `每次单独询问` 独立行）；后续实例化项目可按项目机制裁剪，但不得恢复取值硬编码。
+1. `assets/AGENTS.template.md` 原约束区模板把作者身份取值以 `<name> <<email>>` 形占位写入约束区。pilot profile 确立「取值零硬编码 + 机制/指针式约束块」后，该模板与配套 `assets/GIT_GOVERNANCE.template.md` 已在 v2 activation 同次变更中改造为机制+指针形式（约束区不含身份取值、roster 条目或机器文件位置，并以三枚举占位要求实例化时显式选择 legacy 兼容 policy）；后续实例化项目可按项目机制裁剪，但不得恢复取值硬编码，也不得把任一枚举静默固化为默认政策。
 2. 本仓库自身 AGENTS.md 约束区原嵌有本地作者身份取值；该约束区已在 CR-0039 本仓 opt-in pilot profile 时按授权改造为机制+指针形式。约束区变更规则不因 v2 activation 放宽。
 3. `references/git-identity-and-remote-transport.md` 中属 profile 层的高标准细则（身份机制枚举、漂移处置）已在 activation 同次变更中降级为指向 profile 的引用，避免双权威；核心初始化规则（首次提交显式确认身份）保留为 core 语义。
 4. `SKILL.md` 已在 activation 同次变更中接入 v2 路由，并同步修正两处正文：(a) v2 协议工具位于 `contract/v2/` 而非 `scripts/`；(b) v2 coverage 对 consumer 是必需互操作格式，不再沿用 v1.x 的推荐级表述。

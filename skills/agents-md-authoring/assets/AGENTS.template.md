@@ -5,8 +5,8 @@
 > 详细记录、检查流程和变更日志见 [GIT_GOVERNANCE](docs/GIT_GOVERNANCE.md)。
 >
 > ⚠️ **贡献者身份约定**（Author Identity Policy）
-> 约定：每次单独询问
-> 本地提交身份机制为 <repo-local git config/逐提交显式传入/其他批准机制>；身份取值以所选机制的生效来源现场查询为准（repo-local git config 时即 git config 本身），本文不复制取值。允许身份名单（如有）是项目级合法性认可，其权威位置、变更流程和漂移确认记录见项目治理文档；发现名单外作者或与本机上次 push 作者基线不一致时暂停并询问。roster 合法性不构成设备绑定或作者认证。
+> 约定：<允许任意贡献者推送 | push 前必须统一作者 | 每次单独询问>
+> 本地提交身份机制为 <repo-local git config/逐提交显式传入/其他批准机制>；身份取值不写入本文。发现名单外作者或与本机上次 push 作者基线不一致时暂停并询问；roster、baseline 与漂移处置细则见治理文档。
 > 详细记录、检查流程和变更日志见 [GIT_GOVERNANCE](docs/GIT_GOVERNANCE.md)。
 >
 > ⚠️ **远端传输约定**（Remote Transport Policy）：Git clone/fetch/pull/push 默认优先 SSH；HTTP(S) Git remote 仅允许显式记录的例外；PR/API 等非 Git transport 操作如获授权，可使用 token + HTTPS。
