@@ -88,14 +88,14 @@
 |---|---|
 | 容器命名 | 分发侧每个 `SKILL.md` 的祖父目录必须命名为复数 `skills`，即路径形态 `<任意前缀>/skills/<name>/SKILL.md`；单技能仓库同样使用 `skills/<name>/SKILL.md`，不得使用单数 `skill/` 或自定义容器名 |
 | 容器位置 | 单仓库单 skill、仓库根即发行单元时容器位于仓库顶层（`skills/<name>/`）；monorepo/plugin 集合中容器位于各发行单元根下（如 `plugins/<p>/skills/<name>/`），两者都合规 |
-| root-is-skill | 仓库根级 `SKILL.md`（仓库根即技能目录、可直接 clone 为技能目录的模式）按不合规处理：它虽支持手动 clone 安装，但与 bare skills 仓库、plugin、跨 agent 安装器等标准消费路径不兼容；刻意选择该模式的项目必须显式项目化豁免并记录决策，不得静默偏离 |
-| 机器检查 | `scripts/check_skill_repo_layout.py` 扫描分发侧 `SKILL.md` 布局：单数容器、自定义容器名、根级 `SKILL.md` 均以退出码 1 失败；复制进项目后按实际边界项目化（排除项、豁免） |
+| root-is-skill | 仓库根级 `SKILL.md`（仓库根即技能目录、可直接 clone 为技能目录的模式）按不合规处理：它虽支持手动 clone 安装，但与 bare skills 仓库、plugin、跨 agent 安装器等标准消费路径不兼容；刻意选择该模式的项目必须使用 checker 的显式豁免参数并记录决策，不得静默偏离 |
+| 机器检查 | `scripts/check_skill_repo_layout.py` 扫描分发侧 `SKILL.md` 布局：单数容器、自定义容器名、根级 `SKILL.md` 均以退出码 1 失败；项目化接入时可显式传入 `--allow-root-is-skill`，该参数只豁免仓库根级 `SKILL.md`，不豁免单数/自定义容器；复制进项目后按实际边界项目化（排除项、豁免与决策记录） |
 
 生态依据：runtime 发现路径全部是复数（`.devin/skills/`、`.agents/skills/`、`.claude/skills/`、`~/.codex/skills/` 等）；bare skills 仓库消费约定（如无 manifest 的 `devin plugins install owner/repo`）扫描 `skills/<name>/SKILL.md`；跨 agent 安装器与 plugin 规范同样期望复数 `skills/` 容器。单数或自定义容器名的仓库无法被任何标准路径发现，只能靠手工复制安装。
 
 缺失后的典型问题：skill 仓库无法被 plugin/bare-repo/安装器生态直接消费；使用者只能手工复制，安装来源和版本不可考；多 skill 仓库布局各异，审计和迁移成本逐项目增加。整改时注意：link 模式安装指向旧路径的会立即失效，必须重新安装；git hook、CI workflow、测试字面量中的路径引用要与更名原子更新，hook 类"找不到脚本就跳过"的便利设计会造成门禁静默失效。
 
-机器边界：checker 只判定"容器命名"这一机械事实和明确的反模式；发行单元边界是否合理、`skills/` 嵌套位置是否恰当等语义判断保留人工/项目化空间。
+机器边界：checker 只判定"容器命名"这一机械事实和明确的反模式；`--allow-root-is-skill` 只是把刻意选择 root-is-skill 的项目从默认 fail 中显式豁免，checker 不验证该豁免是否确有决策证据，证据记录仍属项目治理责任。发行单元边界是否合理、`skills/` 嵌套位置是否恰当等语义判断保留人工/项目化空间。
 
 ### AGENTS 约束治理与分层
 

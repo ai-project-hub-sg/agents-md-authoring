@@ -1429,6 +1429,15 @@ class ExecutionTrackingTests(unittest.TestCase):
                 self.assertEqual(bad.returncode, 1)
                 self.assertIn("Refs:", bad.stdout)
 
+    def test_issue_only_refs_passes_and_embedded_hash_refs_fail(self) -> None:
+        ok = run_script_bytes("check_commit_messages.py", self.base_message("Refs: #74").encode("utf-8"), "--stdin")
+        self.assertEqual(ok.returncode, 0, ok.stdout)
+        for refs in ("Refs: x#74", "Refs: #74x"):
+            with self.subTest(refs=refs):
+                bad = run_script_bytes("check_commit_messages.py", self.base_message(refs).encode("utf-8"), "--stdin")
+                self.assertEqual(bad.returncode, 1)
+                self.assertIn("Refs:", bad.stdout)
+
     def test_tracking_title_ascii_colon_boundary(self) -> None:
         module = load_module("report_project_status")
         self.assertTrue(module.TRACKING_TITLE_RE.match("[tracking] CR-0020: 项目状态"))
@@ -1776,6 +1785,63 @@ class ReportProjectStatusTests(unittest.TestCase):
         self.assertEqual(counts, {"staged": 0, "unstaged": 1, "untracked": 1})
 
 
+class DocAuthorityRegistryTests(unittest.TestCase):
+    """check_doc_authority.py：authority registry 最小键集与权威路径校验。"""
+
+    def write_registry_repo(self, root: Path, facts: list[dict]) -> None:
+        docs = root / "docs"
+        docs.mkdir(parents=True, exist_ok=True)
+        (docs / "RESOLVED_QUESTIONS.md").write_text("# resolved\n", encoding="utf-8")
+        registry = {
+            "version": 1,
+            "facts": facts,
+            "scan": {"include": ["docs/**/*.md"], "exclude": []},
+        }
+        (docs / "authority-registry.json").write_text(json.dumps(registry, ensure_ascii=False), encoding="utf-8")
+
+    def valid_fact(self) -> dict:
+        return {
+            "id": "resolved-questions-archive",
+            "description": "已解决问题归档",
+            "authority": "docs/RESOLVED_QUESTIONS.md",
+            "forbiddenElsewhere": [],
+            "allowedIn": ["docs/RESOLVED_QUESTIONS.md"],
+        }
+
+    def run_authority(self, root: Path) -> subprocess.CompletedProcess[str]:
+        return run_script("check_doc_authority.py", "--root", str(root), "--registry", "docs/authority-registry.json")
+
+    def test_valid_minimal_registry_passes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.write_registry_repo(root, [self.valid_fact()])
+            result = self.run_authority(root)
+            self.assertEqual(result.returncode, 0, result.stdout)
+
+    def test_wrong_fact_key_is_reported_as_missing_id(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            fact = self.valid_fact()
+            fact["fact"] = fact.pop("id")
+            self.write_registry_repo(root, [fact])
+            result = self.run_authority(root)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn("缺少必需键", result.stdout)
+            self.assertIn("id", result.stdout)
+
+    def test_duplicate_fact_id_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.write_registry_repo(root, [self.valid_fact(), self.valid_fact()])
+            result = self.run_authority(root)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn("重复定义", result.stdout)
+
+    def test_self_repo_registry_passes(self) -> None:
+        result = run_script("check_doc_authority.py", "--root", str(ROOT), "--registry", "docs/authority-registry.json")
+        self.assertEqual(result.returncode, 0, result.stdout)
+
+
 class SkillRepoLayoutTests(unittest.TestCase):
     """check_skill_repo_layout.py：分发侧 SKILL.md 容器命名机械契约（CR-0035）。"""
 
@@ -1785,8 +1851,8 @@ class SkillRepoLayoutTests(unittest.TestCase):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text("x\n", encoding="utf-8")
 
-    def run_layout(self, root: Path) -> subprocess.CompletedProcess[str]:
-        return run_script("check_skill_repo_layout.py", "--repo", str(root))
+    def run_layout(self, root: Path, *extra_args: str) -> subprocess.CompletedProcess[str]:
+        return run_script("check_skill_repo_layout.py", "--repo", str(root), *extra_args)
 
     def test_top_level_skills_container_passes(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -1828,6 +1894,33 @@ class SkillRepoLayoutTests(unittest.TestCase):
             self.assertEqual(result.returncode, 1, result.stdout)
             self.assertIn("root-is-skill", result.stdout)
             self.assertIn("豁免", result.stdout)
+
+    def test_allow_root_is_skill_exempts_only_root_file(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_repo(root, ["SKILL.md"])
+            result = self.run_layout(root, "--allow-root-is-skill")
+            self.assertEqual(result.returncode, 0, result.stdout)
+            self.assertIn("显式豁免", result.stdout)
+            self.assertIn("checker 不验证决策内容", result.stdout)
+
+    def test_allow_root_is_skill_does_not_exempt_bad_containers(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_repo(root, ["SKILL.md", "skill/foo/SKILL.md"])
+            result = self.run_layout(root, "--allow-root-is-skill")
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn("skill/foo/SKILL.md", result.stdout)
+            self.assertIn("root-is-skill 文件因 --allow-root-is-skill 被显式豁免", result.stdout)
+
+    def test_allow_root_is_skill_with_compliant_skills_passes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_repo(root, ["SKILL.md", "skills/foo/SKILL.md"])
+            result = self.run_layout(root, "--allow-root-is-skill")
+            self.assertEqual(result.returncode, 0, result.stdout)
+            self.assertIn("1 个分发侧 SKILL.md 位于复数 skills/ 容器下", result.stdout)
+            self.assertIn("1 个 root-is-skill", result.stdout)
 
     def test_dotdir_consumption_locations_excluded(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

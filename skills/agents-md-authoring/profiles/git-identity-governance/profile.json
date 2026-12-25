@@ -1,12 +1,12 @@
 {
   "profile_type": "agents-md-governance.profile",
   "id": "git-identity-governance",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "git 作者身份与身份漂移治理：身份机制选举、取值零硬编码、漂移的人为确认门。使用 git 且需要防止身份在不知情下被推送到远端的项目 opt-in（多设备/多协作者场景尤其适用）",
   "compatible_core_majors": [2],
   "spec_document": {
     "path": "references/profiles/git-identity-governance.md",
-    "sha256": "4292304f49af43267921d9b57a51295950e6ba03bac6b45d9766dadfffbb7f1c"
+    "sha256": "354aa7d4aa64be18f3629f04dd6e6d5ac67a36f75da7c6f312a4bdf47bc97290"
   },
   "predicates": {
     "git-identity-governance:multi_contributor": {

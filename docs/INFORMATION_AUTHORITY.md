@@ -6,6 +6,7 @@
 |---|---|---|
 | 状态使用规则、长期人工控制基线、外部事实索引、未决事项和事故记录 | `docs/PROJECT_STATUS.md` | 简短链接或引用；不复制执行进度或验证流水 |
 | 用户批准、项目决策、替代方案 | `docs/DECISIONS.md` | 摘要引用，不复制完整证据 |
+| 已解决问题归档 | `docs/RESOLVED_QUESTIONS.md` | 解决后从 PROJECT_STATUS 迁移，记录 CR/D/issue 回溯证据 |
 | 作者身份、AI 署名、push/merge 权限、远端传输与凭据边界 | `docs/GIT_GOVERNANCE.md` | AGENTS 顶部即时摘要 |
 | 身份名单（roster）身份条目实体 | `governance/identity-roster.jsonl`（数据权威，位置登记于 `docs/authority-registry.json`）；roster 语义与 mutation policy 的政策权威为 `docs/GIT_GOVERNANCE.md` 身份名单节 | 任何文档不复制身份取值与文件路径；约束区只承载行为红线语义 |
 | GitHub issue/PR/merge/push/pull/fetch 的操作顺序、通道选择、项目身份绑定与凭据使用 | `docs/GITHUB_OPERATIONS.md` | 其他文档引用；政策细节仍归 GIT_GOVERNANCE/COLLABORATION/CI_CD |
@@ -52,5 +53,3 @@
 2. 同一事实已在多处复制时，保留权威来源，其余改链接或删除。
 3. 对机器解析字段使用固定枚举，不用近义词替代。
 4. 本文件变化时同步检查 `docs/authority-registry.json`。
-
-| 已解决问题归档 | [RESOLVED_QUESTIONS](RESOLVED_QUESTIONS.md) | 解决后从 PROJECT_STATUS 迁移，记录 CR/D/issue 回溯证据 |

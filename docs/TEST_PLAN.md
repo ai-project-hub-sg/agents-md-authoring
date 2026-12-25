@@ -47,6 +47,7 @@
 | T-030 | commit-msg hook 样板 | `python tests/test_reference_scripts.py` 静态检查 `hooks/commit-msg` 将 message 文件接入 checker，在有 `sh` 时执行 `sh -n` 语法检查，并在合成仓库实测坏 message 阻止 commit、合格多行验证 section 放行 | hook 引用 checker、失败时说明 commit 未创建且强调 CI 最终权威；Unix/macOS 安装说明包含 `chmod +x`；shell 语法有效；坏 commit 不生成、好 commit 创建（CR-0018） |
 | T-031 | execution tracking metadata 与 commit Refs | `python tests/test_reference_scripts.py` 合成 CR `执行追踪` 字段正负例、tracking 标题正则、组合 `Refs:` 可解析/空/无对象样例 | CR 编号 > 0020 缺字段/空/不可解析失败，有效 issue/用户豁免通过；标题 ASCII 冒号匹配、全角冒号不匹配；空或无对象 Refs 失败，组合 Refs 通过 |
 | T-032 | report_project_status v1 | `python tests/test_reference_scripts.py` 合成 git/CR 仓库并直接测试解析函数、recovery-required 语义桩和 mock GitHub 输出；验证无 token 的 `--check-github` 只报告 unavailable 且退出码为 0 | 本地事实、CR 状态分布、字段扫描、missing-tracking 子集和查询入口可输出；token/API 不可用不转为门禁失败，输出不泄露 token |
+| T-033 | skill 源仓库布局与 root-is-skill 豁免 | `python tests/test_reference_scripts.py` 合成顶层 `skills/`、monorepo `plugins/<p>/skills/`、单数/自定义容器、root-is-skill、点目录与依赖目录样例 | 合规容器通过；单数/自定义容器和默认 root-is-skill 失败；`--allow-root-is-skill` 只豁免根级 `SKILL.md` 并透明提示，不豁免坏容器；点目录/依赖目录剪枝；空仓库 vacuous pass |
 
 
 ## 验收边界

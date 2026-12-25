@@ -6,6 +6,7 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -137,6 +138,15 @@ class RealArtifactValidation(unittest.TestCase):
         self.assertNotIn("draft 期", result.stdout)
         self.assertIn("python validate_core.py --artifact core.json", result.stdout)
         self.assertIn("--core core.json", result.stdout)
+
+    def test_frozen_specs_do_not_use_line_number_references(self):
+        line_ref = re.compile(r"第\s*\d+\s*行|line\s+\d+", re.IGNORECASE)
+        for rel in (
+            "references/governance-contract-v2.md",
+            "references/profiles/git-identity-governance.md",
+        ):
+            text = (SKILL_ROOT / rel).read_text(encoding="utf-8")
+            self.assertIsNone(line_ref.search(text), f"{rel} 含脆弱行号引用")
 
     def test_spec_hash_pairing_detects_tampering(self):
         """prose 改动一字节，配对必须失败——hash 证据链的机器验证。"""
