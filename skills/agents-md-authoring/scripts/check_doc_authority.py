@@ -56,8 +56,46 @@ def main() -> int:
     facts = registry.get("facts", [])
     if not facts:
         errors.append("registry 中没有任何 facts")
+    if not isinstance(facts, list):
+        errors.append("registry facts 必须是数组")
+        facts = []
 
-    for fact in facts:
+    required_keys = {"id", "description", "authority", "forbiddenElsewhere", "allowedIn"}
+    seen_ids: set[str] = set()
+    valid_facts: list[dict] = []
+    for index, fact in enumerate(facts):
+        label = f"facts[{index}]"
+        if not isinstance(fact, dict):
+            errors.append(f"{label} 必须是对象")
+            continue
+        missing = sorted(required_keys.difference(fact))
+        if missing:
+            errors.append(f"{label} 缺少必需键：{', '.join(missing)}")
+            continue
+        fact_id = fact.get("id")
+        if not isinstance(fact_id, str) or not fact_id.strip():
+            errors.append(f"{label} 的 id 必须是非空字符串")
+            continue
+        if fact_id in seen_ids:
+            errors.append(f"fact {fact_id} 重复定义")
+            continue
+        seen_ids.add(fact_id)
+        fact_valid = True
+        if not isinstance(fact.get("description"), str) or not fact["description"].strip():
+            errors.append(f"fact {fact_id} 的 description 必须是非空字符串")
+            fact_valid = False
+        if not isinstance(fact.get("authority"), str) or not fact["authority"].strip():
+            errors.append(f"fact {fact_id} 的 authority 必须是非空字符串")
+            fact_valid = False
+        for key in ("forbiddenElsewhere", "allowedIn"):
+            value = fact.get(key)
+            if not isinstance(value, list) or any(not isinstance(item, str) for item in value):
+                errors.append(f"fact {fact_id} 的 {key} 必须是字符串数组")
+                fact_valid = False
+        if fact_valid:
+            valid_facts.append(fact)
+
+    for fact in valid_facts:
         authority = fact.get("authority")
         if not authority:
             errors.append(f"fact {fact.get('id', '<missing id>')} 缺少 authority")
@@ -66,7 +104,7 @@ def main() -> int:
             errors.append(f"权威文档不存在：{authority}（{fact.get('id')}）")
 
     markdown_files = iter_markdown(root, registry)
-    for fact in facts:
+    for fact in valid_facts:
         fact_id = fact.get("id", "<missing id>")
         allowed = set(fact.get("allowedIn", [])) | {fact.get("authority", "")}
         phrases = fact.get("forbiddenElsewhere", [])

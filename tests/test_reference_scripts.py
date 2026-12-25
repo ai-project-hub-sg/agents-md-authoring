@@ -1785,6 +1785,63 @@ class ReportProjectStatusTests(unittest.TestCase):
         self.assertEqual(counts, {"staged": 0, "unstaged": 1, "untracked": 1})
 
 
+class DocAuthorityRegistryTests(unittest.TestCase):
+    """check_doc_authority.py：authority registry 最小键集与权威路径校验。"""
+
+    def write_registry_repo(self, root: Path, facts: list[dict]) -> None:
+        docs = root / "docs"
+        docs.mkdir(parents=True, exist_ok=True)
+        (docs / "RESOLVED_QUESTIONS.md").write_text("# resolved\n", encoding="utf-8")
+        registry = {
+            "version": 1,
+            "facts": facts,
+            "scan": {"include": ["docs/**/*.md"], "exclude": []},
+        }
+        (docs / "authority-registry.json").write_text(json.dumps(registry, ensure_ascii=False), encoding="utf-8")
+
+    def valid_fact(self) -> dict:
+        return {
+            "id": "resolved-questions-archive",
+            "description": "已解决问题归档",
+            "authority": "docs/RESOLVED_QUESTIONS.md",
+            "forbiddenElsewhere": [],
+            "allowedIn": ["docs/RESOLVED_QUESTIONS.md"],
+        }
+
+    def run_authority(self, root: Path) -> subprocess.CompletedProcess[str]:
+        return run_script("check_doc_authority.py", "--root", str(root), "--registry", "docs/authority-registry.json")
+
+    def test_valid_minimal_registry_passes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.write_registry_repo(root, [self.valid_fact()])
+            result = self.run_authority(root)
+            self.assertEqual(result.returncode, 0, result.stdout)
+
+    def test_wrong_fact_key_is_reported_as_missing_id(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            fact = self.valid_fact()
+            fact["fact"] = fact.pop("id")
+            self.write_registry_repo(root, [fact])
+            result = self.run_authority(root)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn("缺少必需键", result.stdout)
+            self.assertIn("id", result.stdout)
+
+    def test_duplicate_fact_id_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.write_registry_repo(root, [self.valid_fact(), self.valid_fact()])
+            result = self.run_authority(root)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn("重复定义", result.stdout)
+
+    def test_self_repo_registry_passes(self) -> None:
+        result = run_script("check_doc_authority.py", "--root", str(ROOT), "--registry", "docs/authority-registry.json")
+        self.assertEqual(result.returncode, 0, result.stdout)
+
+
 class SkillRepoLayoutTests(unittest.TestCase):
     """check_skill_repo_layout.py：分发侧 SKILL.md 容器命名机械契约（CR-0035）。"""
 
