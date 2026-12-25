@@ -10,7 +10,8 @@
   <任意前缀>/skills/<name>/SKILL.md；顶层 skills/<name>/ 与 monorepo 内
   plugins/<p>/skills/<name>/ 均合规。
 - 仓库根级 SKILL.md（root-is-skill 模式）按不合规失败并输出取舍说明；
-  刻意选择该模式的项目应显式项目化豁免，而不是依赖 checker 猜测放行。
+  刻意选择该模式的项目可在项目化接入时显式传入 `--allow-root-is-skill` 豁免；
+  该豁免只覆盖 root-is-skill，不覆盖单数/自定义容器，也不替代项目治理中的决策记录。
 - 仓库内无分发侧 SKILL.md 时 vacuous pass（非 skill 仓库或尚无产物）。
 
 退出码：0 合规或无分发侧证据；1 存在布局错误；2 参数/环境错误。
@@ -60,7 +61,7 @@ def evaluate_layout(rel: Path) -> str | None:
     if len(parts) < 2:
         return (
             "仓库根级 SKILL.md（root-is-skill 模式）：与 bare skills 仓库/plugin/跨 agent 安装器等"
-            "标准消费路径不兼容；如系刻意选择，请按 scripts 项目化惯例显式豁免并记录决策"
+            "标准消费路径不兼容；如系刻意选择，请在项目化接入时传入显式豁免参数 --allow-root-is-skill 并记录决策"
         )
     if len(parts) < 3:
         return (
@@ -81,6 +82,11 @@ def main() -> int:
     configure_stdio_utf8()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", "--repo-root", dest="repo_root", default=".", help="仓库根目录，默认当前目录")
+    parser.add_argument(
+        "--allow-root-is-skill",
+        action="store_true",
+        help="显式项目化豁免仓库根级 SKILL.md；仅豁免 root-is-skill，不豁免单数/自定义容器。豁免决策仍须按项目治理记录",
+    )
     args = parser.parse_args()
 
     repo = Path(args.repo_root).resolve()
@@ -94,8 +100,12 @@ def main() -> int:
         return 0
 
     violations: list[tuple[Path, str]] = []
+    exempted_root_files: list[Path] = []
     for rel in skill_files:
         reason = evaluate_layout(rel)
+        if reason and len(rel.parts) == 1 and args.allow_root_is_skill:
+            exempted_root_files.append(rel)
+            continue
         if reason:
             violations.append((rel, reason))
 
@@ -104,11 +114,21 @@ def main() -> int:
         for rel, reason in violations:
             print(f"  - {rel.as_posix()}")
             print(f"      {reason}")
+        if exempted_root_files:
+            print(f"[WARN] 另有 {len(exempted_root_files)} 个 root-is-skill 文件因 --allow-root-is-skill 被显式豁免")
         print("规范权威：references/required-files.md「skill 源仓库布局」；整改通常涉及 git mv 更名、"
               "引用原子更新与 link 安装重建")
         return 1
 
-    print(f"[OK] skill repo layout：{len(skill_files)} 个分发侧 SKILL.md 均位于复数 skills/ 容器下")
+    compliant_count = len(skill_files) - len(exempted_root_files)
+    if exempted_root_files:
+        print(
+            f"[OK] skill repo layout：{compliant_count} 个分发侧 SKILL.md 位于复数 skills/ 容器下；"
+            f"{len(exempted_root_files)} 个 root-is-skill 经 --allow-root-is-skill 显式豁免"
+        )
+        print("豁免只覆盖仓库根级 SKILL.md；豁免决策与证据归属项目治理记录，checker 不验证决策内容")
+    else:
+        print(f"[OK] skill repo layout：{len(skill_files)} 个分发侧 SKILL.md 均位于复数 skills/ 容器下")
     return 0
 
 

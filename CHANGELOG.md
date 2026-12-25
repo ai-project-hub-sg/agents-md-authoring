@@ -19,6 +19,7 @@
 - 只读现场状态报告脚本 `report_project_status.py` v1：聚合本地 git 事实、CR/决策 artifact 概览、CR `执行追踪` 字段扫描、仓库内可证明 missing-tracking 子集和外部查询入口；可选 `--check-github` 只读环境 token，不读取本机凭据库（CR-0020）。
 - governance contract 新增谓词 `ships_agent_skills` 与条件治理项 `skill.repo-layout`，contract_version 升至 `1.5.0`：skill 源仓库分发侧技能容器必须命名为复数 `skills/`，MINOR 升级使 consumer 覆盖矩阵自动纳入（CR-0035）。
 - 通用检查脚本 `check_skill_repo_layout.py`：机械扫描分发侧 `SKILL.md` 布局（单数 `skill/`、自定义容器名、root-is-skill 均失败），已接入 `check_prepush.py`；`references/required-files.md` 新增「skill 源仓库布局」权威小节，`references/common-pitfalls.md` 新增复盘条目（CR-0035）。
+- `check_skill_repo_layout.py --allow-root-is-skill`：为刻意采用 root-is-skill 分发模式的项目提供显式项目化豁免；参数只豁免仓库根级 `SKILL.md`，不豁免单数/自定义容器，豁免决策证据仍归项目治理记录。
 - contract v2 与 Profile 框架设计文档三份（CR-0038，**design-not-active**，不改变 active v1 行为）：`references/governance-contract-v2.md`（四层对象、`contract/v<major>/` 并存布局、capability/mapping 取代 target_path、core 谓词收敛至 3 个、Profile manifest 与 hash 语义、normativity 标记语法、forward compatibility 机器规则、v2 core 八条初始义务）、`references/governance-v1-v2-migration.md`（v1 十五项处置矩阵、consumer 双栈迁移路径、provided_assets 跨阶段双存在规则）、`references/profiles/git-identity-governance.md`（首个 Profile 设计：取值零硬编码准确语义、身份机制枚举、新引入扫描语义、结构矛盾硬报错/漂移人为确认两类检查门）。两份 spec prose 的首行评审期标记已在 artifact 落稿同提交按 v2 §9.3 逐字转换移除（题头替换为状态中性文本），此后 prose 字节冻结；不接入 `SKILL.md` 路由，activation 为 CR-0038 内阶段（原「2c 证据前置」已解除，见下条）。2b 实施同步落稿：`contract-draft/v2/` 机器 artifact（`core.json`、双 schema、零依赖 evaluator/validators、跨语言 test vectors，draft 位置对发现协议不可见）与 `profiles/git-identity-governance/profile.json` manifest。
 - contract v2 迁移设计修订与外部依赖决策复盘（D-0043）：`references/governance-v1-v2-migration.md` 解除「consumer 验证先于 activation/active 切换」前置约束，consumer validation 改述为与 activation 平行推进的验证轨道（「activation 先于 v1 任何削弱」保留；Phase 4 前置不在修订范围）；`references/common-pitfalls.md` 新增「外部验证成为决策阻塞性前置」复盘条目。active v1 行为不变，v2 仍为 draft 未激活。
 - `assets/AGENTS.template.md` 核心不变量通用清单新增「外部依赖不阻塞决策」条目（D-0045），原第 9 条项目特有占位符顺延为第 10 条；失败模式深度案例由 `references/common-pitfalls.md` 第 37 条承载，模板行保持克制。本仓 `AGENTS.md` 第 9 条原文不变。
@@ -49,4 +50,6 @@
 ### Fixed
 
 - `contract/v2/validate_core.py --help` 示例从 draft 期路径修正为 activation 后 active 布局，并保留多行示例格式；`--skill-root` 仅在 artifact 位于 skill-root 之外时需要显式提供。校验逻辑、协议语义、core/profile/spec hash 与 contract 版本均不变。
+- `check_commit_messages.py` 的 `Refs:` 对象解析修正：`Refs: #N` 现在可按文档/模板承诺单独命中；嵌入式 `x#N`、带尾随字符的 `#Nx` 与空/自然语言 Refs 仍失败。
+- `check_doc_authority.py` 增加 authority registry facts 最小键集、字段类型、重复 id 与权威路径前置校验；本仓 `resolved-questions-archive` 的错键与权威表孤立行已修正。
 - `git-identity-governance` Profile spec 的 D2 背景移除 activation 后已失效的行号与“现行模板”表述，改为历史事实表述；义务文本、requirements、conformance 条款与适用范围不变。按 spec 非规范表述修正执行 PATCH 升级，profile version 为 `1.0.2`，`profile.json` 的 `spec_document.sha256` 同步更新。

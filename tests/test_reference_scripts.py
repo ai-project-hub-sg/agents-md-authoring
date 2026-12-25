@@ -1851,8 +1851,8 @@ class SkillRepoLayoutTests(unittest.TestCase):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text("x\n", encoding="utf-8")
 
-    def run_layout(self, root: Path) -> subprocess.CompletedProcess[str]:
-        return run_script("check_skill_repo_layout.py", "--repo", str(root))
+    def run_layout(self, root: Path, *extra_args: str) -> subprocess.CompletedProcess[str]:
+        return run_script("check_skill_repo_layout.py", "--repo", str(root), *extra_args)
 
     def test_top_level_skills_container_passes(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -1894,6 +1894,33 @@ class SkillRepoLayoutTests(unittest.TestCase):
             self.assertEqual(result.returncode, 1, result.stdout)
             self.assertIn("root-is-skill", result.stdout)
             self.assertIn("豁免", result.stdout)
+
+    def test_allow_root_is_skill_exempts_only_root_file(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_repo(root, ["SKILL.md"])
+            result = self.run_layout(root, "--allow-root-is-skill")
+            self.assertEqual(result.returncode, 0, result.stdout)
+            self.assertIn("显式豁免", result.stdout)
+            self.assertIn("checker 不验证决策内容", result.stdout)
+
+    def test_allow_root_is_skill_does_not_exempt_bad_containers(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_repo(root, ["SKILL.md", "skill/foo/SKILL.md"])
+            result = self.run_layout(root, "--allow-root-is-skill")
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn("skill/foo/SKILL.md", result.stdout)
+            self.assertIn("root-is-skill 文件因 --allow-root-is-skill 被显式豁免", result.stdout)
+
+    def test_allow_root_is_skill_with_compliant_skills_passes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_repo(root, ["SKILL.md", "skills/foo/SKILL.md"])
+            result = self.run_layout(root, "--allow-root-is-skill")
+            self.assertEqual(result.returncode, 0, result.stdout)
+            self.assertIn("1 个分发侧 SKILL.md 位于复数 skills/ 容器下", result.stdout)
+            self.assertIn("1 个 root-is-skill", result.stdout)
 
     def test_dotdir_consumption_locations_excluded(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
