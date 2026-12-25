@@ -27,6 +27,7 @@
 
 - governance contract MINOR 升级 `1.5.0`→`1.6.0`（CR-0037）：`core.docs-skeleton` 不再把 7 个 `docs/*` 固定路径作为必填 target_path 证据，改为「AGENTS.md+README.md 必备路径 + 文档骨架决策 + 人工复核事实域覆盖」组合证据，小项目合并文档形态不再被核心项机器误判；推荐标准骨架降级为 notes 说明。`agents.constraint-mutation-guard` 的 `scripts/check_agents_mutation.py` 从必填证据中移除，明确参考实现地位（等价自写实现同样满足）——契约与 notes 自述不再自相矛盾。证据语义只放宽不收紧，谓词与治理项 id 不变，consumer 无需同步修改。
 - `SKILL.md` 瘦身恢复渐进披露（CR-0037）：必读清单改为按需路由索引，Git 治理细则与检查脚本枚举压缩为红线+指引；明示 scripts 分层——协议一致性工具（evaluate/validate_governance_* 与 test vectors）vs 业务检查参考实现（其余脚本，可复制可替换）。
+- contract v2 activation（CR-0038 2d）：`contract-draft/v2/` 纯位置移动至 `skills/agents-md-authoring/contract/v2/`，artifact 与冻结 spec prose 字节不变，draft 期 hash 证据链随位置移动传递；v1 `governance-contract.json` 在兼容窗口内继续 active。`SKILL.md` 接入 v2 路由并修正 v2 工具位置与 coverage 强制性表述，`references/governance-contract.md` 改为双栈状态告示，`assets/AGENTS.template.md` / `GIT_GOVERNANCE.template.md` 身份治理写法改为机制+指针形式（吸收 issue #71 输入），`references/git-identity-and-remote-transport.md` 将漂移治理高标准指向 Profile。
 
 
 - `PROJECT_STATUS` 模板与本仓库状态文档先重构为三层时间语义（CR-0007），随后由 CR-0020 进一步改为活状态权威模型：只保留状态使用规则、长期人工控制基线、外部事实索引、验证证据入口、未决问题和事故记录；取消例行验证快照，禁止过渡执行状态入库。

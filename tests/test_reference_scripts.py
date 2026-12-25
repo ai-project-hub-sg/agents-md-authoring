@@ -147,6 +147,21 @@ class ConsoleOutputEncodingTests(unittest.TestCase):
         self.assertIn("Markdown 本地链接检查通过", text)
 
 
+class TemplateIdentityPolicyTests(unittest.TestCase):
+    def test_identity_templates_require_explicit_policy_choice(self) -> None:
+        agents_text = (ROOT / "skills" / "agents-md-authoring" / "assets" / "AGENTS.template.md").read_text(encoding="utf-8")
+        agents_lines = agents_text.splitlines()
+        self.assertIn("> 约定：<允许任意贡献者推送 | push 前必须统一作者 | 每次单独询问>", agents_lines)
+        self.assertNotIn("> 约定：每次单独询问", agents_lines)
+        self.assertNotIn("<name> <<email>>", agents_text)
+
+        governance_text = (ROOT / "skills" / "agents-md-authoring" / "assets" / "GIT_GOVERNANCE.template.md").read_text(encoding="utf-8")
+        for enum in ("允许任意贡献者推送", "push 前必须统一作者", "每次单独询问"):
+            self.assertIn(f"`{enum}`", governance_text)
+        self.assertIn("不得把任一枚举作为模板默认值", governance_text)
+        self.assertIn("实例化时至少显式确认", governance_text)
+
+
 class CommitMessageDisplayWidthTests(unittest.TestCase):
     def message_with_subject(self, subject: str) -> str:
         return (

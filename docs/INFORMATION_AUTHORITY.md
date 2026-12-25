@@ -24,11 +24,11 @@
 | 验证命令和环境 | `docs/DEVELOPMENT.md` | commit 前验证写 commit message，PR 级验证写 PR body；PROJECT_STATUS 不记录例行执行结果 |
 | CI 触发、质量检查、checkout 例外与 CI/CD 边界 | `docs/CI_CD.md` | workflow 只放可执行配置；PROJECT_STATUS 不长期复制 CI 结果 |
 | 版本号、tag、release 流程 | `docs/VERSIONING.md` + 根 `VERSION` + `CHANGELOG.md` | 其他文档引用；release/专项验证证据放对应 release issue/PR/验收材料 |
-| 机器可读治理契约（companion 接口） | `skills/agents-md-authoring/governance-contract.json` + `references/governance-contract.md` | 人类解释以 required-files.md 为准；双向防漂移由校验脚本强制 |
-| coverage artifact schema/example、contract evaluator test vectors | `skills/agents-md-authoring/references/governance-coverage.schema.json`、`governance-coverage.example.json`、`governance-contract-test-vectors.json` | 其他文档只引用用途；机器结构/向量不在 Markdown 中复制第二份 |
-| contract v2 框架设计（design-not-active） | `skills/agents-md-authoring/references/governance-contract-v2.md` | 其他文档只引用其存在与状态；不复制设计内容，不得描述为现行协议 |
-| v1→v2 迁移设计（design-not-active） | `skills/agents-md-authoring/references/governance-v1-v2-migration.md` | 同上 |
-| git 身份治理 Profile 设计（design-not-active） | `skills/agents-md-authoring/references/profiles/git-identity-governance.md` | 同上 |
+| v1 机器可读治理契约（companion legacy 接口） | `skills/agents-md-authoring/governance-contract.json` + `references/governance-contract.md` | 人类解释以 required-files.md 为准；双向防漂移由校验脚本强制；v2 见下行 contract v2 权威 |
+| v1 coverage artifact schema/example、v1 contract evaluator test vectors | `skills/agents-md-authoring/references/governance-coverage.schema.json`、`governance-coverage.example.json`、`governance-contract-test-vectors.json` | 其他文档只引用用途；机器结构/向量不在 Markdown 中复制第二份；v2 对应权威在 `contract/v2/` |
+| contract v2 框架语义与 active core 协议 | `skills/agents-md-authoring/references/governance-contract-v2.md` + `skills/agents-md-authoring/contract/v2/core.json` | 其他文档只引用其存在、active 状态与入口；不复制协议细节 |
+| v1→v2 迁移设计与兼容窗口规则 | `skills/agents-md-authoring/references/governance-v1-v2-migration.md` | 同上 |
+| git 身份治理 Profile 语义 | `skills/agents-md-authoring/references/profiles/git-identity-governance.md` + `skills/agents-md-authoring/profiles/git-identity-governance/profile.json` | 其他文档可说明 opt-in 前提与入口；不复制 Profile 义务细节 |
 | skill 安装来源政策 | `docs/DEVELOPMENT.md` | runtime 实际链接状态是外部事实，需要时现场检查 |
 | 外部可变事实（CI 结果、远端 SHA、分支保护、open PR、runtime 状态） | 仓库外部系统（GitHub Actions/Checks、`git ls-remote`、平台 API、本机现场检查） | 仓库内只写查询入口、政策和带时间戳的历史观察；禁止写“当前值” |
 

@@ -45,11 +45,11 @@ skills/agents-md-authoring/SKILL.md
 4. `skills/agents-md-authoring/references/commit-messages.md`
 5. `skills/agents-md-authoring/references/git-identity-and-remote-transport.md`
 
-模板在 `skills/agents-md-authoring/assets/`，通用检查脚本在 `skills/agents-md-authoring/scripts/`；其中包括 commit、文档权威、git remote transport/SSH alias、分支 ownership/freshness 与 open-main-PR gate 等参考实现。
+模板在 `skills/agents-md-authoring/assets/`，通用检查脚本在 `skills/agents-md-authoring/scripts/`；其中包括 commit、文档权威、git remote transport/SSH alias、分支 ownership/freshness 与 open-main-PR gate 等参考实现。v1 协议参考工具在 `scripts/`，v2 协议一致性工具在 `skills/agents-md-authoring/contract/v2/`。
 
 ## 作为治理依赖（companion contract）
 
-其他 skill 可以把本 skill 作为治理层依赖：读取 `skills/agents-md-authoring/governance-contract.json` 并逐项枚举治理项，而不是硬编码第二份治理清单。契约语义、谓词三态求值、unknown fail-closed、canonical hash、companion 定位与版本兼容规则见 `skills/agents-md-authoring/references/governance-contract.md`。仓库同时提供零依赖参考求值器 `scripts/evaluate_governance_contract.py`、跨语言 test vectors，以及推荐的 machine-readable coverage artifact schema/example/validator，帮助 consumer 用一致方式实现协议。
+其他 skill 可以把本 skill 作为治理层依赖，在兼容窗口内按发现协议选择 v1 或 v2，而不是硬编码单一 protocol major 或第二份治理清单。v1 legacy artifact 是 `skills/agents-md-authoring/governance-contract.json`，语义与工具链见 `references/governance-contract.md`、`scripts/evaluate_governance_contract.py` 和 v1 test vectors/coverage schema。v2 core artifact 是 `skills/agents-md-authoring/contract/v2/core.json`，语义权威是 `references/governance-contract-v2.md`；迁移与兼容窗口规则见 `references/governance-v1-v2-migration.md`，协议一致性 evaluator、validators 和跨语言 test vectors 同居 `contract/v2/`。v2 coverage 是 consumer 必需互操作格式；v1 coverage 仍属 v1.x 推荐格式。
 
 ## 本仓库的自我约束
 

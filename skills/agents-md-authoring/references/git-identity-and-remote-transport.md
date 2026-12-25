@@ -1,12 +1,12 @@
 # 本地 Git 身份与远端传输规则
 
-本参考用于项目初始化、重构或补齐 Git 治理时，约束两个高风险时刻：**创建本地仓库后的首次提交身份**，以及**配置远端后的 Git 传输方式**。
+本参考用于项目初始化、重构或补齐 Git 治理时，约束两个高风险时刻：**创建本地仓库后的首次提交身份**，以及**配置远端后的 Git 传输方式**。持续身份机制选举、roster/baseline、漂移扫描与检查门的高标准语义属于 `git-identity-governance` Profile（`references/profiles/git-identity-governance.md` + `profiles/git-identity-governance/profile.json`），仅在项目 opt-in 后成为义务；本文不复制 Profile 细则。
 
 ## 1. 规则摘要
 
 1. agent 创建本地 git 仓库时，必须在首次提交前让用户显式指定本仓库使用的具体 `user.name` 和 `user.email`。
 2. 不得静默继承全局/系统 git 身份；全局值最多只能作为候选，仍需用户当次确认。
-3. 身份可以写入仓库本地 config，或在每次提交命令中显式传入；不得修改全局 git config。若运行环境禁止修改 git config，必须采用逐提交显式传入。
+3. 首次提交身份可以写入仓库本地 config，或在每次提交命令中显式传入；不得修改全局 git config。若运行环境禁止修改 git config，必须采用逐提交显式传入。持续身份机制选举与漂移执法不属本文 core 规则，项目 opt-in Profile 后以 Profile 为权威。
 4. Git `clone/fetch/pull/push` 默认优先使用 SSH；设置远端前先检查 OpenSSH config 中已有 `Host` alias。
 5. 找不到可用 SSH 配置时，不得静默 fallback 到 HTTP(S) Git remote；必须暂停询问用户配置 SSH，或明确批准该仓库的 HTTP(S) 例外。
 6. GitHub PR、API、release 等非 Git transport 操作在操作本身已获授权时可以使用 token + HTTPS；这不违反 SSH-first 规则，也不构成操作授权。
@@ -47,8 +47,12 @@ git -c user.name='<name>' -c user.email='<email>' commit ...
 
 - 不得修改 `git config --global`；运行环境禁止修改任何 git config 时，以该更严格规则为准。
 - 不得因为全局配置“看起来正确”就跳过询问。
-- 选择结果写入 `docs/GIT_GOVERNANCE.md`；初始化决策需要写入 `docs/DECISIONS.md`。
-- 对既有仓库，先用 `git log --format='%an <%ae>' | sort -u` 审计历史身份；发现不在允许名单中的身份，暂停并询问，不得静默改写历史。
+- 机制选择结果写入 `docs/GIT_GOVERNANCE.md`；初始化决策需要写入 `docs/DECISIONS.md`；身份取值不复制进文档。
+- 对既有仓库，先用 `git log --format='%an <%ae>' | sort -u` 审计历史身份；发现来源不明或前后不一致的身份，暂停并询问，不得静默改写历史。
+
+### 2.1 core/Profile 分层边界
+
+本节的 repo-local config 与逐提交显式传入是首次提交的实施方式，不是持续身份机制选举的完整语义。持续机制选举、roster 权威、新引入扫描、结构矛盾硬报错与漂移人为确认门以 `git-identity-governance` Profile 为权威，且仅在项目 opt-in 后成为义务。未 opt-in 时，项目仍必须遵守首次提交显式确认与本文 SSH-first core 规则，但不得把 Profile 高标准描述为已激活机制。
 
 ## 3. 远端 Git 传输：SSH-first
 

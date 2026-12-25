@@ -76,7 +76,7 @@
     },
     {
       "id": "governance-contract",
-      "description": "机器可读治理契约与 companion 接口语义；人类解释权威为 required-files.md",
+      "description": "v1 机器可读治理契约与 companion legacy 接口语义；人类解释权威为 required-files.md",
       "authority": "skills/agents-md-authoring/references/governance-contract.md",
       "forbiddenElsewhere": [],
       "allowedIn": [
@@ -88,7 +88,7 @@
     },
     {
       "id": "governance-coverage-artifact",
-      "description": "governance coverage artifact schema/example 与 contract evaluator 跨语言 test vectors",
+      "description": "v1 governance coverage artifact schema/example 与 v1 contract evaluator 跨语言 test vectors",
       "authority": "skills/agents-md-authoring/references/governance-coverage.schema.json",
       "forbiddenElsewhere": [],
       "allowedIn": [
@@ -158,12 +158,13 @@
     },
     {
       "id": "contract-v2-design",
-      "description": "contract v2 框架设计（四层对象、capability/mapping、Profile 框架、normativity、兼容规则）；design-not-active",
+      "description": "contract v2 框架语义与 active core 协议（四层对象、capability/mapping、Profile 框架、normativity、兼容规则）",
       "authority": "skills/agents-md-authoring/references/governance-contract-v2.md",
       "forbiddenElsewhere": [
-        "v2 已激活",
-        "v2 为现行协议",
-        "contract 2.0.0 为现行",
+        "contract v2 与 Profile 框架的设计文档已存在但 **design-not-active**",
+        "v2 未激活",
+        "v2 仍为 draft 未激活",
+        "v2 activation 需另行 CR",
         "v1 已退役"
       ],
       "allowedIn": [
@@ -180,12 +181,13 @@
     },
     {
       "id": "v1-v2-migration-design",
-      "description": "v1→v2 迁移设计（处置矩阵、并存时序、consumer 迁移、provided_assets 跨阶段）；design-not-active",
+      "description": "v1→v2 迁移设计与兼容窗口规则（处置矩阵、并存时序、consumer 迁移、provided_assets 跨阶段）",
       "authority": "skills/agents-md-authoring/references/governance-v1-v2-migration.md",
       "forbiddenElsewhere": [
-        "v2 已激活",
-        "v2 为现行协议",
-        "contract 2.0.0 为现行",
+        "contract v2 与 Profile 框架的设计文档已存在但 **design-not-active**",
+        "v2 未激活",
+        "v2 仍为 draft 未激活",
+        "v2 activation 需另行 CR",
         "v1 已退役"
       ],
       "allowedIn": [
@@ -202,12 +204,13 @@
     },
     {
       "id": "git-identity-profile-design",
-      "description": "git 身份治理 Profile 设计（取值零硬编码、机制枚举、扫描语义、两类检查门）；design-not-active",
+      "description": "git 身份治理 Profile 语义（取值零硬编码、机制枚举、扫描语义、两类检查门；项目 opt-in 后生效）",
       "authority": "skills/agents-md-authoring/references/profiles/git-identity-governance.md",
       "forbiddenElsewhere": [
-        "v2 已激活",
-        "v2 为现行协议",
-        "contract 2.0.0 为现行",
+        "contract v2 与 Profile 框架的设计文档已存在但 **design-not-active**",
+        "v2 未激活",
+        "v2 仍为 draft 未激活",
+        "v2 activation 需另行 CR",
         "v1 已退役"
       ],
       "allowedIn": [

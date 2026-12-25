@@ -13,9 +13,9 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DRAFT = ROOT / "contract-draft" / "v2"
 SKILL_ROOT = ROOT / "skills" / "agents-md-authoring"
-VECTORS = json.loads((DRAFT / "test-vectors.json").read_text(encoding="utf-8"))
+CONTRACT_V2 = SKILL_ROOT / "contract" / "v2"
+VECTORS = json.loads((CONTRACT_V2 / "test-vectors.json").read_text(encoding="utf-8"))
 
 
 def load_module(name: str, path: Path):
@@ -28,8 +28,8 @@ def load_module(name: str, path: Path):
     return module
 
 
-evaluate_mod = load_module("evaluate", DRAFT)
-validate_core_mod = load_module("validate_core", DRAFT)
+evaluate_mod = load_module("evaluate", CONTRACT_V2)
+validate_core_mod = load_module("validate_core", CONTRACT_V2)
 
 
 class HashVectors(unittest.TestCase):
@@ -112,13 +112,13 @@ class RealArtifactValidation(unittest.TestCase):
 
     def run_validator(self, *args: str) -> subprocess.CompletedProcess:
         return subprocess.run(
-            [sys.executable, str(DRAFT / "validate_core.py"), *args],
+            [sys.executable, str(CONTRACT_V2 / "validate_core.py"), *args],
             capture_output=True, text=True, encoding="utf-8", errors="replace",
         )
 
     def test_core_artifact_valid(self):
         result = self.run_validator(
-            "--artifact", str(DRAFT / "core.json"), "--skill-root", str(SKILL_ROOT)
+            "--artifact", str(CONTRACT_V2 / "core.json"), "--skill-root", str(SKILL_ROOT)
         )
         self.assertEqual(result.returncode, 0, result.stderr)
 
@@ -126,7 +126,7 @@ class RealArtifactValidation(unittest.TestCase):
         result = self.run_validator(
             "--artifact", str(SKILL_ROOT / "profiles" / "git-identity-governance" / "profile.json"),
             "--skill-root", str(SKILL_ROOT),
-            "--core", str(DRAFT / "core.json"),
+            "--core", str(CONTRACT_V2 / "core.json"),
         )
         self.assertEqual(result.returncode, 0, result.stderr)
 
@@ -141,7 +141,7 @@ class RealArtifactValidation(unittest.TestCase):
             original = (SKILL_ROOT / spec_rel).read_bytes()
             target.write_bytes(original + b"\n")
             result = self.run_validator(
-                "--artifact", str(DRAFT / "core.json"), "--skill-root", str(fake_root)
+                "--artifact", str(CONTRACT_V2 / "core.json"), "--skill-root", str(fake_root)
             )
             self.assertEqual(result.returncode, 1)
             self.assertIn("spec_document.sha256", result.stderr)
@@ -155,8 +155,8 @@ class EndToEndEvaluation(unittest.TestCase):
             input_path = Path(tmp) / "input.json"
             input_path.write_text(json.dumps(input_obj), encoding="utf-8")
             result = subprocess.run(
-                [sys.executable, str(DRAFT / "evaluate.py"),
-                 "--core", str(DRAFT / "core.json"),
+                [sys.executable, str(CONTRACT_V2 / "evaluate.py"),
+                 "--core", str(CONTRACT_V2 / "core.json"),
                  "--input", str(input_path),
                  "--supported-major", "2", *extra],
                 capture_output=True, text=True, encoding="utf-8", errors="replace",
@@ -173,7 +173,7 @@ class EndToEndEvaluation(unittest.TestCase):
 
     def test_full_coverage_complete(self):
         rows = []
-        core = json.loads((DRAFT / "core.json").read_text(encoding="utf-8"))
+        core = json.loads((CONTRACT_V2 / "core.json").read_text(encoding="utf-8"))
         for ob in core["obligations"]:
             rows.append({
                 "id": ob["id"], "scope": "core",
@@ -193,8 +193,8 @@ class EndToEndEvaluation(unittest.TestCase):
             input_path = Path(tmp) / "input.json"
             input_path.write_text(json.dumps({"predicates": {}, "obligation_rows": []}), encoding="utf-8")
             result = subprocess.run(
-                [sys.executable, str(DRAFT / "evaluate.py"),
-                 "--core", str(DRAFT / "core.json"),
+                [sys.executable, str(CONTRACT_V2 / "evaluate.py"),
+                 "--core", str(CONTRACT_V2 / "core.json"),
                  "--input", str(input_path),
                  "--supported-major", "1"],
                 capture_output=True, text=True, encoding="utf-8", errors="replace",
@@ -211,7 +211,7 @@ class EndToEndEvaluation(unittest.TestCase):
 
     def test_profile_dimension_independent(self):
         """core 全 covered + profile 行缺失：core complete，profile blocked（无行即 unknown）。"""
-        core = json.loads((DRAFT / "core.json").read_text(encoding="utf-8"))
+        core = json.loads((CONTRACT_V2 / "core.json").read_text(encoding="utf-8"))
         rows = [{"id": ob["id"], "scope": "core", "status": "covered"} for ob in core["obligations"]]
         code, out, err = self.run_evaluator(
             {
@@ -230,7 +230,7 @@ class CoverageValidation(unittest.TestCase):
     """validate_coverage：构造合法 coverage 通过，篡改 completion 被捕获。"""
 
     def build_coverage(self, completion_status: str = "complete") -> dict:
-        core = json.loads((DRAFT / "core.json").read_text(encoding="utf-8"))
+        core = json.loads((CONTRACT_V2 / "core.json").read_text(encoding="utf-8"))
         rows = []
         for ob in core["obligations"]:
             rows.append({
@@ -247,7 +247,7 @@ class CoverageValidation(unittest.TestCase):
             "companion": {
                 "name": "agents-md-authoring", "status": "available",
                 "contract_version": "2.0.0",
-                "contract_sha256": hashlib.sha256((DRAFT / "core.json").read_bytes()).hexdigest(),
+                "contract_sha256": hashlib.sha256((CONTRACT_V2 / "core.json").read_bytes()).hexdigest(),
             },
             "profiles": [],
             "mappings": {
@@ -274,14 +274,14 @@ class CoverageValidation(unittest.TestCase):
             path = Path(tmp) / "coverage.json"
             path.write_text(json.dumps(coverage), encoding="utf-8")
             return subprocess.run(
-                [sys.executable, str(DRAFT / "validate_coverage.py"),
+                [sys.executable, str(CONTRACT_V2 / "validate_coverage.py"),
                  "--coverage", str(path), *extra],
                 capture_output=True, text=True, encoding="utf-8", errors="replace",
             )
 
     def test_valid_coverage_passes(self):
         result = self.run_validator(
-            self.build_coverage(), "--core", str(DRAFT / "core.json")
+            self.build_coverage(), "--core", str(CONTRACT_V2 / "core.json")
         )
         self.assertEqual(result.returncode, 0, result.stderr)
 
@@ -289,7 +289,7 @@ class CoverageValidation(unittest.TestCase):
         """申报 complete 但实际有 missing 行——重算比对必须捕获。"""
         coverage = self.build_coverage()
         coverage["obligations"][0]["status"] = "missing"
-        result = self.run_validator(coverage, "--core", str(DRAFT / "core.json"))
+        result = self.run_validator(coverage, "--core", str(CONTRACT_V2 / "core.json"))
         self.assertEqual(result.returncode, 1)
         self.assertIn("重算", result.stderr)
 
@@ -297,7 +297,7 @@ class CoverageValidation(unittest.TestCase):
         coverage = self.build_coverage()
         coverage["obligations"][0]["status"] = "waived"
         coverage["obligations"][0]["waiver"] = {"approved_by": "user"}
-        result = self.run_validator(coverage, "--core", str(DRAFT / "core.json"))
+        result = self.run_validator(coverage, "--core", str(CONTRACT_V2 / "core.json"))
         self.assertEqual(result.returncode, 1)
 
     def test_closed_field_rejected(self):

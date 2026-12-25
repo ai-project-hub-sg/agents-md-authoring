@@ -619,6 +619,17 @@
 - 影响：coverage 中 `identity-drift-enforcement` 维度如实标 partial 并引用本条边界清单；约束区「暂停并询问」软门语义不变。机制自动化缺位期间，push 前人工核对责任在 agent 行为层，无机器兜底。
 - 回滚/变更条件：桥暴露协议表达缺陷按 D-0043 fix-forward 路径处理；conforming implementation 长期不成熟则重新评估高标准安置（D-0044 回滚条款），不无限期维持临时桥而不决策；mapping 切换 PR 届时逐项授权，本决策不预授权。
 
+### D-0048：身份约束模板不预置贡献者 policy 默认值
+
+- 日期：2026-12-25
+- 状态：approved
+- 决定：`assets/AGENTS.template.md` 贡献者身份约定中的 legacy 三枚举必须以未选择占位形式存在，实例化时由用户显式选择并写成精确独立行；模板不得把 `每次单独询问` 或任一枚举静默固化为默认政策。AGENTS 约束块只保留最小行为红线与治理文档指针；枚举实例化规则、mechanism/roster/decision_log checklist 与 legacy fallback/config mode 权威边界由 `assets/GIT_GOVERNANCE.template.md` 承载。consumer onboarding / roster mapping 的完整设计由 issue #76 后续处理，不在本决策中展开。
+- 背景/问题：CR-0038 2d activation PR review 发现初版模板虽然消除 email hygiene hard error，但直接写入 `约定：每次单独询问`，会把 agent 保守默认以既定政策姿态复制到下游；同块还压缩了 roster/baseline/机制语义，削弱 AGENTS 入口与 GIT_GOVERNANCE 权威分层。
+- 替代方案：保留固定 `每次单独询问` 行——机器兼容简单但重复“agent 默认值静默固化为用户政策”失败模式，否决；完全移除 legacy 三枚举——降低 legacy fallback 可发现性且不利于迁移兼容，否决；activation 后另行处理——会让已审查问题随 PR 合入，否决。
+- 批准证据：用户 2026-12-25 指出「我认为AGENTS.template.md的措辞过于啰嗦，将很多具体实现细节写在了agents.md里。这是不必要的,探索这里是否有问题，是否需要优化」，并在审阅分析后明确指示「立即做pr#75的修正」。
+- 影响：本决策覆盖 `assets/AGENTS.template.md` 约束区模板身份块与 `assets/GIT_GOVERNANCE.template.md` 身份机制/roster 指引修正；不修改本仓根 `AGENTS.md` 约束区、contract v2 artifact 字节、profile spec 或 `validate_core.py`。issue #76 只登记后续专项工作，不预授权实施时间或方案。
+- 回滚/变更条件：若 #72/#73 或 consumer onboarding 专项定案要求不同权威层级/多源头撰写协议，按新决策修订模板；任何恢复默认值或身份取值写入的行为都需新的显式批准。
+
 ## 人工批准记录
 
 | 批准对象 | 批准范围 | 批准人/来源 | 日期 | 证据 | 备注 |
@@ -675,3 +686,5 @@
 | 第 9 条上升模板通用约束（D-0045） | `assets/AGENTS.template.md` 核心不变量新增泛化条目与占位符顺延、DECISIONS 登记、并入决策登记 PR 的 commit 与 push；issue #67 登记 | 用户 | 2026-12-23 | 用户裁决「应该上升」及「开一个 issue 记录文档角色二分机制需求」 | principles.md 与本仓 AGENTS.md 第 9 条不改动；merge 仍未授权；#67 机制设计结论不预授权 |
 | CR-0039 v2 dogfooding 与临时自我实现桥提案 | 提案 review 与 merge——merge 构成 CR 批准（变更控制）；实施按 CR 阶段拆分另行提交 | 用户 | 2026-12-24 | 用户当次明确指示「授权merge」 | 阶段 1 必须先于 activation PR 合入（D3 绑定时序）；约束区改造 diff 按核心不变量 8 当次确认、未预授权；coverage 裁决不入库 |
 | CR-0039 阶段 1 实施与约束区身份块改造 | 阶段 1 实施范围：opt-in 决策入档、roster 建立、文档群登记、GITHUB_OPERATIONS 指针化、机制选举入档、inert config 叠加落位；约束区身份块单行改造 diff 经展示并当次确认 | 用户 | 2026-12-24 | 用户指示「授权，启动吧」；约束区 diff 经展示后回复「1.约束区确认diff」 | commit/push/PR 按当次授权另行确认；AI 署名块与远端传输块不动；inert config 以接口现场核对为前提，两个如实声明义务适用 |
+| CR-0038 2d activation 实施 | artifact 纯位置移动入 `contract/v2/`、v2 路由与仓库文档 wiring、`assets/AGENTS.template.md` 约束区模板身份块机制+指针改造、activation PR 创建与 push；tracking issue #57 | 用户 | 2026-12-25 | 用户指示「activation PR（CR-0038 2d）启动」并回复「继续」 | merge 未授权；不修改冻结 spec/artifact 字节、本仓根 `AGENTS.md` 约束区、外部仓库、release/tag 或远端设置；模板约束面变更的设计依据为 CR-0038/profile D2，方向决策见 D-0042 |
+| CR-0038 2d activation review 修正与 #76 登记 | 创建 consumer onboarding / roster mapping 专项 issue #76；修正 PR #75 身份模板显式选择、GIT_GOVERNANCE 接入指引、migration 说明与回归测试；commit/push 更新 PR | 用户 | 2026-12-25 | 用户指示「开一个issue 将现在的思考提交上去……先做，做到这里再说」「立即做pr#75的修正」「activation 后单独做小修 validate_core.py --help 的 draft 路径示例」 | merge 未授权；`validate_core.py` 小修须待 activation 后单独处理；#76 具体实施时机和方案不预授权；模板约束面裁决见 D-0048 |
