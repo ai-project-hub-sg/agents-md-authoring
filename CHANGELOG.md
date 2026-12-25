@@ -45,3 +45,7 @@
 - execution tracking 协议（CR-0020/D-0025）：CR proposal 进入正式批准流程前建立 `[tracking] CR-xxxx:` issue，CR 文件记录 `执行追踪` 字段；T1 后实施 commit 使用组合 `Refs:`，PR 创建时声明执行追踪，issue closeout 记录结局；机器检查采用分层 reconciliation，不做自动 tracking context 硬推断。
 - checker/validator/report/prepush 等 scripts CLI 自身 stdout/stderr 统一为 UTF-8 + replacement，并新增同目录内部 `_console_output.py` helper；Windows/CP936 capture 中中文诊断按 UTF-8 bytes 输出，复制 scripts 时需连同所需 helper 或显式项目化等效实现（CR-0034）。
 - skill 源仓库技能目录从单数 `skill/` 更名为复数 `skills/`，对齐生态事实标准布局（runtime 发现路径、bare skills 仓库、plugin 规范、跨 agent 安装器），仓库引用同步原子更新（CR-0035）。
+
+### Fixed
+
+- `contract/v2/validate_core.py --help` 示例从 draft 期路径修正为 activation 后 active 布局，并保留多行示例格式；`--skill-root` 仅在 artifact 位于 skill-root 之外时需要显式提供。校验逻辑、协议语义、core/profile/spec hash 与 contract 版本均不变。

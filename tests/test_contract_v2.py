@@ -130,6 +130,14 @@ class RealArtifactValidation(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stderr)
 
+    def test_help_examples_use_active_layout(self):
+        result = self.run_validator("--help")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn("contract-draft/v2", result.stdout)
+        self.assertNotIn("draft 期", result.stdout)
+        self.assertIn("python validate_core.py --artifact core.json", result.stdout)
+        self.assertIn("--core core.json", result.stdout)
+
     def test_spec_hash_pairing_detects_tampering(self):
         """prose 改动一字节，配对必须失败——hash 证据链的机器验证。"""
         with tempfile.TemporaryDirectory() as tmp:
