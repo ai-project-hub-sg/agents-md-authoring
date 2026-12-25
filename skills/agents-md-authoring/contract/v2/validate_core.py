@@ -10,12 +10,12 @@
    （fenced code 剔除、继承与回落规则，spec 第 9.1/9.2 节）；
 4. spec_document 配对：path 相对 skill-root 解析，sha256 必须等于文件原始字节 SHA-256。
 
-用法：
-    python validate_core.py --artifact contract-draft/v2/core.json --skill-root skills/agents-md-authoring
-    python validate_core.py --artifact skills/agents-md-authoring/profiles/git-identity-governance/profile.json --skill-root skills/agents-md-authoring
+用法（在 <skill-root>/contract/v2/ 目录执行）：
+    python validate_core.py --artifact core.json
+    python validate_core.py --artifact ../../profiles/git-identity-governance/profile.json --core core.json
 
-draft 期 artifact 在 skill-root 之外，--skill-root 必须显式提供（spec 第 2.2 节机器解析规则）；
-activation 后 artifact 位于 <skill-root>/contract/v2/ 内，缺省按上溯三级推断。
+active artifact 位于 <skill-root>/contract/v2/ 内，缺省按上溯三级推断 skill-root；
+artifact 位于 skill-root 之外时必须显式提供 --skill-root（spec 第 2.2 节机器解析规则）。
 """
 from __future__ import annotations
 
@@ -510,9 +510,14 @@ def infer_skill_root(artifact_path: Path) -> Path | None:
 
 def main() -> int:
     configure_stdio_utf8()
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     parser.add_argument("--artifact", required=True, help="core.json 或 profile.json 路径")
-    parser.add_argument("--skill-root", default=None, help="skill-root 路径；draft 期必须显式提供")
+    parser.add_argument(
+        "--skill-root", default=None,
+        help="skill-root 路径；artifact 位于 skill-root 之外时必须显式提供",
+    )
     parser.add_argument("--core", default=None, help="core artifact 路径；校验 profile 时提供可对无前缀（core）谓词引用做全量校验")
     args = parser.parse_args()
 
