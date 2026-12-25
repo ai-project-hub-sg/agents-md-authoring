@@ -26,7 +26,7 @@ SECRET_PATTERNS = [
     re.compile(r"github_pat_[A-Za-z0-9_]{20,}"),
     re.compile(r"gh[pousr]_[A-Za-z0-9]{20,}"),
 ]
-REFS_OBJECT_RE = re.compile(r"\b(?:CR-\d{4}|D-\d{4}|#\d+)\b")
+REFS_OBJECT_RE = re.compile(r"\b(?:CR-\d{4}|D-\d{4})\b|(?<!\w)#\d+\b")
 
 
 def unique_encodings(encodings) -> list[str]:

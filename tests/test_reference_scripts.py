@@ -1429,6 +1429,15 @@ class ExecutionTrackingTests(unittest.TestCase):
                 self.assertEqual(bad.returncode, 1)
                 self.assertIn("Refs:", bad.stdout)
 
+    def test_issue_only_refs_passes_and_embedded_hash_refs_fail(self) -> None:
+        ok = run_script_bytes("check_commit_messages.py", self.base_message("Refs: #74").encode("utf-8"), "--stdin")
+        self.assertEqual(ok.returncode, 0, ok.stdout)
+        for refs in ("Refs: x#74", "Refs: #74x"):
+            with self.subTest(refs=refs):
+                bad = run_script_bytes("check_commit_messages.py", self.base_message(refs).encode("utf-8"), "--stdin")
+                self.assertEqual(bad.returncode, 1)
+                self.assertIn("Refs:", bad.stdout)
+
     def test_tracking_title_ascii_colon_boundary(self) -> None:
         module = load_module("report_project_status")
         self.assertTrue(module.TRACKING_TITLE_RE.match("[tracking] CR-0020: 项目状态"))
