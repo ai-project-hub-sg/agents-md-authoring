@@ -156,7 +156,7 @@
 
 ### D2 `assets/AGENTS.template.md` 约束区身份取值占位
 
-现行模板第 7 行以取值形占位把 acting identity 写进约束区——违反取值零硬编码，且是 CR-0036 终审点名的漂移源（文档与 config 失步时自相矛盾）。**处置：activation 依赖项**——v2 activation 前模板约束区必须改造为机制+指针形式，形态示意（非最终文本）：
+既有模板曾以取值形占位把 acting identity 写进约束区——违反取值零硬编码，且是 CR-0036 终审点名的漂移源（文档与 config 失步时自相矛盾）。**处置：activation 依赖项**——v2 activation 前模板约束区必须改造为机制+指针形式，形态示意（非最终文本）：
 
 ```markdown
 > ⚠️ **贡献者身份约定**（Author Identity Policy）：身份机制=<repo-local config|其他机制>；

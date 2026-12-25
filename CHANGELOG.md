@@ -49,3 +49,4 @@
 ### Fixed
 
 - `contract/v2/validate_core.py --help` 示例从 draft 期路径修正为 activation 后 active 布局，并保留多行示例格式；`--skill-root` 仅在 artifact 位于 skill-root 之外时需要显式提供。校验逻辑、协议语义、core/profile/spec hash 与 contract 版本均不变。
+- `git-identity-governance` Profile spec 的 D2 背景移除 activation 后已失效的行号与“现行模板”表述，改为历史事实表述；义务文本、requirements、conformance 条款与适用范围不变。按 spec 非规范表述修正执行 PATCH 升级，profile version 为 `1.0.2`，`profile.json` 的 `spec_document.sha256` 同步更新。
